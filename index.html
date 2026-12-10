@@ -10,6 +10,8 @@
 (function () {
   var sa = (window.navigator.standalone === true) || (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches));
   if (!sa) return;
+  // iPad Home Screen app: the clock/battery bar always stays on top (iPadOS can't hide it), so keep the HUD clear of it
+  if (navigator.maxTouchPoints > 1 && (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel')) document.documentElement.classList.add('ipad-app');
   var de = document.documentElement, pr = document.createElement('div');
   pr.style.cssText = 'position:absolute;left:-9px;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
   de.appendChild(pr);
@@ -85,6 +87,7 @@ p{margin:4px 0}
 /* phones: long panels (Settings, How To Play) scroll inside, so Done is always on screen */
 #sModal .panel{max-height:calc(100dvh - 16px)}#mBody{overflow-y:auto;min-height:0;max-height:calc(100dvh - 92px);-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #bSlow.on{background:#e3261b;border-color:#ff6b5e;color:#fff}
+.ipad-app #hud{padding-top:calc(max(10px,var(--st)) + 16px)}.ipad-app body::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(max(24px,var(--st)) + 14px);background:linear-gradient(#000b,#0000);z-index:4;pointer-events:none}.ipad-app .scr{padding-top:calc(max(18px,var(--st)) + 12px)}
 </style>
 <script>window.__bootWait=new Promise(r=>window.__bootGo=r)</script>
 <style id="bootCss">#bootL{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(120% 90% at 50% 35%,#3b2a08 0%,#0d0f12 70%);color:#fff;font-family:"Titillium Web",Barlow,system-ui,sans-serif;text-align:center;transition:opacity .45s ease,visibility .45s;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -2254,7 +2257,9 @@ async function go(o){const tok=++ldTok;window.__ldN=(window.__ldN||0)+1;audio();
  try{await startSession(o)}catch(e){}if(tok!==ldTok)return;show(null);applyCtl();await loadDone(tok)}
 // a quick dip to black between menus and the title scene
 function veil(fn){const v=$('czVeil');v.classList.add('on');setTimeout(()=>{try{fn()}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove('on')))}},230)}
-function startSession(o){if(o.mode==='demo'){const dm=MODELS[CARS[S.car].model]?CARS[S.car].model:CARS[LEG0].model;if(!MODELS[dm]){return ensureModel(dm).then(()=>{if(!SES||SES.o.mode==='demo')startSession0(o)}).catch(()=>{})}}if(o.mode!=='demo'&&(CARS[S.car].retired||CARS[S.car].legacy))S.car=CARS.findIndex(c=>!c.legacy&&!c.retired);const m=CARS[S.car].model,lw=(()=>{const v=S.vars&&S.vars[S.car]&&curVar(S.car);return v&&v.wh&&v.wh.rim&&v.wh.rim.startsWith('lib:')?[v.wh.rim.slice(4)]:[]})(),need=o.mode==='demo'?[]:[m].concat(lw,o.mode==='race'||o.mode==='drag'||o.mode==='derby'?AIM:[],S.set.traffic&&o.mode==='free'?TRM.slice(0,4):[]).filter(k=>!MODELS[k]);if(need.length){if(!LHOLD)say('Loading '+(MODELS[m]?'cars':CARS[S.car].name),6);return Promise.all(need.map(k=>ensureModel(k).catch(e=>{if(k===m)throw e}))).then(()=>{if(!paused){startSession0(o);show(null);applyCtl()}}).catch(()=>say('Could not load that car',2))}startSession0(o);return Promise.resolve()}
+// an old or retired car in a save: drive the real car with the same model, else the Kiri '94 (never the plain Metro LX)
+function fallbackCar(i){const lm=CARS[i]&&CARS[i].model;let k=CARS.findIndex(c=>!c.legacy&&!c.retired&&c.model===lm);if(k<0)k=CARS.findIndex(c=>!c.legacy&&!c.retired&&c.model==='dz_kiri94');return k>=0?k:CARS.findIndex(c=>!c.legacy&&!c.retired)}
+function startSession(o){if(o.mode==='demo'){const dm=MODELS[CARS[S.car].model]?CARS[S.car].model:CARS[LEG0].model;if(!MODELS[dm]){return ensureModel(dm).then(()=>{if(!SES||SES.o.mode==='demo')startSession0(o)}).catch(()=>{})}}if(o.mode!=='demo'&&(CARS[S.car].retired||CARS[S.car].legacy))S.car=fallbackCar(S.car);const m=CARS[S.car].model,lw=(()=>{const v=S.vars&&S.vars[S.car]&&curVar(S.car);return v&&v.wh&&v.wh.rim&&v.wh.rim.startsWith('lib:')?[v.wh.rim.slice(4)]:[]})(),need=o.mode==='demo'?[]:[m].concat(lw,o.mode==='race'||o.mode==='drag'||o.mode==='derby'?AIM:[],S.set.traffic&&o.mode==='free'?TRM.slice(0,4):[]).filter(k=>!MODELS[k]);if(need.length){if(!LHOLD)say('Loading '+(MODELS[m]?'cars':CARS[S.car].name),6);return Promise.all(need.map(k=>ensureModel(k).catch(e=>{if(k===m)throw e}))).then(()=>{if(!paused){startSession0(o);show(null);applyCtl()}}).catch(()=>say('Could not load that car',2))}startSession0(o);return Promise.resolve()}
 function startSession0(o){$('bSt').classList.toggle('hide',o.mode!=='crash');clearSession();resetProps();resetParked();clearSkids();for(const k in PS)PS[k].n=0;
  SES={o,t:0,rt:0,cars:[],player:null,state:'run',cd:0,wet:!!o.wet,track:null,best:0,lapN:0,crashes:0,big:0,top:0};
  setEnv(o.tod||'day',o.wet);
@@ -2616,7 +2621,7 @@ const vcls=c=>/Police|Ambulance|Fire/.test(c.kind)?'emerg':/Bus|Semi/.test(c.kin
 function garStep(d){const L=carList();if(!L.length)return;let k=L.findIndex(([,j])=>j===S.car);k=(k+d+L.length)%L.length;S.car=L[k][1];linkVars();save();sfx.click();garage()}
 let editParts=1;
 let VGS=null,vFilt='all',styleSub='cfg',bSlot=0;
-function garage(t){if(t){tab=t;if(S.gtab!==t){S.gtab=t;save()}}if(CARS[S.car].retired)S.car=CARS.findIndex(c=>!c.legacy&&!c.retired);clearSession();paused=false;engAudio(null,0);music(0);show('sGar');if(!offers)mkOffers();
+function garage(t){if(t){tab=t;if(S.gtab!==t){S.gtab=t;save()}}if(CARS[S.car].retired)S.car=fallbackCar(S.car);clearSession();paused=false;engAudio(null,0);music(0);show('sGar');if(!offers)mkOffers();
  $('gCar').textContent=CARS[S.car].name+' · '+curVar().n;for(const b of $('gTabs').children)b.classList.toggle('on',b.dataset.t===tab);
  let h='';const big=i=>{needThumb(i,1);return `<img class="hero" data-th="${i}" data-big="1" src="${BIGT[i]||THUMB[i]||''}" alt="${esc(CARS[i].name)}">`};
  if(tab==='drive'){
