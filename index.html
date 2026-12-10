@@ -2887,8 +2887,13 @@ addEventListener('touchend',()=>audio(),{passive:true});
 // ================= LOOP =================
 let DPR=1,dprCap=S.set.gfx==='high'?1.6:1,slowAvg=0;
 function resize(){const iw=innerWidth||document.documentElement.clientWidth,ih=innerHeight||document.documentElement.clientHeight,a=$('app');ROT=ih>iw;W=ROT?ih:iw;H=ROT?iw:ih;a.style.width=W+'px';a.style.height=H+'px';a.style.transform=ROT?`translateX(${iw}px) rotate(90deg)`:'';a.classList.toggle('rot',ROT);a.classList.toggle('short',H<520);a.style.setProperty('--vh',H/100+'px');
- DPR=M.min(window.devicePixelRatio||1,dprCap);renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();setPSScale()}
-let rzT=[];const resizeSoon=()=>{resize();rzT.forEach(clearTimeout);rzT=[80,250,600].map(ms=>setTimeout(resize,ms))};
+ DPR=M.min(window.devicePixelRatio||1,dprCap);
+// only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size (even to the same value) blanks it,
+// and iPad Safari reports many tiny viewport changes. That was the flicker, and the churn could run the iPad out of memory.
+const rk=W+'x'+H+'@'+DPR;if(rk!==RSZK){RSZK=rk;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();setPSScale()}}
+var RSZK='';
+// viewport changes come in bursts: settle them into one resize (plus one late check for Safari's toolbars)
+let rzT=[];const resizeSoon=()=>{rzT.forEach(clearTimeout);rzT=[120,600].map(ms=>setTimeout(resize,ms))};
 addEventListener('resize',resizeSoon);addEventListener('orientationchange',resizeSoon);if(window.visualViewport)visualViewport.addEventListener('resize',resizeSoon);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resizeSoon()});addEventListener('pageshow',resizeSoon);
 let last=performance.now(),acc=0;
