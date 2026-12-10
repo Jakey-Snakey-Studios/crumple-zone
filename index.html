@@ -82,6 +82,8 @@ p{margin:4px 0}
 #czLoad .bar{height:7px;background:#ffffff18;margin-top:14px;overflow:hidden;border-radius:4px}#czLoad .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e3261b,#ffc233);transition:width .35s}
 #clT{color:#9aa3ad;margin-top:8px!important;font-size:13px}#clTip{margin-top:12px!important;color:#d6dbe0;font-size:15px;border-left:3px solid #ffc233;padding-left:10px;min-height:2.4em}
 #czVeil{position:absolute;inset:0;z-index:40;background:#0b0c0e;opacity:0;pointer-events:none;transition:opacity .22s ease}#czVeil.on{opacity:1;pointer-events:auto}
+/* phones: long panels (Settings, How To Play) scroll inside, so Done is always on screen */
+#sModal .panel{max-height:calc(100dvh - 16px)}#mBody{overflow-y:auto;min-height:0;max-height:calc(100dvh - 92px);-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 </style>
 <script>window.__bootWait=new Promise(r=>window.__bootGo=r)</script>
 <style id="bootCss">#bootL{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(120% 90% at 50% 35%,#3b2a08 0%,#0d0f12 70%);color:#fff;font-family:"Titillium Web",Barlow,system-ui,sans-serif;text-align:center;transition:opacity .45s ease,visibility .45s;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -93,7 +95,9 @@ p{margin:4px 0}
 #bootL .bb i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ffb020,#fff);box-shadow:0 0 14px #ffb020;transition:width .25s ease}
 #bootL p{margin:0;font-size:clamp(13px,2.6vmin,17px);opacity:.8;max-width:min(84vw,520px);min-height:2.6em}
 @keyframes bootP{50%{transform:scale(1.05) rotate(-2deg)}}
-@media (prefers-reduced-motion:reduce){#bootL img{animation:none}}</style>
+@media (prefers-reduced-motion:reduce){#bootL img{animation:none}}/* Title Case menus (Jacob prefers it): buttons, tabs and panel titles show their words as written instead of all capitals */
+.btn,.tabs button,.panel h2,.gh h2,.tag{text-transform:none!important}
+</style>
 </head>
 <body><div id="bootL" role="status" aria-label="Loading Crumple Zone"><img src="icon-192.png" alt=""><h1>Crumple Zone</h1><h2>Warming Up The Crash Test</h2><div class="bb"><i id="bootI"></i></div><p id="bootT"></p></div><script>(()=>{const L=document.getElementById('bootL'),I=document.getElementById('bootI'),T=document.getElementById('bootT'),tips=["Unbending the bumpers.", "Strapping in the test dummy.", "Sweeping up glass.", "Checking the airbags. Mostly.", "Lining up the cones."],t0=performance.now();let p=0,done=0,ti=Math.random()*tips.length|0;
 const tip=()=>{T.textContent=tips[ti++%tips.length]};tip();const tt=setInterval(tip,2600);
@@ -2571,7 +2575,7 @@ function show(id){SCR.forEach(s=>$(s).classList.toggle('hide',s!==id));const g=i
 function applyCtl(){const ct=$('ctl');ct.style.setProperty('--cs',S.set.csz||1);ct.classList.toggle('swap',!!S.set.swap);if(S.set.ctl==='tilt'&&!tiltOK())S.set.ctl='arrows';const w=S.set.ctl==='wheel',tl=S.set.ctl==='tilt',sl=S.set.ctl==='slide',man=S.set.gear==='manual';$('wheel').classList.toggle('hide',!w);$('steer').classList.toggle('hide',w||tl||sl);$('slide').classList.toggle('hide',!sl);ct.classList.toggle('slideM',sl);if(tl&&TILT){TILT.needC=1;tiltStart()}else if(TILT&&TILT.on){inp.wheelHeld=0;inp.wheel=0}$('bUp').classList.toggle('hide',!man);$('bDn').classList.toggle('hide',!man);if(SES&&SES.player)SES.player.auto=!man}
 function toTitle(){if(SES&&SES.o&&SES.o.mode!=='demo'&&!LHOLD){veil(toTitle0);return}toTitle0()}
 function toTitle0(){ldTok++;if(LHOLD)loadHide();paused=false;closed=false;startSession({mode:'demo',tod:pick(['day','day','sunset'])});music(0);show('sTitle')}
-function closeGame(){clearSession();paused=false;engAudio(null,0);music(0);closed=true;show('sClosed');try{if(ac)ac.suspend()}catch(e){}}
+function closeGame(){if(/github\.io$|^localhost$|^127\./.test(location.hostname)&&!/showcase/.test(location.hash)){location.href='../showcase/#crumple-zone';return} /* on the studio site, Close Game goes back to the gallery; the App Store build keeps its Game Closed screen */ clearSession();paused=false;engAudio(null,0);music(0);closed=true;show('sClosed');try{if(ac)ac.suspend()}catch(e){}}
 function pause(){if(!SES||!SES.player||SES.shown||paused)return;paused=true;engAudio(null,0);$('pFix').classList.toggle('hide',SES.o.mode!=='free'&&SES.o.mode!=='crash');$('pSt').classList.toggle('hide',SES.o.mode!=='crash');$('pCar').classList.toggle('hide',SES.o.mode!=='free');show('sPause')}
 function resume(){paused=false;show(null);for(const k in hc)delete hc[k]}
 let tab='drive',offers=null;
@@ -3122,7 +3126,7 @@ window.__cz={sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,P
       a.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Showcase</span>';
       a.addEventListener('click', function () { ui() });
       document.body.appendChild(a);
-      setInterval(function () { var e = C.title && document.querySelector(C.title); var on = !!(e && e.getClientRects().length && !e.closest('.hide') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'); a.style.display = on && !rot.classList.contains('on') ? 'flex' : 'none' }, 300);
+      setInterval(function () { var e = C.title && document.querySelector(C.title); var on = !!(e && e.getClientRects().length && !e.closest('.hide') && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'); if (on) { a.style.pointerEvents = 'none'; a.style.display = 'flex'; var rr = a.getBoundingClientRect(), hh = document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2); a.style.pointerEvents = ''; if (hh && hh !== a && !a.contains(hh) && !e.contains(hh) && !/^(CANVAS|BODY|HTML)$/.test(hh.tagName)) on = false } /* hide under panels (Settings, How To Play) opened over the title */ a.style.display = on && !rot.classList.contains('on') ? 'flex' : 'none' }, 300);
     }
     // ---- 2) Turn card ----
     var want = C.orient || 'landscape', rot = document.createElement('div'); rot.id = 'jssRot'; if (want === 'portrait') rot.className = 'p';
