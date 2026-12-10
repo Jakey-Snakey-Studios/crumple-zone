@@ -15,7 +15,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - Cooling system: front hits hole the radiator, coolant leaks, the engine runs hot, loses power over 112 C, steams, and seizes if you keep driving. A TEMP dash light is shown, and the damage readout says Leak or Hot.
 - Flat tyres: hard wheel hits can puncture a tyre (half grip, the corner drops, it pulls). A TYRE dash light is shown, and the wheel shows orange on the damage diagram.
 
-## Next (Pick Order With Jacob)
+## Next (Jacob Picked Dec 10: Parts Selector, Tuning Screen v2, Sharper Car Models; Crashing Is The Fun Factor)
 1. **Parts Selector (BeamNG-style):** engine options per car (I4, V6, V8, EV), gearbox (manual, auto, sequential), suspension (street, sport, rally, lifted), tyres (street, sport, all-terrain), brakes. Each part changes the stats and the look where it shows.
 2. **Tuning Screen v2:** front and rear springs, dampers and anti-roll bars, camber, toe, tyre pressure, diff lock, gear ratios. Live numbers, and a Reset To Stock button.
 3. **Crash Replay:** rewind the last 10 s and watch it at any speed from free cameras. The dents are replayed from a log of hits, so it stays light on the iPad.
@@ -24,3 +24,15 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 6. **Telemetry Overlay:** a G-force circle, tyre slip and load bars, temps, damage per part.
 7. **Sharper Models:** higher-detail car bodies with LODs (phone and iPad fall back to lower detail automatically), better interiors only where the camera sees them.
 8. **Photo Mode:** a free camera, depth of field and a time-of-day slider, saved to the photo roll.
+
+## Crash Pass 1 (Done Dec 10, 2026)
+- Energy crush: body folds by an amount that grows with the square of the impact speed (about 0.75 m at 110 km/h), in two layers, and the hood or trunk lid buckles up on hard front and rear hits; side hits push the door top in
+- Crash Cam: a big hit (about 47 km/h and up) cuts to an outside three-quarter angle on the impact side and drops to 1/5 speed, then eases back over about 2 s (Settings > Crash Cam; off with Reduce Motion)
+- About twice the debris on big hits
+
+## Crash Ideas Next
+- Doors, bumpers and the hood actually hinge open, hang and tear off on every car (generic panels for models without attachments)
+- Engine block pushed back into the cabin on huge front hits; steering wheel and dash move with it in the cockpit view
+- Crash Replay from several cameras (see the list above)
+- Sparks and scrape marks dragging metal along walls; tyre smoke on impact skids
+- Bigger, heavier crash sounds layered by speed (crunch, glass, metal groan as the body settles)
