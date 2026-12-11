@@ -3028,7 +3028,7 @@ async function loadModel(f){const r=await (f.startsWith('cars/')?cfetch('assets/
 const TEXS=new Map(),TEXSLOT=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap'];
 function capTex(t){const cap=window.JSS_DEV&&JSS_DEV.tex||0,im=t.image;if(!cap||!im||!(im.width>cap||im.height>cap))return;try{const k=cap/M.max(im.width,im.height),c=document.createElement('canvas');c.width=M.max(1,M.round(im.width*k));c.height=M.max(1,M.round(im.height*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}catch(e){}}
 function shareTex(root){root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))for(const sl of TEXSLOT){const t=m[sl],src=t&&t.image&&t.image.src;if(!src)continue;
- const key=src.length+'|'+t.flipY+'|'+t.colorSpace+'|'+t.wrapS+'|'+t.wrapT+'|'+t.channel+'|'+src;const had=TEXS.get(key);if(had){if(had!==t){m[sl]=had;t.dispose()}}else{capTex(t);TEXS.set(key,t)}}})}
+ const key=src.length+'|'+t.flipY+'|'+t.colorSpace+'|'+t.wrapS+'|'+t.wrapT+'|'+t.channel+'|'+src;const had=TEXS.get(key);if(had){if(had!==t){m[sl]=had;t.dispose()}}else{capTex(t);t.anisotropy=4;TEXS.set(key,t)}}})}
 function loadAll(prog){let done=0;const tot=ASSETS.length;return Promise.all(ASSETS.map(a=>{const[f,key]=Array.isArray(a)?a:[a,a.split('/').pop().replace('.json','')];
  // each file: up to three tries, each given 25 s; a file that still fails is skipped so the game always starts
  const one=(n)=>Promise.race([loadModel(f),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout '+f)),45000))]).catch(e=>{if(n<1)return new Promise(r=>setTimeout(r,600)).then(()=>one(n+1));console.warn('skipped',f,e&&e.message);return null});

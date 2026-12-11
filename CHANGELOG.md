@@ -7,6 +7,7 @@ Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earl
 - Parts lets you pick one of each: Engine (Stock, Turbo 4, V6, V8, Electric), Gearbox (Stock, Automatic, Close Manual, Sequential), Suspension (Street, Sport, Rally, Lifted), Tyres (Street, Sport, All-Terrain) and Brakes (Stock, Sport, Race). Each one has a one-line description, and the spec box beside it updates.
 - What the parts change: an engine swap changes power, weight, rev range and the engine sound; the gearbox changes shift speed (Sequential also adds a gear, Close Manual shortens the gears); the suspension changes ride height, springs and roll (Lifted is 10 cm higher and rolls over easily); tyres trade grip on tarmac against grip on dirt, grass and sand; brakes stop shorter.
 - Tyres in Parts and Tyres in Style are the same setting, so the tyre you see on the car is the one you drive on.
+- Car textures use 4x anisotropic filtering, so badges, grilles and panel lines stay sharp when seen at an angle (no extra graphics memory).
 
 ## 0.8.0 — 2026-12-11 · Tuning Screen v2
 - The Tuning tab has three groups. Body And Gearing keeps ride height, overall springs, brake bias and gearing. Front And Rear Suspension adds front and rear springs, dampers and anti-roll bars. Wheels And Tyres adds camber and tyre pressure.
