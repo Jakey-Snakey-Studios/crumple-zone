@@ -306,6 +306,7 @@ Promise.all(ready).then(()=>window.__bootWait?Promise.resolve(window.__bootWait)
 .pch{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.pch button{border:1px solid #ffffff22;background:#ffffff0d;color:#fff;border-radius:22px;padding:6px 14px;font:400 15px "Titillium Web",sans-serif;min-height:44px;min-width:44px}.pch button.on{background:var(--red);border-color:var(--red)}
 .ptile{background:#ffffff09;border:1px solid #ffffff12;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;min-height:0}.ptile.wide{grid-column:1/-1}.ptile h3{font-size:17px}.ptile p{font-size:13px}.ptile .pm .btn{min-height:40px;min-width:46px;padding:0 12px;font-size:18px}
 .pspec{background:#ffffff09;border-radius:14px;padding:4px 14px;overflow:hidden}.pspec h3{margin-top:8px!important}
+.tscroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:4px}.tscroll>*{flex:none}.parts:has(.plist){flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tgh{font-size:15px;color:var(--mut);margin:14px 0 6px!important;letter-spacing:.04em;text-transform:uppercase}.tgh:first-child{margin-top:0!important}.short .tgh{margin:8px 0 4px!important;font-size:13px}.tgrid .sl{background:#ffffff09;border-radius:14px;padding:10px 14px;margin:0}
 .recg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:8px}.rec{display:flex;justify-content:space-between;align-items:center;background:#ffffff09;border-radius:12px;padding:12px 16px;font-size:16px}
 .short #sGar .gh{margin-bottom:4px}.short #sGar .gh h2{font-size:22px}.short #sGar .gh .btn{min-height:38px;padding:4px 14px;font-size:16px}.short #sGar .chip{padding:5px 10px;font-size:14px}
@@ -2350,7 +2351,7 @@ function startSession0(o){$('bSt').classList.toggle('hide',o.mode!=='crash');cle
    SES.state='count';SES.cd=3.6;say('Last Car Running Wins',2.5)}
   else if(o.mode==='jump'){placeCar(p,RAMPS[0].x,CITY.lab.z1-10,0,-1);say('Hit The Ramp',2)}}
  for(const c of SES.cars){qMat(c);c.safe=[c.p.x,c.p.z,...heading(c)]}
- snapCam=1;for(const c of SES.cars)for(const gd of c.geos)if(!gd.grid)gd.grid=defGrid(gd.orig);music(o.mode!=='demo');;if(o.mode!=='demo'){$('bSiren').classList.toggle('hide',!(SES.player&&SES.player.sirens));RAD.st=S.set.rst??(S.set.music?1:-1);setTimeout(radioPlay,50)}}
+ snapCam=1;setTimeout(()=>{if(SES)texGC()},1500);for(const c of SES.cars)for(const gd of c.geos)if(!gd.grid)gd.grid=defGrid(gd.orig);music(o.mode!=='demo');;if(o.mode!=='demo'){$('bSiren').classList.toggle('hide',!(SES.player&&SES.player.sirens));RAD.st=S.set.rst??(S.set.music?1:-1);setTimeout(radioPlay,50)}}
 function rebuild(c){const i=SES.cars.indexOf(c),n=buildCar(c.di,c.opt);for(const k of['ai','ridx','rel','lap','prog','lapStart','fin','dnf','name','drvI','safe','top','odo','dmg','offD'])if(c[k]!==undefined)n[k]=c[k];disposeCar(c);SES.cars[i]=n;if(SES.player===c)SES.player=n;if(SES.focus===c)SES.focus=n;if(SES.o.mode==='free'||SES.o.mode==='demo')n.dmg=0;return n}
 function recover(c){if(!SES)return c;const P=SES.track||(c.ai&&c.ai.P);let pose;
  if(P&&(SES.o.mode!=='free'||c.ai)){const i=c.ridx>=0?c.ridx:nearIdx(P,c.p.x,c.p.z,200);pose=pathPose(P,M.max(0,i),c.ai?c.ai.lane:0)}
@@ -2699,7 +2700,7 @@ function garage(t){if(t){tab=t;if(S.gtab!==t){S.gtab=t;save()}}if(CARS[S.car].re
   for(const k of['crash','derby','jump']){const E=EVD[k];h+=`<article class="ev"><span class="tag ${E.t}">${E.tag}</span><h3>${E.name}</h3><p>${k==='drag'?'vs '+DRV[offers.drag][0]+'. ':''}${recLine(k==='trial'?'hill':k)}</p><button class="btn" data-a="${k}">Enter</button></article>`}
   h+='</div>'}
  else if(tab==='cars'){const L=carList(),c=CARS[S.car],sp=specs(S.car);
-  h+=`<div class="vgw"><div class="vgrid" id="vGrid">${L.map(([cc,i])=>{needThumb(i);const s2=specs(i);return `<button class="vt${i===S.car?' on':''}" data-a="sel" data-i="${i}"><img data-th="${i}" src="${THUMB[i]||''}" alt=""><span class="vn">${cc.name}</span><b class="vb">${s2.hp}</b>${(S.fav||[]).includes(cc.model)?'<i class="vfav">★</i>':''}</button>`}).join('')}</div>
+  h+=`<div class="vgw"><div class="vgrid" id="vGrid">${L.map(([cc,i])=>{bakedThumb(i);const s2=specs(i);return `<button class="vt${i===S.car?' on':''}" data-a="sel" data-i="${i}"><img data-th="${i}" src="${THUMB[i]||''}" alt=""><span class="vn">${cc.name}</span><b class="vb">${s2.hp}</b>${(S.fav||[]).includes(cc.model)?'<i class="vfav">★</i>':''}</button>`}).join('')}</div>
   <aside class="vpan"><div class="vcur"><div class="vct"><h3>${c.name}</h3><button class="fav${(S.fav||[]).includes(c.model)?' on':''}" data-a="fav" aria-label="Favourite">★</button></div><p class="mut">${c.kind} · ${sp.motor} · ${sp.drive}</p>
    <dl class="spec sm"><dt>Power</dt><dd>${sp.hp} hp</dd><dt>Weight</dt><dd>${sp.kg} kg</dd><dt>${sp.accL}</dt><dd>${sp.acc>60?'—':sp.acc+' s'}</dd><dt>Top Speed</dt><dd>${sp.top}</dd></dl>
    <div class="vbtn"><button class="btn" data-a="vdrive">Drive</button><button class="btn alt" data-a="vstyle">Configs</button></div></div>
@@ -2745,15 +2746,15 @@ function garage(t){if(t){tab=t;if(S.gtab!==t){S.gtab=t;save()}}if(CARS[S.car].re
   h+=`<div class="pspec">${specBox(S.car)}</div></div>`}
  else if(tab==='tune'){const t=S.tune[S.car];
   const sl=(k,name,min,max,step,val,desc,unit)=>`<label class="sl"><h3>${name}</h3><output id="o_${k}">${val}${unit}</output><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${t[k]}"><p>${desc}</p></label>`;
-  for(const k of TUNEK)if(t[k]===undefined)t[k]=0;h+='<h3 class="tgh">Body And Gearing</h3><div class="tgrid">'+sl('h','Ride Height',-8,10,1,(t.h>0?'+':'')+t.h,'Lower is more stable. Higher clears bumps and jumps.',' cm')+sl('st','Overall Springs',-30,30,5,(t.st>0?'+':'')+t.st,'Stiff rolls less. Soft soaks up rough ground.','%')
+  for(const k of TUNEK)if(t[k]===undefined)t[k]=0;h+='<div class="tscroll"><h3 class="tgh">Body And Gearing</h3><div class="tgrid">'+sl('h','Ride Height',-8,10,1,(t.h>0?'+':'')+t.h,'Lower is more stable. Higher clears bumps and jumps.',' cm')+sl('st','Overall Springs',-30,30,5,(t.st>0?'+':'')+t.st,'Stiff rolls less. Soft soaks up rough ground.','%')
    +sl('bias','Brake Bias',50,75,1,t.bias,'More front is safer. Less lets the back step out.','% front')+sl('fd','Gearing',-15,15,1,(t.fd>0?'+':'')+t.fd,'Minus: quicker acceleration. Plus: higher top speed.','%')+'</div>'
    +'<h3 class="tgh">Front And Rear Suspension</h3><div class="tgrid">'+sl('kf','Front Springs',-30,30,5,(t.kf>0?'+':'')+(t.kf||0),'Stiffer front: sharper turn-in, but it pushes wide sooner.','%')+sl('kr','Rear Springs',-30,30,5,(t.kr>0?'+':'')+(t.kr||0),'Stiffer rear: the back rotates more and can step out.','%')
    +sl('df','Front Dampers',-40,40,5,(t.df>0?'+':'')+(t.df||0),'Firmer settles the nose quicker over bumps and under braking.','%')+sl('dr','Rear Dampers',-40,40,5,(t.dr>0?'+':'')+(t.dr||0),'Firmer settles the back quicker. Softer keeps it planted on rough roads.','%')
    +sl('af','Front Anti-Roll Bar',-50,50,10,(t.af>0?'+':'')+(t.af||0),'Stiffer: less lean, more understeer.','%')+sl('ar','Rear Anti-Roll Bar',-50,50,10,(t.ar>0?'+':'')+(t.ar||0),'Stiffer: less lean, more oversteer.','%')+'</div>'
-   +'<h3 class="tgh">Wheels And Tyres</h3><div class="tgrid">'+sl('cam','Camber',0,3,.5,t.cam?'-'+t.cam:'0','More negative camber grips harder in corners but brakes and launches a little worse.','°')+sl('psi','Tyre Pressure',-6,6,1,(t.psi>0?'+':'')+(t.psi||0),'Lower: more grip, lazier steering. Higher: sharper, less grip.',' psi')+'</div><div class="foot" style="justify-content:flex-start;margin-top:10px"><button class="btn alt" data-a="tunereset">Reset To Stock</button><p class="mut" style="margin:0 0 0 12px;align-self:center">Changes take effect on your next drive.</p></div>'}
+   +'<h3 class="tgh">Wheels And Tyres</h3><div class="tgrid">'+sl('cam','Camber',0,3,.5,t.cam?'-'+t.cam:'0','More negative camber grips harder in corners but brakes and launches a little worse.','°')+sl('psi','Tyre Pressure',-6,6,1,(t.psi>0?'+':'')+(t.psi||0),'Lower: more grip, lazier steering. Higher: sharper, less grip.',' psi')+'</div></div><div class="foot" style="justify-content:flex-start;margin-top:10px"><button class="btn alt" data-a="tunereset">Reset To Stock</button><p class="mut" style="margin:0 0 0 12px;align-self:center">Changes take effect on your next drive.</p></div>'}
  else{const R=S.rec,row=(a,b)=>`<div class="rec"><span>${a}</span><b class="rz">${b}</b></div>`;
   h+='<div class="recg">'+row('Best Lap, Red Ring',R.lap?tfmt(R.lap):'-')+row('Summit Sprint',R.hill?tfmt(R.hill):'-')+row('Eighth Mile',R.drag?tfmt(R.drag):'-')+row('Fastest Crash',R.crash?M.round(R.crash*kmh())+' '+unitN():'-')+row('Longest Jump',R.jump?R.jump.toFixed(1)+' m':'-')+row('Top Speed',R.top?M.round(R.top*kmh())+' '+unitN():'-')+row('Events',S.races)+row('Wins',S.wins)+row('Big Crashes',S.crashes)+row('Distance',S.km.toFixed(1)+' km')+'</div>'}
- $('gBody').innerHTML=h;const st=$('gBody').querySelector('.sc.on');if(st)st.scrollIntoView({block:'nearest',inline:'center'});pvHook()}
+ $('gBody').innerHTML=h;const st=$('gBody').querySelector('.sc.on');if(st)st.scrollIntoView({block:'nearest',inline:'center'});pvHook();thumbObs();setTimeout(()=>{if(!SES&&!tqRun)texGC()},400)}
 // drag the car belt with a mouse (touch already scrolls natively), with a little momentum; a drag never counts as a tap
 {let D=null,eat=0;const body=$('gBody');
  body.addEventListener('pointerdown',e=>{const st=e.target.closest('.strip');if(!st)return;if(e.pointerType!=='mouse'&&!ROT)return;const[x]=gxy(e);D={st,x,sl:st.scrollLeft,moved:0,v:0,lx:x,lt:performance.now(),id:e.pointerId};cancelAnimationFrame(D.raf)});
@@ -3026,6 +3027,10 @@ async function loadModel(f){const r=await (f.startsWith('cars/')?cfetch('assets/
 // carries its own copy, so every car uploaded them again (about 40 MB per car). Identical pictures now share one texture,
 // and on iPads and phones pictures over 512 px are drawn at 512 px (the studio's device limit), about a quarter of the memory.
 const TEXS=new Map(),TEXSLOT=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap'];
+// free graphics memory: textures no longer drawn by anything on screen are released (re-sent automatically if a car needs them again)
+function texGC(){const keep=new Set(),add=m=>{for(const k in m){const v=m[k];if(v&&v.isTexture)keep.add(v)}},walk=r=>r&&r.traverse(o=>{if(o.material)for(const m of[].concat(o.material))add(m)});
+ walk(scene);if(TS)walk(TS.ts);if(PVW.c)walk(PVW.c.root);if(SES)for(const c of SES.cars)walk(c.root);
+ for(const t of TEXS.values())if(!keep.has(t))t.dispose();for(const t of PTXC.values())if(!keep.has(t))t.dispose()}
 function capTex(t){const cap=window.JSS_DEV&&JSS_DEV.tex||0,im=t.image;if(!cap||!im||!(im.width>cap||im.height>cap))return;try{const k=cap/M.max(im.width,im.height),c=document.createElement('canvas');c.width=M.max(1,M.round(im.width*k));c.height=M.max(1,M.round(im.height*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}catch(e){}}
 function shareTex(root){root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))for(const sl of TEXSLOT){const t=m[sl],src=t&&t.image&&t.image.src;if(!src)continue;
  const key=src.length+'|'+t.flipY+'|'+t.colorSpace+'|'+t.wrapS+'|'+t.wrapT+'|'+t.channel+'|'+src;const had=TEXS.get(key);if(had){if(had!==t){m[sl]=had;t.dispose()}}else{capTex(t);t.anisotropy=4;TEXS.set(key,t)}}})}
@@ -3041,7 +3046,7 @@ let TS0fl=null;function thumbOne(i,big){if(big&&tab==='paint'&&i===S.car&&docume
  const{ts,tc,cvs,g}=TS;if(scene.environment)ts.environment=scene.environment;cvs.width=w;cvs.height=h;const pr=renderer.getPixelRatio(),sz=renderer.getSize(new THREE.Vector2());renderer.setPixelRatio(1);renderer.setSize(w*2,h*2,false);
  const c=buildCar(i,{red:1,paint:curVar(i).col,pt:curVar(i).pt,wh:curVar(i).wh,acc:curVar(i).acc,liv:curVar(i).liv,st:curVar(i).st});scene.remove(c.root);if(c.blob)scene.remove(c.blob);ts.add(c.root);c.root.position.set(0,c.d.com,0);c.root.rotation.y=window.__thRot??-2.3;TS.sh.scale.set(c.d.W*1.35,c.d.L*1.12,1);TS.sh.rotation.set(-M.PI/2,0,c.root.rotation.y);for(const W of c.wh){W.pv.position.set(W.mx,W.my-(W.L-.07),W.mz)}
  tc.aspect=w/h;const r=M.max(c.d.L*.6,c.d.H*1.1);tc.position.set(0,r*.62,r*2.5);tc.lookAt(0,c.d.H*.42,0);if(window.__thCam){const q=window.__thCam;tc.position.set(q[0],q[1],q[2]);tc.lookAt(q[3],q[4],q[5])}tc.updateProjectionMatrix();const stu=window.__thStudio??!big;if(TS.fl)TS.fl.material.color.setHex(stu?0xd9dce1:0x22252b);renderer.setClearColor(stu?0xeceef1:0x16181b,1);renderer.render(ts,tc);g.imageSmoothingQuality='high';g.drawImage(renderer.domElement,0,0,w,h);
- const url=cvs.toDataURL('image/jpeg',.9);if(big)BIGT[i]=url;else THUMB[i]=url;ts.remove(c.root);disposeCar(c);renderer.setClearColor(0x000000,1);renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false)}
+ const url=cvs.toDataURL('image/jpeg',.9);if(big)BIGT[i]=url;else THUMB[i]=url;ts.remove(c.root);disposeCar(c);if(!SES&&++TGN%3===0)texGC();renderer.setClearColor(0x000000,1);renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false)}
 // live turntable for the Style tab: the car is built once per look and only re-rendered while you spin it
 const PVW={key:'',c:null,rot:-2.3,el:.62,raf:0};
 function pvKey(i){const v=curVar(i),lb=v.wh&&v.wh.rim&&v.wh.rim.startsWith('lib:')?!!MODELS[v.wh.rim.slice(4)]:0;return i+'|'+JSON.stringify([v.col,v.pt,v.wh,v.acc,v.liv,v.st,S.set.gfx,lb])}
@@ -3061,7 +3066,9 @@ function pvHook(){const cv=document.querySelector('canvas.pvc');if(!cv){pvFree()
  let dn=null;cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,PVW.rot,PVW.el];PVW.spun=1;cv.setPointerCapture(e.pointerId);const h=cv.parentNode.querySelector('.pvhint');if(h)h.remove()});
  cv.addEventListener('pointermove',e=>{if(!dn)return;PVW.rot=dn[2]+(e.clientX-dn[0])*.012;PVW.el=clamp(dn[3]-(e.clientY-dn[1])*.004,.12,1.3);pvDraw()});
  const up=()=>{dn=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
-const TQ=[];let tqRun=0;
+const TQ=[];let tqRun=0,TGN=0,TIO=null;
+function bakedThumb(i){if(THUMB[i])return;const bk=BAKED[CARS[i].model];if(bk&&isDefVar(i))THUMB[i]=bk}
+function thumbObs(){const ims=document.querySelectorAll('#vGrid img[data-th]');if(!('IntersectionObserver' in window)){for(const im of ims)needThumb(+im.dataset.th);return}if(!TIO)TIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){TIO.unobserve(e.target);needThumb(+e.target.dataset.th)}},{rootMargin:'150px'});TIO.disconnect();for(const im of ims)if(!THUMB[+im.dataset.th])TIO.observe(im)}
 // pre-rendered pictures of every car in its starting look: the garage shows these instantly instead of loading
 // and rendering each model; anything you customise is still rendered live
 const BAKE={"w": 500, "h": 220, "cols": 4, "cars": ["dz_kiri94", "dz_kiri86", "dz_kiri10", "dz_milano", "dz_compact", "dz_sigil", "dz_asti", "dz_fairlt", "dz_fairsw", "dz_illinois", "dz_tiara", "dz_hazer", "dz_thunder", "dz_phoenix", "dz_duke", "dz_hotrod", "dz_cheetah", "dz_saba", "dz_conquer", "dz_lightbody", "dz_urban", "dz_shvan", "dz_lct95", "dz_lct07"]},BAKED={};
@@ -3070,7 +3077,7 @@ async function loadBaked(){try{const r=await fetch('assets/thumbs.jpg');if(!r.ok
  BAKE.cars.forEach((m,k)=>{g.drawImage(bm,(k%BAKE.cols)*BAKE.w,((k/BAKE.cols)|0)*BAKE.h,BAKE.w,BAKE.h,0,0,BAKE.w,BAKE.h);BAKED[m]=cv2.toDataURL('image/jpeg',.88)});
  CARS.forEach((c,i)=>{if(BAKED[c.model]&&isDefVar(i)){if(!THUMB[i])THUMB[i]=BAKED[c.model];if(!BIGT[i])BIGT[i]=BAKED[c.model]}});refreshThumbs()}catch(e){}}
 function needThumb(i,big){if(big?BIGT[i]:THUMB[i])return;{const bk=BAKED[CARS[i].model];if(bk&&isDefVar(i)){THUMB[i]=THUMB[i]||bk;if(big)BIGT[i]=bk;return}}if(!TQ.some(q=>q[0]===i&&q[1]===!!big))big?TQ.unshift([i,!!big]):TQ.push([i,!!big]);if(!tqRun){tqRun=1;requestAnimationFrame(tqStep)}}
-function tqStep(){const q=TQ.shift();if(!q){tqRun=0;return}const[i,big]=q;if(!(big?BIGT[i]:THUMB[i])){thumbOne(i,big);refreshThumbs()}requestAnimationFrame(tqStep)}
+function tqStep(){const q=TQ.shift();if(!q){tqRun=0;if(!SES)texGC();return}const[i,big]=q;if(!(big?BIGT[i]:THUMB[i])){thumbOne(i,big);refreshThumbs();setTimeout(()=>requestAnimationFrame(tqStep),70)}else requestAnimationFrame(tqStep)}
 function refreshThumbs(){for(const im of document.querySelectorAll('img[data-th]')){const i=+im.dataset.th,big=im.dataset.big==='1',u=big?BIGT[i]:THUMB[i];if(u&&im.src!==u)im.src=u}}
 function thumbs(){CARS.forEach((cd,i)=>{if(!cd.legacy&&MODELS[cd.model])thumbOne(i)})}
 // real surface photos (Poly Haven, CC0), tiled into the generated textures; anything missing falls back to the drawn version

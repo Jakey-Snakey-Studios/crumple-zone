@@ -7,6 +7,9 @@ Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earl
 - Parts lets you pick one of each: Engine (Stock, Turbo 4, V6, V8, Electric), Gearbox (Stock, Automatic, Close Manual, Sequential), Suspension (Street, Sport, Rally, Lifted), Tyres (Street, Sport, All-Terrain) and Brakes (Stock, Sport, Race). Each one has a one-line description, and the spec box beside it updates.
 - What the parts change: an engine swap changes power, weight, rev range and the engine sound; the gearbox changes shift speed (Sequential also adds a gear, Close Manual shortens the gears); the suspension changes ride height, springs and roll (Lifted is 10 cm higher and rolls over easily); tyres trade grip on tarmac against grip on dirt, grass and sand; brakes stop shorter.
 - Tyres in Parts and Tyres in Style are the same setting, so the tyre you see on the car is the one you drive on.
+- Graphics memory fixes from the laptop test of 0.8.0 at iPad mini 6 size (Garage 407 MB, Derby up to 514 MB, nothing released on the way back). Car pictures no longer used by anything on screen are now released from the graphics chip, after Garage thumbnails are drawn, when a drive starts, and when you return to the Garage.
+- The Garage draws only the car pictures you can see (plus a little ahead as you scroll), one at a time with a short gap, instead of all 50 at once. The 6-second stutter when the Garage opened came from drawing all 50.
+- Tuning screen fixed: the cards no longer overlap or run off the bottom. The list now scrolls, and Reset To Stock stays below it.
 - Car textures use 4x anisotropic filtering, so badges, grilles and panel lines stay sharp when seen at an angle (no extra graphics memory).
 
 ## 0.8.0 — 2026-12-11 · Tuning Screen v2
