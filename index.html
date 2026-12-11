@@ -2290,7 +2290,7 @@ function setEnv(tod,wet){envHDR(tod);const E={day:{s:[.5,.8,.3],si:2.6,sc:0xfff6
  MAT.bld.emissive.set(E.l?0xffffff:0x000000);MAT.bld.emissiveIntensity=E.l;for(const m of CITYM)m.emissiveIntensity=E.l*.28;if(MAT.cityLift)MAT.cityLift.value=.16*(1-E.l*.88);if(MAT.cityCM)MAT.cityCM.emissiveIntensity=E.l*.17;MAT.lamp.emissive.set(E.l?0xffe6a8:0x000000);MAT.water.color.set(E.w);
  for(const m of MAT.roadsGroup)m.color.setScalar(wet?.72:1);RAIN.m.visible=!!wet;ENV.l=E.l;ENV.wet=wet}
 const ENV={l:0,wet:0};
-function clearSession(){{const bs=$('bSlow');if(bs){bs.innerHTML=SLOWI;bs.classList.remove('on')}}radioStop();hornOff();if(SIREN)sirenSet(false);if(SES){for(const c of SES.cars)disposeCar(c)}SES=null;inp.gas=inp.brake=inp.hb=inp.l=inp.r=0;for(const k in kb)kb[k]=0}
+function clearSession(){{const bs=$('bSlow');if(bs){bs.innerHTML=SLOWI;bs.classList.remove('on')}}radioStop();hornOff();if(SIREN)sirenSet(false);if(SES){const old=SES.cars;for(const c of old){scene.remove(c.root);if(c.blob)scene.remove(c.blob)}setTimeout(()=>{for(const c of old)disposeCar(c)},2500)}SES=null;inp.gas=inp.brake=inp.hb=inp.l=inp.r=0;for(const k in kb)kb[k]=0}
 function newCar(di,opt){const c=buildCar(di,opt);SES.cars.push(c);return c}
 function aiOpt(i,tier,skill){return{model:AIM[i%AIM.length],col:AIC[i%AIC.length],skill,pw:lerp(.9,1.05,tier/2),name:DRV[i][0],drvI:i}}
 function mkAI(c,P,o){c.ai={P,lane:o.lane||0,skill:o.skill||.85,vmax:o.vmax||99,traffic:!!o.traffic,stuck:0,flip:0,react:o.react||0,back:0};c.ridx=nearIdx(P,c.p.x,c.p.z,80);if(c.ridx<0)c.ridx=0}
@@ -2840,7 +2840,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.1',VERSION_TAG='Alpha';
+const VERSION='0.9.2',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was

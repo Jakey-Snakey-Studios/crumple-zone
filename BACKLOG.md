@@ -16,7 +16,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - Flat tyres: hard wheel hits can puncture a tyre (half grip, the corner drops, it pulls). A TYRE dash light is shown, and the wheel shows orange on the damage diagram.
 
 ## Toward 1.0 (Dec 11, 2026)
-Stage: Alpha 0.9.1. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
+Stage: Alpha 0.9.2. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
 - [x] In-game Credits page and version number — 0.6.0
 - [x] Recorded horn, countdown, cash and win sounds; Music setting plays the car radio — 0.6.0
 - [x] Recorded sounds for crash layers, siren, gear shift and splash — 0.7.0 (the engine still mixes a recorded V8 with synth layers for the other engine types)

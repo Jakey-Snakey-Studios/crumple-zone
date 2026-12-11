@@ -2,6 +2,9 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.2 — 2026-12-11 · Smoother Go Again
+- Go Again no longer stutters for about 0.15 s on the laptop (likely longer on the iPad). The last round's cars are now cleared away a moment after the new round starts, so the game can reuse the shaders it already built for them instead of rebuilding them.
+
 ## 0.9.1 — 2026-12-11 · Sharper Car Finish
 - Car windows are now glossy dark glass that reflects the sky, in place of the flat, matte black they had. In the cockpit view the windscreen stays clear of reflections so you can see out.
 - Cracked windows turn frosted, so a broken screen reads at a glance.
