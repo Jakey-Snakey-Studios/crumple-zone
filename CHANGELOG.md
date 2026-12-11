@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.1 — 2026-12-11 · Sharper Car Finish
+- Car windows are now glossy dark glass that reflects the sky, in place of the flat, matte black they had. In the cockpit view the windscreen stays clear of reflections so you can see out.
+- Cracked windows turn frosted, so a broken screen reads at a glance.
+- Paint has a deeper clear coat, with crisper reflections on every car.
+- With the Frame Counter on, the counter sits above the speed readout during a drive, so it no longer covers the objective line at the start of a Derby.
+- No new textures, so graphics memory is the same as 0.9.0.
+
 ## 0.9.0 — 2026-12-11 · Parts Selector
 - The Parts screen (Style > Fine-Tune Parts) has two tabs: Parts and Upgrades. Upgrades keeps the levelled engine, tyre, brake, suspension, weight and cage upgrades.
 - Parts lets you pick one of each: Engine (Stock, Turbo 4, V6, V8, Electric), Gearbox (Stock, Automatic, Close Manual, Sequential), Suspension (Street, Sport, Rally, Lifted), Tyres (Street, Sport, All-Terrain) and Brakes (Stock, Sport, Race). Each one has a one-line description, and the spec box beside it updates.

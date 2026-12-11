@@ -16,7 +16,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - Flat tyres: hard wheel hits can puncture a tyre (half grip, the corner drops, it pulls). A TYRE dash light is shown, and the wheel shows orange on the damage diagram.
 
 ## Toward 1.0 (Dec 11, 2026)
-Stage: Alpha 0.9.0. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
+Stage: Alpha 0.9.1. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
 - [x] In-game Credits page and version number — 0.6.0
 - [x] Recorded horn, countdown, cash and win sounds; Music setting plays the car radio — 0.6.0
 - [x] Recorded sounds for crash layers, siren, gear shift and splash — 0.7.0 (the engine still mixes a recorded V8 with synth layers for the other engine types)
@@ -27,7 +27,7 @@ Stage: Alpha 0.9.0. Studio rule from Jacob: get the graphics right; style and sm
 - [ ] App Store screenshots from the 1.0 build (older ones in app/store-assets/screenshots)
 - [x] Tuning Screen v2 — 0.8.0 (springs, dampers and anti-roll bars front and rear, camber, tyre pressure, Reset To Stock; toe, diff lock and gear ratios left out)
 - [x] Parts Selector (0.9.0)
-- [ ] Jacob's pick still open: Sharper Car Models (see Next)
+- [x] Sharper Car Models: no free cars sharper than the current fleet (Dec 11 search); Jacob chose to polish the current cars. Glossy glass and deeper paint in 0.9.1. Still to look at on a screen: light lenses, tyres, rims.
 - [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
 
 ## Next (Jacob Picked Dec 10: Parts Selector, Tuning Screen v2, Sharper Car Models; Crashing Is The Fun Factor)
