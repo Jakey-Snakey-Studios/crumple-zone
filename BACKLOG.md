@@ -16,11 +16,12 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - Flat tyres: hard wheel hits can puncture a tyre (half grip, the corner drops, it pulls). A TYRE dash light is shown, and the wheel shows orange on the damage diagram.
 
 ## Toward 1.0 (Dec 11, 2026)
-Stage: Alpha 0.6.0. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
+Stage: Alpha 0.7.0. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
 - [x] In-game Credits page and version number — 0.6.0
 - [x] Recorded horn, countdown, cash and win sounds; Music setting plays the car radio — 0.6.0
-- [ ] Recorded sounds for the rest: crash crunch layers, siren, gear shift and splash are still synthesized (the engine mixes a recorded V8 with synth layers)
-- [ ] Settings tidy-up into tabs like Scrap Dome (20 options on one page), with every button at least 44 px tall (short screens shrink them to 34 px now)
+- [x] Recorded sounds for crash layers, siren, gear shift and splash — 0.7.0 (the engine still mixes a recorded V8 with synth layers for the other engine types)
+- [x] Settings in four tabs, every button at least 44 px tall — 0.7.0
+- [x] iPad graphics memory: shared car textures, 512 px cap on tablets and phones, Frame Counter with graphics MB — 0.7.0
 - [x] App Store kit check: privacy page and listing added — 0.6.0 (no game change)
 - [ ] Bundle ID is com.jacobdalimonte.crumplezone, unlike the other games (com.jakeysnakeystudios.<game>); Jacob to say whether it's already registered before anything changes
 - [ ] App Store screenshots from the 1.0 build (older ones in app/store-assets/screenshots)

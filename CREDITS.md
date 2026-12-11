@@ -13,3 +13,7 @@ Asphalt, concrete, grass, ground, rock, sand, brick, concrete wall and corrugate
 V8 engine loops (assets/snd/eng_v8.wav): rendered from firing pulses for Scrap Dome (scrap-dome/src/eng_gen.py), shared here.
 
 Sky lighting HDRIs (assets/hdri: city, sunset, night): pmndrs/assets on npm, CC0.
+
+## Crash, Siren, Splash And Gear Sounds
+Siren, water splash and the metal gate slam in the heavy crash sounds: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
+Crash layers (falling metal, metal hits, impacts) and the gear-shift clunk: CC0 recordings from the Superpowers asset packs and rubberduck on OpenGameArt, collected in EternityForest/Free-SFX, mixed for this game (shared with Scrap Dome).

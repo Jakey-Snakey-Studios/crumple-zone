@@ -62,5 +62,7 @@ Surface textures (asphalt, concrete, grass, ground, rock, sand, brick, concrete 
 Sky lighting (city, sunset and night HDRIs): pmndrs/assets, CC0.
 Control icons: game-icons.net (Lorc, Delapouite, Felbrigg, John Colburn, Skoll, Guard13007), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 Car horn and crowd cheer: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
+Siren, water splash and the metal gate slam in the heavy crash sounds: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
+Crash layers (falling metal, metal hits, impacts) and the gear-shift clunk: CC0 recordings from the Superpowers asset packs and rubberduck on OpenGameArt, collected in EternityForest/Free-SFX, mixed for this game (shared with Scrap Dome).
 Countdown beep and cash sound: Sonniss GDC game audio bundle (royalty-free), shared with Storm Talon.
 V8 engine loops: rendered for Jakey Snakey Studios from firing pulses (shared with Scrap Dome).

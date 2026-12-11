@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.7.0 — 2026-12-11 · iPad Memory, Recorded Crashes And Settings Tabs
+- Graphics memory: most cars use the same texture pictures, but every car file carried its own copy, so each car sent them to the graphics chip again (about 40 MB a car, over 1 GB once the Garage had drawn every car). Identical pictures are now shared, and repainted bodies are shared by colour. On iPads and phones, pictures over 512 px are drawn at 512 px (the studio device limit). Every car in the Garage now comes to about 136 MB of car textures on the iPad, down from about 1 GB; a Derby field about 65 MB, down from about 320 MB.
+- New Frame Counter (Settings > Sound And Display) shows frames per second and graphics memory; the number turns amber over 200 MB and red over 250 MB.
+- Crashes are recorded sounds now: three weights (light, medium, heavy) mixed from recorded metal hits, falling metal and a metal gate slam. The synthesized crunch, thump and ring are gone.
+- Siren, water splash and gear shift are recorded sounds (the siren is a recorded tone swept up and down as a wail).
+- Settings has four tabs: Driving, Controls, Sound And Display, Driver. Every button is at least 44 px tall, also on phones (they shrank to 34 px before).
+
 ## 0.6.0 — 2026-12-11 · Credits, Version And Recorded Sounds
 - New Credits page (Settings > Credits) naming every car model maker, the radio music, textures, sky lighting, fonts, icons and sounds. Needed for the App Store, since many of the cars are CC BY.
 - The version now shows in Settings and on the Credits page.
