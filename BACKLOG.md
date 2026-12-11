@@ -21,7 +21,9 @@ Stage: Alpha 0.6.0. Studio rule from Jacob: get the graphics right; style and sm
 - [x] Recorded horn, countdown, cash and win sounds; Music setting plays the car radio — 0.6.0
 - [ ] Recorded sounds for the rest: crash crunch layers, siren, gear shift and splash are still synthesized (the engine mixes a recorded V8 with synth layers)
 - [ ] Settings tidy-up into tabs like Scrap Dome (20 options on one page), with every button at least 44 px tall (short screens shrink them to 34 px now)
-- [ ] App Store kit check: listing, privacy page and codemagic workflow match Scrap Dome's and Wreck Rally's
+- [x] App Store kit check: privacy page and listing added — 0.6.0 (no game change)
+- [ ] Bundle ID is com.jacobdalimonte.crumplezone, unlike the other games (com.jakeysnakeystudios.<game>); Jacob to say whether it's already registered before anything changes
+- [ ] App Store screenshots from the 1.0 build (older ones in app/store-assets/screenshots)
 - [ ] Jacob's picks: Parts Selector, Tuning Screen v2, Sharper Car Models (see Next)
 - [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
 
