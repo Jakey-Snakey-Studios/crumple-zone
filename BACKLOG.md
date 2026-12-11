@@ -15,6 +15,16 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - Cooling system: front hits hole the radiator, coolant leaks, the engine runs hot, loses power over 112 C, steams, and seizes if you keep driving. A TEMP dash light is shown, and the damage readout says Leak or Hot.
 - Flat tyres: hard wheel hits can puncture a tyre (half grip, the corner drops, it pulls). A TYRE dash light is shown, and the wheel shows orange on the damage diagram.
 
+## Toward 1.0 (Dec 11, 2026)
+Stage: Alpha 0.6.0. Studio rule from Jacob: get the graphics right; style and smooth play before realism.
+- [x] In-game Credits page and version number — 0.6.0
+- [x] Recorded horn, countdown, cash and win sounds; Music setting plays the car radio — 0.6.0
+- [ ] Recorded sounds for the rest: crash crunch layers, siren, gear shift and splash are still synthesized (the engine mixes a recorded V8 with synth layers)
+- [ ] Settings tidy-up into tabs like Scrap Dome (20 options on one page), with every button at least 44 px tall (short screens shrink them to 34 px now)
+- [ ] App Store kit check: listing, privacy page and codemagic workflow match Scrap Dome's and Wreck Rally's
+- [ ] Jacob's picks: Parts Selector, Tuning Screen v2, Sharper Car Models (see Next)
+- [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
+
 ## Next (Jacob Picked Dec 10: Parts Selector, Tuning Screen v2, Sharper Car Models; Crashing Is The Fun Factor)
 1. **Parts Selector (BeamNG-style):** engine options per car (I4, V6, V8, EV), gearbox (manual, auto, sequential), suspension (street, sport, rally, lifted), tyres (street, sport, all-terrain), brakes. Each part changes the stats and the look where it shows.
 2. **Tuning Screen v2:** front and rear springs, dampers and anti-roll bars, camber, toe, tyre pressure, diff lock, gear ratios. Live numbers, and a Reset To Stock button.

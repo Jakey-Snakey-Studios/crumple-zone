@@ -56,3 +56,11 @@ Detailed cars (Sketchfab, CC BY 4.0):
 "Tozzo '98 Tuned - Low poly model" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/766fd3dd48a949a4817a918bed05604d), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: re-centred, wheels split out, hidden parts simplified, textures resized and compressed, renamed in game.
 "Trinity '03 - Low poly model" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/32ac065960334899afc8ff6fbb2d79ee), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: re-centred, wheels split out, hidden parts simplified, textures resized and compressed, renamed in game.
 "Urban '10 - Low poly model" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: re-centred, wheels split out, hidden parts simplified, textures resized and compressed, renamed in game.
+Fonts: Barlow, Russo One and Titillium Web from Fontsource, SIL Open Font License 1.1.
+Code: three.js and its add-ons, MIT licence (lib/THREE-LICENSE.txt).
+Surface textures (asphalt, concrete, grass, ground, rock, sand, brick, concrete wall, corrugated iron): Poly Haven (polyhaven.com), CC0.
+Sky lighting (city, sunset and night HDRIs): pmndrs/assets, CC0.
+Control icons: game-icons.net (Lorc, Delapouite, Felbrigg, John Colburn, Skoll, Guard13007), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Car horn and crowd cheer: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
+Countdown beep and cash sound: Sonniss GDC game audio bundle (royalty-free), shared with Storm Talon.
+V8 engine loops: rendered for Jakey Snakey Studios from firing pulses (shared with Scrap Dome).
