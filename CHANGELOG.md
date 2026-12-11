@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.8.0 — 2026-12-11 · Tuning Screen v2
+- The Tuning tab has three groups. Body And Gearing keeps ride height, overall springs, brake bias and gearing. Front And Rear Suspension adds front and rear springs, dampers and anti-roll bars. Wheels And Tyres adds camber and tyre pressure.
+- Each setting changes the physics: front and rear springs, dampers and anti-roll bars act on their own axle (and set that axle's ride height), negative camber adds cornering grip but costs some braking and launch grip, lower tyre pressure adds grip and softens the steering response.
+- Every slider shows its value as you move it, and Reset To Stock puts all of them back. Changes take effect on your next drive.
+- Not in this version: toe, a differential setting and individual gear ratios (the car model has one shared differential and one gear-ratio scale).
+
 ## 0.7.0 — 2026-12-11 · iPad Memory, Recorded Crashes And Settings Tabs
 - Graphics memory: most cars use the same texture pictures, but every car file carried its own copy, so each car sent them to the graphics chip again (about 40 MB a car, over 1 GB once the Garage had drawn every car). Identical pictures are now shared, and repainted bodies are shared by colour. On iPads and phones, pictures over 512 px are drawn at 512 px (the studio device limit). Every car in the Garage now comes to about 136 MB of car textures on the iPad, down from about 1 GB; a Derby field about 65 MB, down from about 320 MB.
 - New Frame Counter (Settings > Sound And Display) shows frames per second and graphics memory; the number turns amber over 200 MB and red over 250 MB.

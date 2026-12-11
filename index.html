@@ -303,7 +303,7 @@ Promise.all(ready).then(()=>window.__bootWait?Promise.resolve(window.__bootWait)
 .parts{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}.pgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;min-height:0}
 .ptile{background:#ffffff09;border:1px solid #ffffff12;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;min-height:0}.ptile.wide{grid-column:1/-1}.ptile h3{font-size:17px}.ptile p{font-size:13px}.ptile .pm .btn{min-height:40px;min-width:46px;padding:0 12px;font-size:18px}
 .pspec{background:#ffffff09;border-radius:14px;padding:4px 14px;overflow:hidden}.pspec h3{margin-top:8px!important}
-.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tgrid .sl{background:#ffffff09;border-radius:14px;padding:10px 14px;margin:0}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tgh{font-size:15px;color:var(--mut);margin:14px 0 6px!important;letter-spacing:.04em;text-transform:uppercase}.tgh:first-child{margin-top:0!important}.short .tgh{margin:8px 0 4px!important;font-size:13px}.tgrid .sl{background:#ffffff09;border-radius:14px;padding:10px 14px;margin:0}
 .recg{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:8px}.rec{display:flex;justify-content:space-between;align-items:center;background:#ffffff09;border-radius:12px;padding:12px 16px;font-size:16px}
 .short #sGar .gh{margin-bottom:4px}.short #sGar .gh h2{font-size:22px}.short #sGar .gh .btn{min-height:38px;padding:4px 14px;font-size:16px}.short #sGar .chip{padding:5px 10px;font-size:14px}
 .short #sGar .tabs{margin-bottom:6px}.short #sGar .tabs button{min-height:36px;padding:4px 8px;font-size:14px}
@@ -661,6 +661,7 @@ const STARTC=['#d9221a','#ff6a00','#f2c200','#2f9e44','#1d7a8c','#1f5fd1','#0b2a
 function linkVars(){if(!S.vars)S.vars=[];if(!S.vsel)S.vsel=[];if(!S.mix){S.mix=1;S.vars.forEach((vs,i)=>{const v=vs&&vs[0];if(v&&v.n==='Stock'&&v.col==='#d9221a'&&!v.liv)v.col=startCol(i)})}for(let i=0;i<CARS.length;i++){if(!S.vars[i]||!S.vars[i].length){const v=mkVar('Stock',startCol(i),CARS[i].pt||'gas');if(S.up[i])v.up=S.up[i];if(S.tune[i])v.tune=S.tune[i];S.vars[i]=[v]}
   if(!(S.vsel[i]<S.vars[i].length))S.vsel[i]=0;const v=S.vars[i][S.vsel[i]];S.up[i]=v.up;S.tune[i]=v.tune}if(!(S.car<CARS.length)||CARS[S.car].legacy)S.car=LEG0}
 const curVar=(i=S.car)=>S.vars[i][S.vsel[i]];
+const TUNEK=['kf','kr','df','dr','af','ar','cam','psi'];
 // electric drivetrain: flat torque to base speed then constant power, one gear, battery weight, regen
 function evMods(d,R){d.ev=1;d.cyl=0;d.turbo=0;d.mass*=1.1;d.tq=M.round(d.tq*1.3);d.rpmMax=14000;d.rpmPk=5200;const vt=(d.vmax||60)*.94,tot=d.rpmMax*TAU*R/(60*vt);d.gears=[tot];d.fd=1;d.rev=tot;d.vmax=vt;d.t100=(d.t100||8)*.8;return d}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1784,10 +1785,12 @@ function setupPhys(c,opt){const d=c.d,up=opt.up||{},tn=opt.tune||{h:0,st:0,bias:
  c.m=d.mass*(1-.04*(up.weight||0));c.im=1/c.m;
  const nW=M.max(4,c.wh.length);if(d.kf){const k0=d.mass*G/nW/.11*d.kf;c.k=k0*(1+.12*(up.susp||0))*(1+tn.st/100);c.cd=2*M.sqrt(c.k*d.mass/nW)*.38*(1+tn.st/200);c.arb=c.k*d.arbf*(1+.25*(up.susp||0))}
  else{c.k=d.k*1000*(1+.12*(up.susp||0))*(1+tn.st/100);c.cd=d.c*1000*(1+.1*(up.susp||0))*(1+tn.st/200);c.arb=d.arb*1000*(1+.25*(up.susp||0))}
+// Tuning v2: front and rear springs, dampers and anti-roll bars on top of the overall setting; camber and tyre pressure change grip
+ {const T2=(k)=>1+(tn[k]||0)/100;c.kF=c.k*T2('kf');c.kR=c.k*T2('kr');c.cdF=c.cd*T2('df');c.cdR=c.cd*T2('dr');c.arbF=c.arb*T2('af');c.arbR=c.arb*T2('ar');c.cam=clamp(tn.cam||0,0,3);c.psi=clamp(tn.psi||0,-6,6)}
  c.grip=d.grip*(1+.05*(up.tires||0))*(opt.skill?lerp(.92,1,opt.skill):1);c.brakeF=d.brake*(1+.15*(up.brakes||0));c.bias=tn.bias/100;c.fd=d.fd*(1-tn.fd/100);c.pw=(1+.07*(up.engine||0))*(opt.pw||1);
  c.soft=d.soft*(1-.15*(up.cage||0));c.roof=1-.2*(up.cage||0);c.drag=d.drag;
  const h=d.H*.8,Ix=c.m/12*(h*h+d.L*d.L),Iy=c.m/12*(d.W*d.W+d.L*d.L),Iz=c.m/12*(d.W*d.W+h*h);c.iI=[1/Ix,1/Iy,1/(Iz*1.15)];
- const x0=c.m*G/nW/c.k;for(const W of c.wh){W.my=d.R+W.L-x0+tn.h/100-d.com;W.drv=d.drv==='A'||(d.drv==='F'&&W.i<2)||(d.drv==='R'&&W.i>=2)}
+ for(const W of c.wh){const x0=c.m*G/nW/(W.i<2?c.kF:c.kR);W.my=d.R+W.L-x0+tn.h/100-d.com;W.drv=d.drv==='A'||(d.drv==='F'&&W.i<2)||(d.drv==='R'&&W.i>=2)}
  c.hx=d.W/2;c.hz=d.L/2;c.hy=(d.H-d.yb)/2;c.cy=(d.H+d.yb)/2-d.com;
  c.p=new THREE.Vector3();c.v=new THREE.Vector3();c.w=new THREE.Vector3();c.q=new THREE.Quaternion();c.R=new Float64Array(9);
  c.e={g:1,rpm:900,shift:0,cool:0,lim:0};c.auto=opt.player?S.set.gear!=='manual':true;
@@ -1964,22 +1967,22 @@ function stepCar(c,dt){const d=c.d,m=c.m,R=c.R,v=c.v,w=c.w,ux=R[1],uy=R[4],uz=R[
   if(t>reach){W.x=0;continue}
   let comp=reach-t;if(comp>W.L+.15)comp=W.L+.15;
   const cx=px-ux*t,cy=py-uy*t,cz=pz-uz*t;gN(cx,cz,py);
-  const cvl=(comp-W.x)/dt;W.x=comp;let fs=c.k*comp+c.cd*clamp(cvl,-6,6);if(comp>W.L*.88)fs+=c.k*7*(comp-W.L*.88);
+  const cvl=(comp-W.x)/dt;W.x=comp;const fr=W.i<2,kk=fr?c.kF:c.kR;let fs=kk*comp+(fr?c.cdF:c.cdR)*clamp(cvl,-6,6);if(comp>W.L*.88)fs+=kk*7*(comp-W.L*.88);
   W.fs=fs;W.con=1;W.cx=cx;W.cy=cy;W.cz=cz;W.nx=GN[0];W.ny=GN[1];W.nz=GN[2];W.surf=surf(cx,cz);gr++}
- for(const [a,b] of[[0,1],[2,3]]){const A=c.wh[a],B=c.wh[b];if(A.con&&B.con){const f=(A.x-B.x)*c.arb;A.fs+=f;B.fs-=f}}
+ for(const [a,b] of[[0,1],[2,3]]){const A=c.wh[a],B=c.wh[b];if(A&&B&&A.con&&B.con){const f=(A.x-B.x)*(a?c.arbR:c.arbF);A.fs+=f;B.fs-=f}}
  let vlS=0,vlN=0;const st=c.steerA;
  for(const W of c.wh){if(!W.con){W.om*=.995;W.rot-=W.om*dt;continue}
   const fs=M.max(0,W.fs),nx=W.nx,ny=W.ny,nz=W.nz,load=fs*M.max(0,nx*ux+ny*uy+nz*uz),a=(W.i<2?st:0)+W.toe,sa=M.sin(a),ca=M.cos(a);
   let fx=R[0]*sa-R[2]*ca,fy=R[3]*sa-R[5]*ca,fz=R[6]*sa-R[8]*ca;const dn=fx*nx+fy*ny+fz*nz;fx-=nx*dn;fy-=ny*dn;fz-=nz*dn;const fl=M.hypot(fx,fy,fz)||1;fx/=fl;fy/=fl;fz/=fl;
   const sx=fy*nz-fz*ny,sy=fz*nx-fx*nz,sz=fx*ny-fy*nx,ax=W.cx+ux*d.R*.45,ay=W.cy+uy*d.R*.45,az=W.cz+uz*d.R*.45,rx=ax-c.p.x,ry=ay-c.p.y,rz=az-c.p.z;
   const pvx=v.x+w.y*rz-w.z*ry,pvy=v.y+w.z*rx-w.x*rz,pvz=v.z+w.x*ry-w.y*rx,vl=pvx*fx+pvy*fy+pvz*fz,vs=pvx*sx+pvy*sy+pvz*sz,avl=M.abs(vl);
-  const sf=SURF[W.surf],l0=c.m*G/c.wh.length,ls=clamp(1-.1*(load/l0-1),.78,1.12);let mu=c.grip*sf.mu*(SES&&SES.wet?sf.wet:1)*ls;if(W.flat)mu*=.5;if(d.offroad&&W.surf&&W.surf!==4)mu*=1.15;const D=mu*load,hb=c.hb&&W.i>=2,qm=load/G;
-  const al=M.atan2(vs,M.max(avl,.5));let Fs=-D*M.sin(1.35*M.atan(14*al));const lin=clamp(-vs*qm*30,-D,D);Fs=lerp(lin,Fs,clamp((avl-.6)/3,0,1));if(hb)Fs*=.42;
+  const sf=SURF[W.surf],l0=c.m*G/c.wh.length,ls=clamp(1-.1*(load/l0-1),.78,1.12);let mu=c.grip*sf.mu*(SES&&SES.wet?sf.wet:1)*ls;if(W.flat)mu*=.5;if(d.offroad&&W.surf&&W.surf!==4)mu*=1.15;mu*=1-.006*c.psi;const D=mu*load,hb=c.hb&&W.i>=2,qm=load/G;
+  const al=M.atan2(vs,M.max(avl,.5));let Fs=-D*(1+.025*c.cam)*M.sin(1.35*M.atan(14*al));const lin=clamp(-vs*qm*30*(1+.03*c.psi),-D,D);Fs=lerp(lin,Fs,clamp((avl-.6)/3,0,1));if(hb)Fs*=.42;
   let Fl=0;if(W.drv)Fl+=drive/M.max(1,nD);
   if(c.brk>0){const bf=c.brk*c.brakeF*(W.i<2?c.bias:1-c.bias)*.5;Fl+=-M.sign(vl)*M.min(bf,avl*qm/dt*.45)}
   if(hb)Fl+=-M.sign(vl)*M.min(D*.85,avl*qm/dt*.45);
   Fl+=-M.sign(vl)*M.min(load*sf.roll,avl*qm/dt*.3);
-  const req=M.abs(Fl);let tot=M.hypot(Fl,Fs);if(tot>D&&tot>0){const k=D/tot;Fl*=k;Fs*=k}
+  const req=M.abs(Fl);if(c.cam){const lm=D*(1-.02*c.cam);if(M.abs(Fl)>lm)Fl=M.sign(Fl)*lm}let tot=M.hypot(Fl,Fs),Dc=D*(1+.025*c.cam);if(tot>Dc&&tot>0){const k=Dc/tot;Fl*=k;Fs*=k}
   const lat=M.abs(vs);if(lat>2.2||(hb&&avl>2))c.slide=M.max(c.slide,M.min(1.2,(lat-1.6)/5+(hb?avl/14:0)));
   W.spin=W.drv&&req>D*.96&&c.thr>.4&&avl<30?1:0;if(W.spin)c.spin=1;W.sl=W.spin||lat>2.6||(hb&&avl>2)||(c.brk>.8&&req>D*.98&&avl>3);W.slk=W.sl?clamp(M.max((lat-1.8)/5,W.spin?.55:0,hb?.7:0,c.brk>.8?.6:0),.3,1):0;
 
@@ -2717,8 +2720,12 @@ function garage(t){if(t){tab=t;if(S.gtab!==t){S.gtab=t;save()}}if(CARS[S.car].re
   h+=`</div><div class="pspec">${specBox(S.car)}</div></div>`}
  else if(tab==='tune'){const t=S.tune[S.car];
   const sl=(k,name,min,max,step,val,desc,unit)=>`<label class="sl"><h3>${name}</h3><output id="o_${k}">${val}${unit}</output><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${t[k]}"><p>${desc}</p></label>`;
-  h+='<div class="tgrid">'+sl('h','Ride Height',-8,10,1,(t.h>0?'+':'')+t.h,'Lower is more stable. Higher clears bumps and jumps.',' cm')+sl('st','Spring Stiffness',-30,30,5,(t.st>0?'+':'')+t.st,'Stiff rolls less. Soft soaks up rough ground.','%')
-   +sl('bias','Brake Bias',50,75,1,t.bias,'More front is safer. Less lets the back step out.','% front')+sl('fd','Gearing',-15,15,1,(t.fd>0?'+':'')+t.fd,'Minus: quicker acceleration. Plus: higher top speed.','%')+'</div><div class="foot" style="justify-content:flex-start;margin-top:10px"><button class="btn alt" data-a="tunereset">Reset Tuning</button></div>'}
+  for(const k of TUNEK)if(t[k]===undefined)t[k]=0;h+='<h3 class="tgh">Body And Gearing</h3><div class="tgrid">'+sl('h','Ride Height',-8,10,1,(t.h>0?'+':'')+t.h,'Lower is more stable. Higher clears bumps and jumps.',' cm')+sl('st','Overall Springs',-30,30,5,(t.st>0?'+':'')+t.st,'Stiff rolls less. Soft soaks up rough ground.','%')
+   +sl('bias','Brake Bias',50,75,1,t.bias,'More front is safer. Less lets the back step out.','% front')+sl('fd','Gearing',-15,15,1,(t.fd>0?'+':'')+t.fd,'Minus: quicker acceleration. Plus: higher top speed.','%')+'</div>'
+   +'<h3 class="tgh">Front And Rear Suspension</h3><div class="tgrid">'+sl('kf','Front Springs',-30,30,5,(t.kf>0?'+':'')+(t.kf||0),'Stiffer front: sharper turn-in, but it pushes wide sooner.','%')+sl('kr','Rear Springs',-30,30,5,(t.kr>0?'+':'')+(t.kr||0),'Stiffer rear: the back rotates more and can step out.','%')
+   +sl('df','Front Dampers',-40,40,5,(t.df>0?'+':'')+(t.df||0),'Firmer settles the nose quicker over bumps and under braking.','%')+sl('dr','Rear Dampers',-40,40,5,(t.dr>0?'+':'')+(t.dr||0),'Firmer settles the back quicker. Softer keeps it planted on rough roads.','%')
+   +sl('af','Front Anti-Roll Bar',-50,50,10,(t.af>0?'+':'')+(t.af||0),'Stiffer: less lean, more understeer.','%')+sl('ar','Rear Anti-Roll Bar',-50,50,10,(t.ar>0?'+':'')+(t.ar||0),'Stiffer: less lean, more oversteer.','%')+'</div>'
+   +'<h3 class="tgh">Wheels And Tyres</h3><div class="tgrid">'+sl('cam','Camber',0,3,.5,t.cam?'-'+t.cam:'0','More negative camber grips harder in corners but brakes and launches a little worse.','°')+sl('psi','Tyre Pressure',-6,6,1,(t.psi>0?'+':'')+(t.psi||0),'Lower: more grip, lazier steering. Higher: sharper, less grip.',' psi')+'</div><div class="foot" style="justify-content:flex-start;margin-top:10px"><button class="btn alt" data-a="tunereset">Reset To Stock</button><p class="mut" style="margin:0 0 0 12px;align-self:center">Changes take effect on your next drive.</p></div>'}
  else{const R=S.rec,row=(a,b)=>`<div class="rec"><span>${a}</span><b class="rz">${b}</b></div>`;
   h+='<div class="recg">'+row('Best Lap, Red Ring',R.lap?tfmt(R.lap):'-')+row('Summit Sprint',R.hill?tfmt(R.hill):'-')+row('Eighth Mile',R.drag?tfmt(R.drag):'-')+row('Fastest Crash',R.crash?M.round(R.crash*kmh())+' '+unitN():'-')+row('Longest Jump',R.jump?R.jump.toFixed(1)+' m':'-')+row('Top Speed',R.top?M.round(R.top*kmh())+' '+unitN():'-')+row('Events',S.races)+row('Wins',S.wins)+row('Big Crashes',S.crashes)+row('Distance',S.km.toFixed(1)+' km')+'</div>'}
  $('gBody').innerHTML=h;const st=$('gBody').querySelector('.sc.on');if(st)st.scrollIntoView({block:'nearest',inline:'center'});pvHook()}
@@ -2738,7 +2745,7 @@ let bT=0;$('gBody').addEventListener('input',e=>{const el=e.target;
   clearTimeout(bT);bT=setTimeout(()=>{applyDesign(bSlot);save();thumbOne(CB0+bSlot,1);refreshThumbs()},140);return}
  if(el.id==='lNum'||el.id==='sRide'||el.id==='sCam'||el.id==='sTrk'){const v=curVar(),x=+el.value;if(el.id==='lNum'){v.liv=v.liv||{t:'number',c2:'#ffffff',fin:'gloss'};v.liv.num=x;el.previousElementSibling.textContent=x}else if(el.id==='sRide'){v.tune.h=x;S.tune[S.car]=v.tune;el.previousElementSibling.textContent=(x>0?'+':'')+x+' cm'}else{v.st=v.st||{};if(el.id==='sCam'){v.st.cam=x;el.previousElementSibling.textContent=x+'°'}else{v.st.trk=x;el.previousElementSibling.textContent=(x>0?'+':'')+x+' cm'}}clearTimeout(bT);bT=setTimeout(()=>{THUMB[S.car]=0;BIGT[S.car]=0;save();thumbOne(S.car,1);refreshThumbs()},160);return}
  if(el.id==='wSize'){const v=curVar();v.wh=v.wh||{rim:'five',fin:'silver',tire:'road',size:0};v.wh.size=+el.value;if(v.wh.rim==='stock')v.wh.rim='five';el.previousElementSibling.textContent=(v.wh.size>0?'+':'')+v.wh.size;clearTimeout(bT);bT=setTimeout(()=>{THUMB[S.car]=0;BIGT[S.car]=0;save();thumbOne(S.car,1);refreshThumbs()},160);return}
- if(!el.dataset||!el.dataset.k)return;if(el.id==='cPick'||el.id==='vName')return;const k=el.dataset.k,v=+el.value;S.tune[S.car][k]=v;const u={h:' cm',st:'%',bias:'% front',fd:'%'}[k];$('o_'+k).textContent=(k!=='bias'&&v>0?'+':'')+v+u;save()});
+ if(!el.dataset||!el.dataset.k)return;if(el.id==='cPick'||el.id==='vName')return;const k=el.dataset.k,v=+el.value;S.tune[S.car][k]=v;const u={h:' cm',st:'%',bias:'% front',fd:'%',cam:'°',psi:' psi'}[k]||'%';$('o_'+k).textContent=k==='cam'?(v?'-':'')+v+u:(k!=='bias'&&v>0?'+':'')+v+u;save()});
 $('gBody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audio();const a=b.dataset.a,i=+b.dataset.i;
  if(a==='free')preRace({mode:'free',spot:S.spot||0});
  else if(a==='race')preRace({mode:'race',tier:i,rivals:offers[i].rivals});
@@ -2769,7 +2776,7 @@ $('gBody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
   else if(a==='vsel')S.vsel[S.car]=i;
   else if(a==='vnew'){const c=curVar(),n=JSON.parse(JSON.stringify(c));n.n='Variation '+(vs.length+1);vs.push(n);S.vsel[S.car]=vs.length-1}
   else if(a==='vdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Delete?';return}vs.splice(i,1);if(S.vsel[S.car]>=i&&S.vsel[S.car]>0)S.vsel[S.car]--}
-  else if(a==='tunereset'){const t=S.tune[S.car];Object.assign(t,{h:0,st:0,bias:60,fd:0})}
+  else if(a==='tunereset'){const t=S.tune[S.car];Object.assign(t,{h:0,st:0,bias:60,fd:0});for(const k of TUNEK)t[k]=0}
   linkVars();if(a==='vsel'||a==='vnew'||a==='vdel'||a==='pt'){THUMB[S.car]=0;BIGT[S.car]=0}sfx.click();save();garage()}});
 $('gBody').addEventListener('change',e=>{const el=e.target;if(el.id==='bName'){const D=S.custom[bSlot];if(D){D.name=el.value.trim().slice(0,18)||'My Car';applyDesign(bSlot);save();garage()}return}if(el.id==='cPick'){curVar().col=el.value;THUMB[S.car]=0;BIGT[S.car]=0;save();garage()}else if(el.id==='vName'){curVar().n=el.value.trim().slice(0,20)||'Stock';save();garage()}});
 let pre=null;
@@ -2805,7 +2812,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.7.0',VERSION_TAG='Alpha';
+const VERSION='0.8.0',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
