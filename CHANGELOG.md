@@ -2,6 +2,16 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.8 — 2026-12-12 · Fixed Houses, Better Trees, Clearer Controls
+- Broken houses fixed (found on a drive through the suburbs): the brick bungalow's roof had been flattened into a slab with thin ridge strips sticking up, so it looked torn from the street. It has a real hip roof again. The row of townhouses had a gash down one end wall; that wall is rebuilt. The far copies of the bungalow, townhouses and porch cottage are remade from the repaired models.
+- Light bars and roof racks sit on the roof. The light bar stands on two feet that reach the roof at each end, and the rack's legs each go down to the roof under them. Both now fit the flat part of the roof, so on wedge cars like the Hazer Turbo they no longer run back over the sloping rear window.
+- Trees: every device gets the detailed trees (iPads and iPhones had the blocky low-poly set). Far trees are cheap two-card stand-ins drawn from the real trees, and each tree type is one group for the whole island.
+- Camera and Recover have new icons (a video camera, and a car with a turn-back arrow), and Radio shows a radio instead of a speedometer. Switch labels are bigger.
+- Recover works with a single tap. You no longer hold it.
+- Horn and Radio moved from the top of the screen into the control area, above Slow-Mo, Camera and Recover.
+- The damage meter moved down to the lower left.
+- iPad mini (1133x744, 2x), Free Roam start: draw calls 121 to 87, triangles 324k to 238k, texture memory 147 MB to 141 MB. Title screen: 134 to 127 draw calls, 407k to 238k triangles.
+
 ## 0.9.7 — 2026-12-12 · Street Furniture And A Full Garage
 - Meshy park benches line park and plaza edges (124), bus shelters stand by some parks (11) and concrete jersey barriers flank the road-works lanes (8). They're solid, and draw only near you.
 - The garage shows a picture for all 50 vehicles right away. Before, about 18 cards stayed blank until that car's model had loaded.

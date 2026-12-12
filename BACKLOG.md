@@ -36,6 +36,20 @@ Stage: Alpha 0.9.2. Studio rule from Jacob: get the graphics right; style and sm
 - [x] Performance pass: far parked cars, grouped props and lights, terrain tiles, near-only dents
 - [x] Bench, bus shelter and jersey barrier placed (0.9.7)
 
+## Done Dec 12, 2026 (0.9.8, Jacob's Playtest Notes)
+- [x] Broken houses fixed after a capture drive through the suburbs: bungalow roof rebuilt, townhouse end wall rebuilt, three far copies remade
+- [x] Light bar and roof rack sit on the roof on every car (feet and legs reach the roof; fitted to the flat part of the roof)
+- [x] Clearer Camera and Recover icons (and Radio), bigger labels
+- [x] Recover is a single tap
+- [x] Horn and Radio moved into the control area; damage meter moved to the lower left
+- [x] Better trees on every device: detailed trees near, baked stand-ins far, one instanced group per tree type
+
+## Next (Moved From Jacob's Dec 12 Notes)
+- [ ] More world detail (street clutter, signage, ground detail, lighting accents) within the iPad budget. Not started in 0.9.8; Jacob asked to ship faster.
+- [ ] Meshy trees: the Meshy sign-in and the Sketchfab key weren't available in the cloud session, so 0.9.8 uses the Quaternius trees already in the game. Make Meshy trees (oak, maple, birch, pine) when Jacob is signed in, and swap them in through the same tree system.
+- [ ] Full picture review of all 50 cars from several angles. 0.9.8 checked the accessory fit by measurement on every car and by picture on a few; finish the picture pass.
+- [ ] The rest of the Meshy houses' far copies could be remade from their near models the same way (only the bungalow, townhouse and cottage were redone)
+
 ## Next (Jacob Picked Dec 10: Parts Selector, Tuning Screen v2, Sharper Car Models; Crashing Is The Fun Factor)
 1. **Parts Selector (BeamNG-style):** engine options per car (I4, V6, V8, EV), gearbox (manual, auto, sequential), suspension (street, sport, rally, lifted), tyres (street, sport, all-terrain), brakes. Each part changes the stats and the look where it shows.
 2. **Tuning Screen v2:** front and rear springs, dampers and anti-roll bars, camber, toe, tyre pressure, diff lock, gear ratios. Live numbers, and a Reset To Stock button.
