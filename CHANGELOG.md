@@ -2,6 +2,16 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.9 — 2026-12-12 · Clean Crashes, Solid Ground
+- Crushed metal stays out of the wheels. A hard front hit used to push the fender through the tyre (seen on the Hazer Turbo). Every wheel now keeps a clear space over its whole suspension travel, and dented panels stop at its edge. This works on every car (test: 631 body points inside the front wheels after a big hit, 0 now).
+- Wheels no longer sink into hillsides. Cars were standing on the smooth hill formula, while the grass you see is drawn from 10 m triangles, so on slopes the two differed. Cars now stand on the drawn ground.
+- No trees inside houses or on roads. Any tree, shrub or rock whose trunk and canopy overlap a building, another solid object or a town road is left out.
+- The townhouse row and the brick bungalow are out for now. Up close, both Meshy models have sheared or warped walls and smeared textures, and they need remaking rather than patching. The suburbs use the other six house types.
+- Houses switch to their low-detail copies farther away behind the title menu on iPads, so no low-detail house shows close up.
+- Softer headlights at night: dimmer and with a soft edge, so a near wall no longer turns white inside a hard cone.
+- Far trees: the stand-ins use three views on three crossed cards with soft edges, so the treeline reads as trees. The pine with log-like stubs at its base is gone; the cleaner pine is used everywhere.
+- The Reset View switch has a reset icon (it had a security-camera icon), and the RECOVER label fits on its switch.
+
 ## 0.9.8 — 2026-12-12 · Fixed Houses, Better Trees, Clearer Controls
 - Broken houses fixed (found on a drive through the suburbs): the brick bungalow's roof had been flattened into a slab with thin ridge strips sticking up, so it looked torn from the street. It has a real hip roof again. The row of townhouses had a gash down one end wall; that wall is rebuilt. The far copies of the bungalow, townhouses and porch cottage are remade from the repaired models.
 - Light bars and roof racks sit on the roof. The light bar stands on two feet that reach the roof at each end, and the rack's legs each go down to the roof under them. Both now fit the flat part of the roof, so on wedge cars like the Hazer Turbo they no longer run back over the sloping rear window.

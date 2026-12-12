@@ -917,7 +917,12 @@ for(const r of RAMPS){r.fx=M.cos(r.a);r.fz=M.sin(r.a);r.rx=-r.fz;r.rz=r.fx;const
 function rampH(x,z){let best=0;for(const r of RAMPS){const qx=x-r.cx,qz=z-r.cz;if(qx*qx+qz*qz>r.R2)continue;const dx=x-r.x,dz=z-r.z,u=dx*r.fx+dz*r.fz,v=dx*r.rx+dz*r.rz;if(v<-r.w/2||v>r.w/2||u<0)continue;let y=0;if(u<=r.len)y=r.h*u/r.len;else if(u<r.len+r.bk)y=r.h*(1-(u-r.len)/r.bk);if(y>best)best=y}return best}
 // ground height. y (optional) is the height of whatever is asking: anything near deck height over the
 // highway stands on the deck, anything lower is on the street underneath (so the streets pass under it)
-function ground(x,z,y){let g=baseH(x,z)+rampH(x,z)+hwRampH(x,z);if(y!==undefined&&y>CITY.hw.h-2.5&&M.abs(hwD(x,z))<CITY.hw.W)g=M.max(g,CITY.hw.h);return g}
+// (0.9.9) the ground height is read from the drawn terrain triangles (10 m grid), not the smooth hill formula: on slopes the two
+// differ by up to tens of centimetres, so wheels sank into the drawn grass on the downhill side (Jacob: "floor clip")
+const TERR={H:null,WS:0,SEG:0};
+function terrH(x,z){const T=TERR,s=T.WS/T.SEG,u=(x+T.WS/2)/s,v=(z+T.WS/2)/s;if(!T.H||u<0||v<0||u>=T.SEG||v>=T.SEG)return baseH(x,z);const ix=u|0,iz=v|0,fx=u-ix,fz=v-iz,n=T.SEG+1,H=T.H,a=H[iz*n+ix],b=H[(iz+1)*n+ix],c=H[(iz+1)*n+ix+1],d=H[iz*n+ix+1];
+ return fx+fz<=1?a+(d-a)*fx+(b-a)*fz:c+(b-c)*(1-fx)+(d-c)*(1-fz)}
+function ground(x,z,y){let g=terrH(x,z)+rampH(x,z)+hwRampH(x,z);if(y!==undefined&&y>CITY.hw.h-2.5&&M.abs(hwD(x,z))<CITY.hw.W)g=M.max(g,CITY.hw.h);return g}
 const GN=[0,1,0];
 function gN(x,z,y){const e=.35,hx=ground(x+e,z,y)-ground(x-e,z,y),hz=ground(x,z+e,y)-ground(x,z-e,y),l=M.hypot(hx,2*e,hz);GN[0]=-hx/l;GN[1]=2*e/l;GN[2]=-hz/l;return GN}
 
@@ -1148,6 +1153,7 @@ function buildWorld(){
    else if(y>48+n*4)cc.setRGB(.9,.92,.95);
    else{const k=od>0?.85:1;cc.setRGB((.28+n*.06)*k,(.47+n*.07)*k,(.2+n*.03)*k)}
   col[i*3]=M.min(1,cc.r*1.14);col[i*3+1]=M.min(1,cc.g*1.14);col[i*3+2]=M.min(1,cc.b*1.14)}
+ {const H=new Float32Array(P.count);for(let i=0;i<P.count;i++)H[i]=P.getY(i);TERR.H=H;TERR.WS=WS;TERR.SEG=SEG}
  tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setAttribute('tw',new THREE.BufferAttribute(TW,3));tg.computeVertexNormals();
  // ground detail: a tiling grey texture of grass blades, pebbles and soil grain that the vertex colours tint
  const det=cTex(512,512,(g,w,h)=>{if(TEX.leafy_grass){tileImg(g,TEX.leafy_grass,w,h,2);const d=g.getImageData(0,0,w,h),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;const mean=sum/(p.length/4);for(let i=0;i<p.length;i+=4){const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11,v=M.max(0,M.min(255,225+(l-mean)*1.15));p[i]=p[i+1]=p[i+2]=v}g.putImageData(d,0,0);return}g.fillStyle='#e2e2e2';g.fillRect(0,0,w,h);
@@ -1462,8 +1468,13 @@ function buildWorld(){
   for(let i=0;i<900&&ROCKS<60;i++){const x=srnd(-840,840),z=srnd(-840,840),od=outD(x,z);if(od<30||x>CITY.X1||flatD(x,z)<30)continue;const y=baseH(x,z);if(y<1.5)continue;TREES.push([x,z,srnd(.7,1.6),3]);ROCKS++}
  // (0.9.8) trees: the detailed Quaternius trees on every device (iPads used to get the blocky low-poly set), one instanced
  // mesh per tree type for the whole island holding only the nearby trees, and a baked two-card stand-in for every far tree
- const HT=['Pine_1','Pine_2','Pine_1'],PT_=['CommonTree_3','CommonTree_5','BirchTree_1','MapleTree_2','CommonTree_3'],GT=['Bush_Common'];
+ const HT=['Pine_2'],PT_=['CommonTree_3','CommonTree_5','BirchTree_1','MapleTree_2','CommonTree_3'],GT=['Bush_Common'];
  const HGT={0:[10,15],1:[7,11],2:[1.5,2.4],3:[1.4,3.4]},TT={};
+ // (0.9.9) no tree, shrub or rock inside a building, on a road or a driveway (Jacob: "tree in house"): drop any whose trunk plus canopy
+ // overlaps a building or other solid footprint, or that stands on or right beside a town road
+ {const clear=t=>{const x=t[0],z=t[1],r=t[3]===0?2.6:t[3]===1?3.2:1.1;if(onTownRoad(x,z)||onTownRoad(x+r*.7,z)||onTownRoad(x-r*.7,z)||onTownRoad(x,z+r*.7)||onTownRoad(x,z-r*.7))return 0;
+   query(x,z,r+12);for(const b of QB){if(b.pk)continue;const dx=x-b.x,dz=z-b.z,lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c;if(M.abs(lx)<b.hx+r&&M.abs(lz)<b.hz+r)return 0}return 1};
+  const n0=TREES.length,keep=TREES.filter(clear);TREES.length=0;TREES.push(...keep);TREEL.cut=n0-keep.length}
  TREES.forEach(t=>{const y=baseH(t[0],t[1]),k=t[3],nm=k===3?'Rock_Medium_1':k===2?pick2(GT):k===1?pick2(PT_):pick2(HT),sz=MSIZE(nm),[h0,h1]=HGT[k],sc=lerp(h0,h1,(t[2]-.7)/.9)/sz.y;
   const T=TT[nm]||(TT[nm]={ch:new Map(),n:0,small:k>=2}),ck=M.floor(t[0]/80)+','+M.floor(t[1]/80);let C=T.ch.get(ck);if(!C)T.ch.set(ck,C={x:M.floor(t[0]/80)*80+40,z:M.floor(t[1]/80)*80+40,m:[]});
   C.m.push(new THREE.Matrix4().compose(new THREE.Vector3(t[0],y-(k===3?.3:0),t[1]),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),srnd(TAU)),new THREE.Vector3(sc*(k===3?srnd(.8,1.3):1),sc,sc)));T.n++;
@@ -1508,7 +1519,7 @@ function lodUpd(force){const tn=performance.now();if(!force&&tn<lodT)return;lodT
  // other cars: not drawn when far away, and only cast shadows when close (each car is many draw calls)
  if(SES)for(const c of SES.cars){if(c===SES.focus||c===SES.player)continue;const d=M.hypot(c.p.x-px,c.p.z-pz),v=d<220,sh=d<50;if(c.pend&&d<45){const g0=c.dmg;pendFlush(c);c.dmg=g0}if(c.cullV!==v){c.cullV=v;c.root.visible=v}if(c.cullS!==sh){c.cullS=sh;c.root.traverse(o=>{if(o.isMesh)o.castShadow=sh})}}
  for(const L of LODS){const d=M.hypot(L.x-px,L.z-pz);if(L.kind==='park'){const far=(S.set.gfx==='low'?105:150)*lk,v=d<(lk<1?30:48)?2:d<far?1:0;if(L.v!==v){L.v=v;for(const im of L.hi)im.visible=v===2;for(const im of L.lo)im.visible=v===1}continue}if(L.kind==='small'){const v=d<(S.set.gfx==='low'?105:150)*lk;if(L.v!==v){L.v=v;for(const im of L.hi)im.visible=v}continue}
-  const near=d<(L.kind==='bld'?160:S.set.gfx==='low'?75:100)*lk||!(L.lo.length||L.loI);if(L.v===near)continue;L.v=near;for(const im of L.hi)im.visible=near;for(const im of L.lo)im.visible=!near;
+  const near=d<(L.kind==='bld'?160/lk:S.set.gfx==='low'?75:100)*lk||!(L.lo.length||L.loI);if(L.v===near)continue;L.v=near;for(const im of L.hi)im.visible=near;for(const im of L.lo)im.visible=!near;
   if(L.loI)for(const q of L.loI)for(const im of q.ims){const a=im.instanceMatrix.array,o=im.userData.orig;if(near)a.fill(0,q.s*16,(q.s+q.n)*16);else a.set(o.subarray(q.s*16,(q.s+q.n)*16),q.s*16);im.instanceMatrix.needsUpdate=true}
   for(const im of L.hi)im.castShadow=d<100}
  treeLod(px,pz,lk)}
@@ -1520,19 +1531,22 @@ function treeLod(px,pz,lk){const T0=TREEL.T;if(!T0)return;const low=S.set.gfx===
  for(const nm in T0){const T=T0[nm];let nh=0,nl=0;for(const[k,C]of T.ch){const near=M.hypot(C.x-px,C.z-pz)<(T.small?RS:R);for(const m of C.m){if(near){T.hi.forEach((im,j)=>{_tm.multiplyMatrices(m,T.mw[j]);im.setMatrixAt(nh,_tm)});nh++}else if(T.lo){T.lo.setMatrixAt(nl++,m)}}}
   for(const im of T.hi){im.count=nh;im.instanceMatrix.needsUpdate=true;im.visible=nh>0}if(T.lo){T.lo.count=nl;T.lo.instanceMatrix.needsUpdate=true;T.lo.visible=nl>0}}}
 // a tree's far stand-in: the model drawn once from the side into a small picture, shown on two crossed cards (4 triangles)
-function treeImp(nm){const root=MODELS[nm].scene,b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),W=M.max(sz.x,sz.z),H=sz.y,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
- const PW=96,PH=M.min(256,M.round(PW*H/W/16)*16||128),rt=new THREE.WebGLRenderTarget(PW*2,PH,{samples:0});rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.generateMipmaps=true;rt.texture.minFilter=THREE.LinearMipmapLinearFilter;
+function treeImp(nm){const root=MODELS[nm].scene,b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),W=M.max(sz.x,sz.z),H=sz.y,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,NV=3;
+ // (0.9.9) three views at 60 degrees on three crossed cards (it was two, and looked flat and cut-out from the side), drawn bigger and
+ // with soft edges (alpha to coverage) so the far treeline reads as trees
+ const PW=128,PH=M.min(256,M.max(128,M.round(PW*H/W/32)*32)),rt=new THREE.WebGLRenderTarget(PW*4,PH,{samples:0});rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.generateMipmaps=true;rt.texture.minFilter=THREE.LinearMipmapLinearFilter;
  const sc=new THREE.Scene(),o=root.clone(true);o.traverse(q=>{if(q.isMesh){const m=q.material.clone();if(m.transparent){m.transparent=false;m.alphaTest=.45}m.side=THREE.DoubleSide;q.material=m}});sc.add(o);
  sc.add(new THREE.HemisphereLight(0xdfe8f5,0x4a5a3a,1.6));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,6,5);sc.add(dl);
  const cam2=new THREE.OrthographicCamera(-W/2,W/2,H,0,-50,50),prevT=renderer.getRenderTarget(),cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();
  renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear();
- for(let v=0;v<2;v++){cam2.position.set(cx+(v?W:0),b.min.y,cz+(v?0:W));cam2.lookAt(cx,b.min.y,cz);renderer.setViewport(v*PW,0,PW,PH);renderer.setScissor(v*PW,0,PW,PH);renderer.setScissorTest(true);renderer.render(sc,cam2)}
+ for(let v=0;v<NV;v++){const a=v*M.PI/NV;cam2.position.set(cx+M.sin(a)*W,b.min.y,cz+M.cos(a)*W);cam2.lookAt(cx,b.min.y,cz);renderer.setViewport(v*PW,0,PW,PH);renderer.setScissor(v*PW,0,PW,PH);renderer.setScissorTest(true);renderer.render(sc,cam2)}
  renderer.setScissorTest(false);renderer.setRenderTarget(prevT);renderer.setClearColor(cc,ca);const sz2=renderer.getSize(new THREE.Vector2());renderer.setViewport(0,0,sz2.x,sz2.y);
  o.traverse(q=>{if(q.isMesh)q.material.dispose()});
- const g=new THREE.BufferGeometry(),P=[],U=[],I=[];for(let v=0;v<2;v++){const o4=P.length/3,u0=v*.5;if(v===0)P.push(cx-W/2,b.min.y,cz,cx+W/2,b.min.y,cz,cx+W/2,b.max.y,cz,cx-W/2,b.max.y,cz);else P.push(cx,b.min.y,cz+W/2,cx,b.min.y,cz-W/2,cx,b.max.y,cz-W/2,cx,b.max.y,cz+W/2);
-  U.push(u0,0,u0+.5,0,u0+.5,1,u0,1);I.push(o4,o4+1,o4+2,o4,o4+2,o4+3)}
+ const g=new THREE.BufferGeometry(),P=[],U=[],I=[];for(let v=0;v<NV;v++){const a=v*M.PI/NV,ex=M.cos(a)*W/2,ez=-M.sin(a)*W/2,o4=P.length/3,u0=v/4;
+  P.push(cx-ex,b.min.y,cz-ez,cx+ex,b.min.y,cz+ez,cx+ex,b.max.y,cz+ez,cx-ex,b.max.y,cz-ez);U.push(u0,0,u0+.25,0,u0+.25,1,u0,1);I.push(o4,o4+1,o4+2,o4,o4+2,o4+3)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
- return{g,m:new THREE.MeshBasicMaterial({map:rt.texture,alphaTest:.5,side:THREE.DoubleSide,color:0xd2d6cc})}}
+ const msaa=!!(renderer.getContext().getContextAttributes()||{}).antialias;
+ return{g,m:new THREE.MeshBasicMaterial({map:rt.texture,alphaTest:msaa?.35:.5,alphaToCoverage:msaa,side:THREE.DoubleSide,color:0xd2d6cc})}}
 function pick2(a){return a[(srnd()*a.length)|0]}
 
 // ================= CAR MATERIALS =================
@@ -1788,7 +1802,7 @@ function buildCar(di,opt){if(opt.wh&&(opt.wh.rim!=='stock'||opt.wh.size))opt=Obj
    for(const[g,mk]of wheelSet(sp2,w.R*wsz,wd,WM)){const m=new THREE.Mesh(g,WM[mk]);m.castShadow=mk==='tire';m.scale.x=side;(mk==='cal'?pv:sp).add(m)}}
   else for(const p of T.parts[w.k]||[]){const g=p.geo.clone();g.translate(-w.c.x,-w.c.y,-w.c.z);const m=new THREE.Mesh(g,matFor(p.mat));m.castShadow=true;sp.add(m)}
   const sg=w.c.x>0?1:-1,st=opt.st||{};if(st.cam){pv.rotation.order='YZX';pv.rotation.z=sg*st.cam*M.PI/180}const mx2=w.c.x+sg*(st.trk||0)/100;
-  c.wh.push({pv,sp,i,mx:mx2,mz:w.c.z-zc,L0:d.susp,L:d.susp,x:0,fs:0,con:0,toe:0,off:0,rot:0,om:0,spin:0,surf:0,lx:0,lz:0,hasL:0})});
+  c.wh.push({pv,sp,i,rr:d.R*wsz,mx:mx2,mz:w.c.z-zc,L0:d.susp,L:d.susp,x:0,fs:0,con:0,toe:0,off:0,rot:0,om:0,spin:0,surf:0,lx:0,lz:0,hasL:0})});
  // handy local points for cameras, lights and smoke
  const Gs=T.glass,F=T.farol,S2=T.seat;c.eye=S2.isEmpty()?[(Gs.min.x+Gs.max.x)/2-(Gs.max.x-Gs.min.x)*.2,M.min(d.H-.24,Gs.min.y+(d.H>2.2?.42:.3))-com,Gs.min.z+(d.H>2.2?.85:1.05)-zc]:[(S2.min.x+S2.max.x)/2,M.min(d.H-.2,S2.min.y+.92)-com,clamp((S2.min.z+S2.max.z)/2,Gs.min.z+.95,Gs.min.z+1.35)-zc];
  {const f=EYEFIX[d.model];if(f){c.eye[0]+=f[0];c.eye[1]+=f[1];c.eye[2]+=f[2]}}c.hoodCam=[0,Gs.min.y+.2-com,Gs.min.z-zc-.3];c.drvX=c.eye[0];
@@ -2002,6 +2016,18 @@ function warmCrash(){const t0=performance.now();for(const c of SES.cars){if(perf
   for(const[g,m]of[[D.panel[0],dbPaint(p)],[D.scrap[0],D.mScrap],[D.trim[0],D.mTrim],[D.bolt,D.mBolt],[D.lens,D.mLens]])add(new THREE.Mesh(g,m));
   if(p.wh[0])add(p.wh[0].sp.clone());if(p.glassM){const gm=p.glassM.clone();gm.map=crackT;gm.opacity=.97;add(new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),gm))}}catch(e){}}
 const WARM=[];function warmGone(){for(const o of WARM)scene.remove(o);WARM.length=0}
+// (0.9.9) crushed metal stays out of the wheels (Jacob: "clip" — a front hit pushed the fender through the tyre on the Hazer Turbo).
+// Each wheel keeps a clear zone: its tyre swept over the whole suspension travel. A dented vertex that ends up inside is pushed back out
+// to the zone's edge, but never further than where it started, so wheel arches that were already snug stay as modelled.
+function wheelClear(c,gd){const P=gd.pos,O=gd.orig,qx=gd.o?gd.o.x:0,qy=gd.o?gd.o.y:0,qz=gd.o?gd.o.z:0,GR=gd.grid||(gd.grid=defGrid(O)),cs=GR.cs,md=c.maxDef||.5;let hit=0;
+ for(const W of c.wh){if(W.off)continue;const R=(W.rr||c.d.R)+.035,yT=W.my,yB=W.my-W.L,HW=.2,ext=R+md+.05;
+  const cx0=M.floor((W.mx-qx-HW-md)/cs),cx1=M.floor((W.mx-qx+HW+md)/cs),cy0=M.floor((yB-qy-ext)/cs),cy1=M.floor((yT-qy+ext)/cs),cz0=M.floor((W.mz-qz-ext)/cs),cz1=M.floor((W.mz-qz+ext)/cs);
+  if(cx1<GR.x0||cx0>GR.x1||cy1<GR.y0||cy0>GR.y1||cz1<GR.z0||cz0>GR.z1)continue;
+  for(let gx=M.max(cx0,GR.x0);gx<=M.min(cx1,GR.x1);gx++)for(let gy=M.max(cy0,GR.y0);gy<=M.min(cy1,GR.y1);gy++)for(let gz=M.max(cz0,GR.z0);gz<=M.min(cz1,GR.z1);gz++){const cell=GR.m.get((gx*1024+gy)*1024+gz);if(!cell)continue;
+   for(let ci=0;ci<cell.length;ci++){const i=cell[ci],x=P[i]+qx;if(M.abs(x-W.mx)>HW)continue;const y=P[i+1]+qy,z=P[i+2]+qz,cy=M.min(yT,M.max(yB,y)),dy=y-cy,dz=z-W.mz,r=M.hypot(dy,dz);if(r>=R)continue;
+    const oy=O[i+1]+qy,oz=O[i+2]+qz,ocy=M.min(yT,M.max(yB,oy)),r0=M.abs(O[i]+qx-W.mx)>HW?R:M.hypot(oy-ocy,oz-W.mz),need=M.min(R,r0);if(r>=need-.002)continue;
+    let uy=dy,uz=dz,ul=r;if(ul<1e-4){uy=oy-ocy;uz=oz-W.mz;ul=M.hypot(uy,uz)||1;if(ul<1e-4){uy=1;uz=0;ul=1}}P[i+1]=cy+uy/ul*need-qy;P[i+2]=W.mz+uz/ul*need-qz;hit=1}}}
+ return hit}
 function defGrid(O){const cs=.45,m=new Map(),tmp=new Map();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
  for(let i=0;i<O.length;i+=3){const gx=M.floor(O[i]/cs),gy=M.floor(O[i+1]/cs),gz=M.floor(O[i+2]/cs),k=(gx*1024+gy)*1024+gz;let a=tmp.get(k);if(!a)tmp.set(k,a=[]);a.push(i);if(gx<x0)x0=gx;if(gx>x1)x1=gx;if(gy<y0)y0=gy;if(gy>y1)y1=gy;if(gz<z0)z0=gz;if(gz>z1)z1=gz}
  for(const[k,a]of tmp)m.set(k,Int32Array.from(a));return{cs,m,x0,x1,y0,y1,z0,z1}}
@@ -2344,7 +2370,7 @@ function initFx(){PS.smoke=mkPS(260,0);PS.dust=mkPS(220,0);PS.spark=mkPS(200,1);
  // rain
  const RN=700,rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=rnd(-30,30),y=rnd(0,22),z=rnd(-30,30);rp.set([x,y,z,x+.05,y+.7,z],i*6)}const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
  RAIN.m=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xaabbcc,transparent:true,opacity:.45}));RAIN.m.frustumCulled=false;RAIN.m.visible=false;scene.add(RAIN.m);
- HL.forEach(()=>{});for(let i=0;i<2;i++){const s=new THREE.SpotLight(0xfff1d6,0,70,.5,.5,1.2);scene.add(s);scene.add(s.target);HL.push(s)}}
+ HL.forEach(()=>{});for(let i=0;i<2;i++){const s=new THREE.SpotLight(0xfff1d6,0,70,.5,.85,1.6);scene.add(s);scene.add(s.target);HL.push(s)}}
 const SK={},RAIN={},HL=[];
 function skid(W,x,y,z,col,k=.8){const g=SK.g,P=g.attributes.position.array,C=g.attributes.color.array,U=g.attributes.uv.array;
  if(W.hasL&&M.hypot(x-W.lx,z-W.lz)<3){const dx=x-W.lx,dz=z-W.lz,l=M.hypot(dx,dz);if(l<.3)return;const hw=.13,nx=-dz/l*hw,nz=dx/l*hw,i=SK.i,b=i*12,v0=W.sv||0,v1=v0+l/.9,al=.75*k;
@@ -2580,7 +2606,7 @@ function setPSScale(){const s=renderer.domElement.height/(2*M.tan(cam.fov*M.PI/3
 // ================= FRAME UPDATE =================
 function carVis(c,dt){const d=c.d;c.root.position.copy(c.p);c.root.quaternion.copy(c.q);
  for(const W of c.wh){if(W.off)continue;const ext=W.L-M.min(W.x,W.L);W.pv.position.set(W.mx,W.my-ext,W.mz);W.pv.rotation.y=-((W.i<2?c.steerA:0)+W.toe);W.sp.rotation.x=W.rot}
- c.nT=(c.nT||0)+1;for(const gd of c.geos){if(gd.dirty===1){gd.g.attributes.position.needsUpdate=true;gd.dirty=2;gd.nAt=c.nT+5}else if(gd.dirty===2&&c.nT>=gd.nAt){gd.g.computeVertexNormals();gd.dirty=0}}
+ c.nT=(c.nT||0)+1;for(const gd of c.geos){if(gd.dirty===1){if(gd.part!=='Interior')wheelClear(c,gd);gd.g.attributes.position.needsUpdate=true;gd.dirty=2;gd.nAt=c.nT+5}else if(gd.dirty===2&&c.nT>=gd.nAt){gd.g.computeVertexNormals();gd.dirty=0}}
  if(c.blob){const g=ground(c.p.x,c.p.z,c.p.y),h=c.p.y-g;c.blob.visible=h<4;c.blob.position.set(c.p.x,g+.06,c.p.z);c.blob.rotation.set(-M.PI/2,0,M.atan2(c.R[2],c.R[8]))}
  const lit=ENV.l>0,brake=c.brk>.1&&c.e.g>0||(c.e.g<0&&c.thr>.1),hk=lit&&!c.hlBr?1:0,tk=c.tlBr?0:brake?3:lit?1:0;if(c.hk!==hk){c.hk=hk;c.headM.emissive.setHex(hk?0xfff2cc:0);c.headM.emissiveIntensity=hk?1.5:0}if(c.tk!==tk){c.tk=tk;c.tailM.emissive.setHex(tk?0xff1a10:0);c.tailM.emissiveIntensity=tk}
  if(c.swheel)c.swheel.rotation.z=-c.sIn*2.4;
@@ -2615,7 +2641,7 @@ function frameUpd(dt){const o=SES.o,p=SES.player;
  // camera, lights, shadow follow, rain
  updCam(dt);const f=SES.focus;
  if(f){SHF++;const shN=SES.o.mode==='demo'?3:M.hypot(f.v.x,f.v.z)>10?1:2;if(SHF%shN===0||snapCam){sun.position.set(f.p.x+SUNDIR.x*160,f.p.y+SUNDIR.y*160,f.p.z+SUNDIR.z*160);sun.target.position.copy(f.p);renderer.shadowMap.needsUpdate=true}
-  if(p){for(let i=0;i<2;i++){const h=p.hl[i];toW(p,h[0],h[1],h[2]-.1,WP);HL[i].position.set(WP[0],WP[1],WP[2]);toW(p,h[0]*1.4,-1.6,h[2]-24,WP);HL[i].target.position.set(WP[0],WP[1],WP[2]);HL[i].intensity=ENV.l&&!p.hlBr?60*ENV.l:0}}
+  if(p){for(let i=0;i<2;i++){const h=p.hl[i];toW(p,h[0],h[1],h[2]-.1,WP);HL[i].position.set(WP[0],WP[1],WP[2]);toW(p,h[0]*1.4,-1.6,h[2]-24,WP);HL[i].target.position.set(WP[0],WP[1],WP[2]);HL[i].intensity=ENV.l&&!p.hlBr?26*ENV.l:0}}
   else for(const h of HL)h.intensity=0}
  if(RAIN.m.visible){RAIN.m.position.copy(cam.position);const a=RAIN.m.geometry.attributes.position.array;for(let i=0;i<a.length;i+=6){a[i+1]-=24*dt;a[i+4]-=24*dt;if(a[i+1]<-6){a[i+1]+=26;a[i+4]+=26}}RAIN.m.geometry.attributes.position.needsUpdate=true;RAIN.m.position.y-=8}
  if(msgT>0){msgT-=dt;if(msgT<=0){const m=$('msg');m.classList.remove('pop');m.classList.add('out');setTimeout(()=>{if(m.classList.contains('out')){m.textContent='';m.classList.remove('out')}},260)}}}
@@ -2934,7 +2960,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.8',VERSION_TAG='Alpha';
+const VERSION='0.9.9',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3094,7 +3120,7 @@ const _ivA=[];function interpOn(al){_ivA.length=0;for(const c of SES.cars){if(!c
 function interpOff(L){for(const r of L){const c=r.c;if(c.p.equals(r.ip)&&c.q.equals(r.iq)){c.p.copy(r.p);c.q.copy(r.q);qMat(c)}}L.length=0}
 let MIRN=0;
 const LOADER=new GLTFLoader(),THUMB=[];try{LOADER.setMeshoptDecoder(MeshoptDecoder)}catch(e){}
-const LAZY=m=>m!=='dz_compact';const ASSETS=[...new Set(CARS.map(c=>c.model).filter(m=>!LAZY(m)))].map(n=>['cars/'+n+'.json',n]).concat('abcdefghi'.split('').map(k=>'city/building-'+k+'.json'),'abcde'.split('').map(k=>'city/building-skyscraper-'+k+'.json'),['roads/light-square.json'],['tree_pineTallA','tree_pineDefaultA','tree_pineRoundC','tree_oak','tree_default','tree_detailed','tree_fat'].map(k=>'nature/'+k+'.json'),['CommonTree_3','CommonTree_5','BirchTree_1','MapleTree_2','Pine_1','Pine_2','Bush_Common','Rock_Medium_1'].map(k=>'nature2/'+k+'.json'),'abcdefhkmnrt'.split('').map(k=>'houses/building-type-'+k+'.json'),'abcefhijklmn'.split('').map(k=>'industry/ind-building-'+k+'.json'),['industry/chimney-large.json','industry/detail-tank.json']);
+const LAZY=m=>m!=='dz_compact';const ASSETS=[...new Set(CARS.map(c=>c.model).filter(m=>!LAZY(m)))].map(n=>['cars/'+n+'.json',n]).concat('abcdefghi'.split('').map(k=>'city/building-'+k+'.json'),'abcde'.split('').map(k=>'city/building-skyscraper-'+k+'.json'),['roads/light-square.json'],['CommonTree_3','CommonTree_5','BirchTree_1','MapleTree_2','Pine_2','Bush_Common','Rock_Medium_1'].map(k=>'nature2/'+k+'.json'),'abcdefhkmnrt'.split('').map(k=>'houses/building-type-'+k+'.json'),'abcefhijklmn'.split('').map(k=>'industry/ind-building-'+k+'.json'),['industry/chimney-large.json','industry/detail-tank.json']);
 function b64u8(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 // The artifact viewer blocks fetching data: URLs, so rebuild each model as an in-memory GLB and let images load as plain <img> data URLs.
 // car files are kept in the browser's Cache Storage once downloaded, so each car only downloads once.
@@ -3194,7 +3220,9 @@ if(/showcase/.test(location.hash)){document.documentElement.classList.add('showc
   else if(phase==='jump'){const p=SES.player;if(p&&pT<9){p.thr=1;p.brk=0;p.sIn=0;p.hb=0;if(p.e&&p.e.g<=0)p.e.g=1}else if(p){p.thr=0;p.brk=.6}if(pT>13)derby()}},100)}
 // (Dec 12) Meshy suburban houses (Jacob: "the houses look bad", "buildings are not aligned"): real-size models, centred on their lot, front door facing +Z.
 // Each has a far copy, so distant houses stay houses instead of turning into city-window boxes.
-const MZH=['house_bungalow','house_colonial','house_cottage','house_duplex','house_modern','house_ranch','house_splitlevel','house_townhouse'];let MZHOK=0;
+// (0.9.9) the townhouse row and the bungalow are out until they are remade: their Meshy models have sheared, gapped or warped walls and
+// smeared textures up close (Jacob: "broken")
+const MZH=['house_colonial','house_cottage','house_duplex','house_modern','house_ranch','house_splitlevel'];let MZHOK=0;
 function loadMZH(){const ld=new GLTFLoader();return Promise.all(MZH.flatMap(k=>[k,k+'_far']).map(k=>new Promise(r=>ld.load('assets/meshy/'+k+'.glb',g=>{let m;g.scene.traverse(o=>{if(o.isMesh)m=o});if(m){const map=m.material.map;if(map){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4}
   const mesh=new THREE.Mesh(toCreasedNormals(m.geometry,.7),new THREE.MeshLambertMaterial({map}));const root=new THREE.Group();root.add(mesh);MODELS['mzh_'+k]={scene:root}}r()},undefined,()=>r())))).then(()=>{MZHOK=MZH.every(k=>MODELS['mzh_'+k]&&MODELS['mzh_'+k+'_far']);if(!MZHOK)return;
   // far copies share one 4×2 texture atlas so a whole 80 m square of distant houses is a single draw
@@ -3206,7 +3234,7 @@ function boot(){$('load').textContent='Loading cars and buildings… 0%';
  Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex(),loadMZH()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
   buildWorld();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
 boot();
-window.__cz={GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
+window.__cz={deform0,wheelClear,GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
 </script>
 <style id="polish">
 /* title: BeamNG-style left menu over the live scene */
@@ -3383,7 +3411,7 @@ html.jssc-crumple #ctl .cb:not(.pd){--icz:.5}
 html.czSlide #dmgW{bottom:calc(max(16px,var(--sb)) + 44px)}
 #ctl.swap~#hud #dmgW,html.czSwap #dmgW{left:auto;right:max(14px,var(--sr))}
 #act .hb3{justify-content:flex-end}#ctl.swap #act .hb3{justify-content:flex-start}
-html.jssc #ctl .cb:not(.pd) .jssc-lb{font-size:12px!important;letter-spacing:.06em!important}
+html.jssc #ctl .cb:not(.pd) .jssc-lb{font-size:11.5px!important;letter-spacing:.02em!important;left:-4px!important;right:-4px!important}
 html.jssc .short #ctl .cb:not(.pd) .jssc-lb{font-size:10px!important}
 html.jssc #ctl #bCam svg.jssc-ic,html.jssc #ctl #bRec svg.jssc-ic{--icz:.56}
 </style>
@@ -3426,11 +3454,12 @@ html.jssc #ctl #bCam svg.jssc-ic,html.jssc #ctl #bRec svg.jssc-ic{--icz:.56}
   // 0.9.8: clearer Camera (a video camera) and Recover (a car with a turn-back arrow) icons; Jacob found the old CCTV and gear ones confusing
   JSSCTL.ICONS.czcam = '<rect x="1.6" y="6.6" width="14" height="10.8" rx="2.4"/><path d="M16.6 10.6l5.8-3.4v9.6l-5.8-3.4z"/><circle cx="6" cy="10.4" r="1.5" fill="#0b0c0f"/>';
   JSSCTL.ICONS.czrec = '<path d="M5.2 9.6A7.8 6 0 0 1 18.4 7.4" fill="none" style="stroke:var(--ink,#fff)" stroke-width="2.3" stroke-linecap="round"/><path d="M21.4 4.3l-.5 5.9-5.4-2.2z"/><path d="M2.6 19.2v-3.4l1.9-3.4c.3-.6.9-.9 1.6-.9h11.8c.7 0 1.3.3 1.6.9l1.9 3.4v3.4z"/><circle cx="6.8" cy="19.6" r="2.1"/><circle cx="17.2" cy="19.6" r="2.1"/><path d="M6.6 14.6h10.8" stroke="#0b0c0f" stroke-width="1.2"/>';
+  JSSCTL.ICONS.czreset = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" style="stroke:var(--ink,#fff)" stroke-width="2.4" stroke-linecap="round"/><path d="M21.2 3.2v6.4h-6.4z"/><circle cx="12" cy="12" r="2.6"/>';
   JSSCTL.ICONS.czradio = '<path d="M5 8.2L17.5 3.6" fill="none" style="stroke:var(--ink,#fff)" stroke-width="1.8" stroke-linecap="round"/><rect x="2" y="8" width="20" height="13" rx="2.6"/><circle cx="8" cy="14.5" r="3.6" fill="#0b0c0f"/><circle cx="8" cy="14.5" r="1.4"/><path d="M14 12h5M14 15h5M14 18h5" stroke="#0b0c0f" stroke-width="1.6" stroke-linecap="round"/>';
   JSSCTL.skin({ theme: 'crumple', buttons: {
   '#bGas': { pedal: 1, pri: 1 }, '#bBrake': { pedal: 1 }, '#bHand': { pedal: 1, label: 'E-Brake' },
   '#bCam': { icon: 'czcam' }, '#bRec': { icon: 'czrec' }, '#bDn': { icon: 'gear', countEl: 'b' }, '#bUp': { icon: 'gear', countEl: 'b' },
-  '#bHorn': { icon: 'horn' }, '#bRadio': { icon: 'czradio' }, '#bLite': { icon: 'special' }, '#bSiren': { icon: 'target' }, '#bSlow': { icon: 'slowmo', label: 'Slow-Mo' }, '#bCamR': { icon: 'camera' } } }) }
+  '#bHorn': { icon: 'horn' }, '#bRadio': { icon: 'czradio' }, '#bLite': { icon: 'special' }, '#bSiren': { icon: 'target' }, '#bSlow': { icon: 'slowmo', label: 'Slow-Mo' }, '#bCamR': { icon: 'czreset' } } }) }
   if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', function () { setTimeout(go, 300) }) })();
 </script>
 <script>window.JSS_CFG={slug:'crumple-zone',title:'#sTitle',orient:'landscape',uiSfx:true}</script>

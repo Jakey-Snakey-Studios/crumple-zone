@@ -44,7 +44,13 @@ Stage: Alpha 0.9.2. Studio rule from Jacob: get the graphics right; style and sm
 - [x] Horn and Radio moved into the control area; damage meter moved to the lower left
 - [x] Better trees on every device: detailed trees near, baked stand-ins far, one instanced group per tree type
 
+## Done Dec 12, 2026 (0.9.9, Jacob's Screenshots)
+- [x] Wheel clipping after front crashes (all cars), cars sinking into slopes, trees in houses and on roads, headlight wash-out, far tree stand-ins, Reset View icon, Recover label fit
+- [x] Townhouse and bungalow taken out of the suburbs (broken Meshy models)
+
 ## Next (Moved From Jacob's Dec 12 Notes)
+- [ ] Remake the townhouse row and the brick bungalow, with 1024 px textures so they're sharp from the lawn (Meshy, when Jacob is signed in), and put them back in the house list
+- [ ] All Meshy houses only have 512 px textures in the game files, so every house is soft up close. A Meshy re-export at 1024 would fix it (about 5 MB more graphics memory per house type on the iPad)
 - [ ] More world detail (street clutter, signage, ground detail, lighting accents) within the iPad budget. Not started in 0.9.8; Jacob asked to ship faster.
 - [ ] Meshy trees: the Meshy sign-in and the Sketchfab key weren't available in the cloud session, so 0.9.8 uses the Quaternius trees already in the game. Make Meshy trees (oak, maple, birch, pine) when Jacob is signed in, and swap them in through the same tree system.
 - [ ] Full picture review of all 50 cars from several angles. 0.9.8 checked the accessory fit by measurement on every car and by picture on a few; finish the picture pass.
