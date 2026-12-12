@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.7 — 2026-12-12 · Street Furniture And A Full Garage
+- Meshy park benches line park and plaza edges (124), bus shelters stand by some parks (11) and concrete jersey barriers flank the road-works lanes (8). They're solid, and draw only near you.
+- The garage shows a picture for all 50 vehicles right away. Before, about 18 cards stayed blank until that car's model had loaded.
+- The slow-motion switch is labelled Slow-Mo and shows 1/2, 1/4 or 1/8 while it's on. Tapping it no longer wipes the switch's frame.
+
 ## 0.9.6 — 2026-12-12 · Readable Controls
 - Pedals are colour-coded so each reads at a glance: green Gas, red Brake, amber E-Brake. Their labels are bigger and brighter.
 - The labels on the dashboard switches (Horn, Radio, Camera, Recover) went from 8 px to 10.5 px, and they still show on phones in smaller type. The icons are a little bigger.

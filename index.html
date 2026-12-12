@@ -1100,6 +1100,15 @@ async function meshyStreet(){const ld=new GLTFLoader(),MZ={},tab=window.JSS_DEV&
  for(const C of PKCH){const k=CARK[C.k],gh=shape(k,C.k,0),gl=shape(k,C.k,1);if(!gh)continue;const mt=pmat(k);
   const mk=(g,im)=>{const q=new THREE.BufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(g.index);q.setAttribute('itint',C.im.geometry.attributes.itint);q.boundingSphere=im.geometry.boundingSphere;im.geometry=q;im.material=mt};
   mk(gh,C.im);if(gl&&C.iml)mk(gl,C.iml)}
+ // (Dec 12) benches and bus shelters along park and plaza edges, jersey barriers beside the road-works cone lanes; solid like other street furniture
+ try{const ex=['bench','busshelter','barrier'],eg=await Promise.all(ex.map(get));ex.forEach((k,i)=>MZ[k]=eg[i]);const SP={bench:[],busshelter:[],barrier:[]},R=(()=>{let a=7171;return()=>(a=(a*16807)%2147483647)/2147483647})();
+  for(const b of CITY.blocks){if(b.kind!=='park'&&b.kind!=='plaza')continue;const edges=[[b.x0,b.z0+2.4,b.x1,b.z0+2.4,M.PI/2],[b.x0,b.z1-2.4,b.x1,b.z1-2.4,-M.PI/2],[b.x0+2.4,b.z0,b.x0+2.4,b.z1,0],[b.x1-2.4,b.z0,b.x1-2.4,b.z1,M.PI]];
+   for(const[xa,za,xb,zb,yaw]of edges){const len=M.hypot(xb-xa,zb-za);let shelter=R()<.35;for(let t=14;t<len-14;t+=R()*18+22){const x=xa+(xb-xa)*t/len,z=za+(zb-za)*t/len;if(inRamp(x,z,3))continue;if(shelter){shelter=false;SP.busshelter.push([x+(xa===xb?(yaw===0?1.2:-1.2):0),z+(za===zb?(yaw===M.PI/2?1.2:-1.2):0),yaw])}else SP.bench.push([x,z,yaw])}}}
+  {const G={};for(const p of PR){if(p.t!=='cone')continue;const k=M.round(p.home[0]/3)+'|'+M.floor(p.home[2]/30);(G[k]=G[k]||[]).push(p)}for(const k in G){const L=G[k];if(L.length<4)continue;const x=M.max(...L.map(p=>p.home[0]))+1.3,z=L.reduce((a,p)=>a+p.home[2],0)/L.length;SP.barrier.push([x,z-3.2,0],[x,z+3.2,0])}}
+  const o=new THREE.Object3D();for(const k of ex){const A=MZ[k];if(!A||!SP[k].length)continue;const g=A.geo.clone();g.computeBoundingBox();const bb=g.boundingBox,hx=(bb.max.x-bb.min.x)/2,hz=(bb.max.z-bb.min.z)/2,hh=bb.max.y,mt=new THREE.MeshLambertMaterial({map:A.map}),GR={};
+   for(const[x,z,yaw]of SP[k]){const y=ground(x,z);o.position.set(x,y,z);o.rotation.set(0,yaw,0);o.updateMatrix();const key=M.floor(x/60)+','+M.floor(z/60);(GR[key]=GR[key]||[]).push(o.matrix.clone());const q=M.abs(M.sin(yaw))>.5;addStatic({x,y:y+hh/2,z,hx:q?hz:hx,hy:hh/2,hz:q?hx:hz,kind:'bld'})}
+   for(const key in GR){const L=GR[key],im=new THREE.InstancedMesh(g,mt,L.length);L.forEach((m,i)=>im.setMatrixAt(i,m));im.castShadow=!tab;im.receiveShadow=true;im.computeBoundingSphere();im.visible=false;scene.add(im);const[cx,cz]=key.split(',').map(Number);LODS.push({x:cx*60+30,z:cz*60+30,hi:[im],lo:[],kind:'small',v:undefined})}}
+  MZ.placed={bench:SP.bench.length,busshelter:SP.busshelter.length,barrier:SP.barrier.length};MZ.spots=SP;lodUpd(1)}catch(e){console.error('street kit',e)}
  MZ.ok=1;window.__mz=MZ}
 function buildWorld(){
  // --- textures
@@ -2346,7 +2355,9 @@ function setEnv(tod,wet){envHDR(tod);const E={day:{s:[.5,.8,.3],si:2.6,sc:0xfff6
  MAT.bld.emissive.set(E.l?0xffffff:0x000000);MAT.bld.emissiveIntensity=E.l;for(const m of CITYM)m.emissiveIntensity=E.l*.28;if(MAT.cityLift)MAT.cityLift.value=.16*(1-E.l*.88);if(MAT.cityCM)MAT.cityCM.emissiveIntensity=E.l*.17;MAT.lamp.emissive.set(E.l?0xffe6a8:0x000000);MAT.water.color.set(E.w);
  for(const m of MAT.roadsGroup)m.color.setScalar(wet?.72:1);RAIN.m.visible=!!wet;ENV.l=E.l;ENV.wet=wet}
 const ENV={l:0,wet:0};
-function clearSession(){{const bs=$('bSlow');if(bs){bs.innerHTML=SLOWI;bs.classList.remove('on')}}radioStop();hornOff();if(SIREN)sirenSet(false);if(SES){const old=SES.cars;for(const c of old){scene.remove(c.root);if(c.blob)scene.remove(c.blob)}setTimeout(()=>{for(const c of old)disposeCar(c)},2500)}SES=null;inp.gas=inp.brake=inp.hb=inp.l=inp.r=0;for(const k in kb)kb[k]=0}
+// (Dec 12) the Control Kit draws its own frame inside the button, so only the label text changes (replacing the button's insides wiped the frame)
+function slowL(sm){const b=$('bSlow'),lb=b&&b.querySelector('.jssc-lb');if(lb)lb.textContent=sm===1?'Slow-Mo':'1/'+(1/sm);else if(b)b.innerHTML=sm===1?SLOWI:'1/'+(1/sm)}
+function clearSession(){{const bs=$('bSlow');if(bs){slowL(1);bs.classList.remove('on')}}radioStop();hornOff();if(SIREN)sirenSet(false);if(SES){const old=SES.cars;for(const c of old){scene.remove(c.root);if(c.blob)scene.remove(c.blob)}setTimeout(()=>{for(const c of old)disposeCar(c)},2500)}SES=null;inp.gas=inp.brake=inp.hb=inp.l=inp.r=0;for(const k in kb)kb[k]=0}
 function newCar(di,opt){const c=buildCar(di,opt);SES.cars.push(c);return c}
 function aiOpt(i,tier,skill){return{model:AIM[i%AIM.length],col:AIC[i%AIC.length],skill,pw:lerp(.9,1.05,tier/2),name:DRV[i][0],drvI:i}}
 function mkAI(c,P,o){c.ai={P,lane:o.lane||0,skill:o.skill||.85,vmax:o.vmax||99,traffic:!!o.traffic,stuck:0,flip:0,react:o.react||0,back:0};c.ridx=nearIdx(P,c.p.x,c.p.z,80);if(c.ridx<0)c.ridx=0}
@@ -2896,7 +2907,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.6',VERSION_TAG='Alpha';
+const VERSION='0.9.7',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3012,7 +3023,7 @@ let SIREN=null,SIRB=null;function sirenSet(on){const c=SES&&SES.player;if(SIREN)
 $('bCamR').addEventListener('click',()=>{audio();camReset()});
 const SLOWI='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 // slow motion (BeamNG-style): Real Time, then 1/2, 1/4 and 1/8 speed, to watch a crash happen
-$('bSlow').addEventListener('click',()=>{if(!SES)return;const L=[1,.5,.25,.125],i=(L.indexOf(SES.sm||1)+1)%L.length;SES.sm=L[i];$('bSlow').innerHTML=SES.sm===1?SLOWI:'1/'+(1/SES.sm);$('bSlow').classList.toggle('on',SES.sm<1);say(SES.sm===1?'Real Time':'Slow Motion 1/'+(1/SES.sm),1.1)});
+$('bSlow').addEventListener('click',()=>{if(!SES)return;const L=[1,.5,.25,.125],i=(L.indexOf(SES.sm||1)+1)%L.length;SES.sm=L[i];slowL(SES.sm);$('bSlow').classList.toggle('on',SES.sm<1);say(SES.sm===1?'Real Time':'Slow Motion 1/'+(1/SES.sm),1.1)});
 $('bCam').addEventListener('click',()=>{if(!SES)return;camModeCur=(camModeCur+1)%5;if(camModeCur===3)camModeCur=4;S.set.cam=camModeCur===4?0:camModeCur;save();say(CAMN[camModeCur],.8);snapCam=1});
 {const b=$('bRec');let t=null;const go=()=>{if(SES&&SES.player&&SES.state!=='done'){if(SES.o.mode==='derby'){const p=SES.player,[fx,fz]=heading(p);placeCar(p,p.p.x,p.p.z,fx,fz,.4);p.flipT=0;say('Flipped Back · No Repairs In The Derby',1.6);return}recover(SES.player);say('Repaired',1.2)}};
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('hold');clearTimeout(t);t=setTimeout(()=>{b.classList.remove('hold');go()},550)});
@@ -3127,7 +3138,7 @@ function bakedThumb(i){if(THUMB[i])return;const bk=BAKED[CARS[i].model];if(bk&&i
 function thumbObs(){const ims=document.querySelectorAll('#vGrid img[data-th]');if(!('IntersectionObserver' in window)){for(const im of ims)needThumb(+im.dataset.th);return}if(!TIO)TIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){TIO.unobserve(e.target);needThumb(+e.target.dataset.th)}},{rootMargin:'150px'});TIO.disconnect();for(const im of ims)if(!THUMB[+im.dataset.th])TIO.observe(im)}
 // pre-rendered pictures of every car in its starting look: the garage shows these instantly instead of loading
 // and rendering each model; anything you customise is still rendered live
-const BAKE={"w": 500, "h": 220, "cols": 4, "cars": ["dz_kiri94", "dz_kiri86", "dz_kiri10", "dz_milano", "dz_compact", "dz_sigil", "dz_asti", "dz_fairlt", "dz_fairsw", "dz_illinois", "dz_tiara", "dz_hazer", "dz_thunder", "dz_phoenix", "dz_duke", "dz_hotrod", "dz_cheetah", "dz_saba", "dz_conquer", "dz_lightbody", "dz_urban", "dz_shvan", "dz_lct95", "dz_lct07"]},BAKED={};
+const BAKE={"w": 500, "h": 220, "cols": 4, "cars": ["m_mmc", "m_goblin", "dz_kiri94", "dz_kiri86", "dz_kiri10", "dz_milano", "dz_compact", "dz_sigil", "dz_asti", "dz_fairlt", "dz_fairsw", "dz_illinois", "dz_tiara", "dz_hazer", "dz_thunder", "dz_phoenix", "dz_duke", "dz_hotrod", "dz_cheetah", "dz_saba", "dz_conquer", "dz_lightbody", "dz_urban", "dz_shvan", "dz_lct95", "dz_lct07", "dz_ace", "dz_lasley", "dz_negotiator", "dz_trinity", "dz_tozzo", "dz_libeccio", "dz_exterminator", "dz_gallo", "dz_nfr", "dz_apx", "dz_maureen", "dz_duntov", "dz_lolita", "dz_roadster", "dz_palomino", "dz_doutrive", "dz_urban10", "dz_bokaroo", "dz_eugene", "dz_rancher", "dz_flatbed", "dz_towtruck", "dz_traveller", "dz_md84"]},BAKED={};
 function isDefVar(i){const v=curVar(i);return v&&v.col===startCol(i)&&!v.liv&&(!v.wh||v.wh.rim==='stock')&&!(v.acc&&Object.keys(v.acc).some(k=>v.acc[k]&&v.acc[k]!=='none'))&&!(v.st&&(v.st.cam||v.st.trk))&&(!v.cfg||v.cfg==='stock')&&(v.pt||'gas')===(CARS[i].pt||'gas')}
 async function loadBaked(){try{const r=await fetch('assets/thumbs.jpg');if(!r.ok)return;const bm=await createImageBitmap(await r.blob()),cv2=document.createElement('canvas');cv2.width=BAKE.w;cv2.height=BAKE.h;const g=cv2.getContext('2d');
  BAKE.cars.forEach((m,k)=>{g.drawImage(bm,(k%BAKE.cols)*BAKE.w,((k/BAKE.cols)|0)*BAKE.h,BAKE.w,BAKE.h,0,0,BAKE.w,BAKE.h);BAKED[m]=cv2.toDataURL('image/jpeg',.88)});
@@ -3378,7 +3389,7 @@ html.jssc-crumple #ctl .cb:not(.pd){--icz:.5}
 (function () { function go() { if (!window.JSSCTL) return; JSSCTL.skin({ theme: 'crumple', buttons: {
   '#bGas': { pedal: 1, pri: 1 }, '#bBrake': { pedal: 1 }, '#bHand': { pedal: 1, label: 'E-Brake' },
   '#bCam': { icon: 'camera' }, '#bRec': { icon: 'repair' }, '#bDn': { icon: 'gear', countEl: 'b' }, '#bUp': { icon: 'gear', countEl: 'b' },
-  '#bHorn': { icon: 'horn' }, '#bRadio': { icon: 'cruise' }, '#bLite': { icon: 'special' }, '#bSiren': { icon: 'target' }, '#bSlow': { icon: 'slowmo' }, '#bCamR': { icon: 'camera' } } }) }
+  '#bHorn': { icon: 'horn' }, '#bRadio': { icon: 'cruise' }, '#bLite': { icon: 'special' }, '#bSiren': { icon: 'target' }, '#bSlow': { icon: 'slowmo', label: 'Slow-Mo' }, '#bCamR': { icon: 'camera' } } }) }
   if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', function () { setTimeout(go, 300) }) })();
 </script>
 <script>window.JSS_CFG={slug:'crumple-zone',title:'#sTitle',orient:'landscape',uiSfx:true}</script>

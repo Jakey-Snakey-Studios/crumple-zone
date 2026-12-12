@@ -34,7 +34,7 @@ Stage: Alpha 0.9.2. Studio rule from Jacob: get the graphics right; style and sm
 - [x] Meshy street kit: parked cars, street lights, cones, barrels, bins, hydrants (Jacob's Review 1 notes)
 - [x] Less burnout smoke (Review 1 note)
 - [x] Performance pass: far parked cars, grouped props and lights, terrain tiles, near-only dents
-- [ ] Bench, bus shelter and jersey barrier are made (assets/meshy) but not placed yet
+- [x] Bench, bus shelter and jersey barrier placed (0.9.7)
 
 ## Next (Jacob Picked Dec 10: Parts Selector, Tuning Screen v2, Sharper Car Models; Crashing Is The Fun Factor)
 1. **Parts Selector (BeamNG-style):** engine options per car (I4, V6, V8, EV), gearbox (manual, auto, sequential), suspension (street, sport, rally, lifted), tyres (street, sport, all-terrain), brakes. Each part changes the stats and the look where it shows.
