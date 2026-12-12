@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.6 — 2026-12-12 · Readable Controls
+- Pedals are colour-coded so each reads at a glance: green Gas, red Brake, amber E-Brake. Their labels are bigger and brighter.
+- The labels on the dashboard switches (Horn, Radio, Camera, Recover) went from 8 px to 10.5 px, and they still show on phones in smaller type. The icons are a little bigger.
+- The switches fade less when you're not touching them.
+- Warnings like "Engine dead · Pause to repair" sit in an amber pill instead of small grey text.
+- The gear badge is dark with a red ring instead of a solid red disc.
+
 ## 0.9.5 — 2026-12-12 · Real Suburbs
 - The suburbs have 8 new Meshy houses: brick bungalow, colonial with garage, porch cottage, duplex, modern, ranch, 70s split-level and a row of townhouses.
 - Houses sit squarely on their lots facing the street. The old models were off-centre, so they hung off their bases.

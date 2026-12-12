@@ -2896,7 +2896,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.5',VERSION_TAG='Alpha';
+const VERSION='0.9.6',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3308,16 +3308,37 @@ window.__cz={sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,P
 html.jssc #ctl .cb{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 html.jssc #ctl .cb svg.ic{display:none!important}
 html.jssc #ctl .cb .jssc-fr{display:block!important}
-html.jssc .short #ctl .cb.pd .jssc-lb{font-size:8.5px!important;letter-spacing:.04em!important}
-html.jssc #ctl .cb:not(.pd) .jssc-lb{font:900 8px/1 'Titillium Web',system-ui!important;letter-spacing:.1em!important;bottom:9%!important}
-html.jssc #ctl .cb.pd .jssc-lb{font:900 11px/1 'Titillium Web',system-ui!important;letter-spacing:.14em!important;bottom:7%!important}
-html.jssc .short #ctl .cb:not(.pd) .jssc-lb{display:none}
+html.jssc .short #ctl .cb.pd .jssc-lb{font-size:10px!important;letter-spacing:.06em!important}
+html.jssc #ctl .cb:not(.pd) .jssc-lb{font:900 10.5px/1 'Titillium Web',system-ui!important;letter-spacing:.08em!important;bottom:8%!important;color:#e9edf1!important}
+html.jssc #ctl .cb.pd .jssc-lb{font:900 14px/1 'Titillium Web',system-ui!important;letter-spacing:.12em!important;bottom:8%!important;text-shadow:0 1px 3px #000c}
+html.jssc .short #ctl .cb:not(.pd) .jssc-lb{font-size:8.5px!important}
 html.jssc #ctl .cb svg.jssc-ic{fill:var(--ink)!important}
 html.jssc #ctl #bGas::after,html.jssc #ctl #bBrake::after{z-index:1;left:5px;right:5px;bottom:5px;border-radius:0 0 18px 18px}
 html.jssc #ctl .cb.pd .jssc-fr{--rad:14px 14px 22px 22px}
 html.jssc #ctl #bHand .jssc-fr{--rad:16px}
-html.jssc-crumple #ctl #bGas{--fill:repeating-linear-gradient(0deg,#16181b 0 7px,#2f3337 7px 10px),linear-gradient(#3fae52,#3fae52)}
-html.jssc-crumple #ctl #bGas .jssc-lb{color:#9ff0ab}html.jssc-crumple #ctl #bBrake .jssc-lb{color:#ffb3ad}html.jssc-crumple #ctl #bHand .jssc-lb{color:#ffd76a}
+html.jssc-crumple #ctl #bGas{--fill:repeating-linear-gradient(0deg,#000000a6 0 7px,#ffffff1a 7px 10px),linear-gradient(#3fae52,#3fae52)}
+html.jssc-crumple #ctl #bGas .jssc-lb{color:#c8ffd1}html.jssc-crumple #ctl #bBrake .jssc-lb{color:#ffd2ce}html.jssc-crumple #ctl #bHand .jssc-lb{color:#ffe7a3}
+/* (Dec 12 polish) colour-coded ribs so each pedal reads at a glance: green gas, red brake, amber e-brake */
+html.jssc-crumple #ctl #bBrake{--fill:repeating-linear-gradient(0deg,#000000a6 0 7px,#ffffff1a 7px 10px),linear-gradient(#c8372d,#c8372d)}
+html.jssc-crumple #ctl #bHand{--fill:repeating-linear-gradient(0deg,#000000a6 0 7px,#ffffff1a 7px 10px),linear-gradient(#c98d14,#c98d14)}
+html.jssc-crumple #ctl .cb:not(.pd){--icz:.5}
+</style>
+<style id="uiPolish">
+/* (Dec 12) UI polish pass (Jacob: "polish controls and UI"): one glass style for every driving control, labels you can read, a calmer HUD */
+:root{--glass:linear-gradient(180deg,#22262cf0,#101215f0);--edge:1px solid #ffffff26;--lift:0 6px 18px #0009,inset 0 1px 0 #ffffff1c}
+#act>div:first-child,.hb3{gap:clamp(6px,calc(var(--vh)*1.2),10px)}
+#act>div:first-child .cb,.hb3 .cb{width:clamp(50px,calc(var(--vh)*11.5),66px);height:clamp(50px,calc(var(--vh)*11.5),66px);border-radius:16px;background:var(--glass);border:var(--edge);box-shadow:var(--lift);font:800 clamp(9px,calc(var(--vh)*1.45),11px)/1 "Titillium Web",system-ui,sans-serif;letter-spacing:.06em;color:#e9ecef;gap:3px}
+#act>div:first-child .cb svg,.hb3 .cb svg{width:46%;height:46%}
+#act>div:first-child .cb:active,.hb3 .cb:active{transform:scale(.93)}
+#ctl.idle .hb3,#ctl.idle #act>div:first-child{opacity:.72}
+.cb.pd{border-radius:18px;border:var(--edge);box-shadow:var(--lift);font:800 clamp(12px,calc(var(--vh)*1.9),16px)/1 "Titillium Web",system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 2px #0009}
+#bHand{background:repeating-linear-gradient(0deg,#0002 0 3px,#0000 3px 11px),linear-gradient(180deg,#e0a521e6,#8a5f08e6);border-color:#ffe08a66;color:#fff}
+#hud .box,#dmg,#pauseB,#spdBox,#mini{border-radius:16px}
+#spdBox{padding:6px 22px 10px;min-width:160px}
+#unit{font-size:12px;letter-spacing:.18em;opacity:.8}
+#gearL{width:34px;height:34px;right:-8px;top:-8px;font-size:17px;background:#101215;border:2px solid var(--red);color:#fff;box-shadow:0 3px 10px #0008}
+#info2:not(:empty){display:inline-block;margin-top:6px;padding:6px 14px;border-radius:999px;background:#000b;border:1px solid #ffc23355;color:#ffd36a;font-weight:700;font-size:15px;text-shadow:none}
+#slide::after{font:700 14px "Titillium Web",system-ui,sans-serif;color:#ffffffb0;letter-spacing:.1em}
 </style>
 <script>
 /* JSS Control Kit v1 (Jakey Snakey Studios). Master copy: studio/jss-ctl.js in the home repo; each game carries an identical copy.
