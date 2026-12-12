@@ -1,0 +1,145 @@
+{
+ "crumple-zone/streetlight": {
+  "img": "01a26abe-2a02-70f9-9bc3-15d570237137",
+  "img_done": true,
+  "model": "01a26abe-6e20-7497-97c0-ec3a16488a10",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-6e20-7497-97c0-ec3a16488a10"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/cone": {
+  "img": "01a26abe-2a0a-77ce-aac6-f438559c2774",
+  "img_done": true,
+  "model": "01a26abe-96e4-74ca-b1db-a99b78839967",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-96e4-74ca-b1db-a99b78839967"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/barrel": {
+  "img": "01a26abe-2a68-7402-887e-db7837ce3ace",
+  "img_done": true,
+  "model": "01a26abe-d2f6-72bb-b13d-52635e179047",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-d2f6-72bb-b13d-52635e179047"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/trashbin": {
+  "img": "01a26abe-2a4b-7436-8c95-7161754f122d",
+  "img_done": true,
+  "model": "01a26abe-6fbc-7669-968e-10633f643066",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-6fbc-7669-968e-10633f643066"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/hydrant": {
+  "img": "01a26abe-299e-723b-9761-03be16198840",
+  "img_done": true,
+  "model": "01a26abe-6975-7339-a86e-3c1bf9ead95d",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-6975-7339-a86e-3c1bf9ead95d"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/bench": {
+  "img": "01a26abe-29cf-74f4-8d1b-8a09cf977f1d",
+  "img_done": true,
+  "model": "01a26abe-6f87-70d9-adb4-1c6043b196ba",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-6f87-70d9-adb4-1c6043b196ba"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/busshelter": {
+  "img": "01a26abe-2a30-779b-8cae-e6f34a32c559",
+  "img_done": true,
+  "model": "01a26abe-523d-76be-8aef-07f1c26ea1fe",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-523d-76be-8aef-07f1c26ea1fe"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/barrier": {
+  "img": "01a26abe-2a45-7015-9d57-70396a53c1c5",
+  "img_done": true,
+  "model": "01a26abe-95e0-75cb-a9a3-890006ef4e39",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-95e0-75cb-a9a3-890006ef4e39"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/car_sedan": {
+  "img": "01a26abe-29a3-72b8-98f0-1ab00d9d8063",
+  "img_done": true,
+  "model": "01a26abe-93b0-77d2-9e3f-baebd3f61e1e",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-93b0-77d2-9e3f-baebd3f61e1e"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/car_hatch": {
+  "img": "01a26abe-2a54-77fc-a7c4-f5ca4f335e30",
+  "img_done": true,
+  "model": "01a26abe-9617-76d6-a7d7-c66bdcc32caf",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abe-9617-76d6-a7d7-c66bdcc32caf"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/car_wagon": {
+  "img": "01a26abf-1131-716f-bdb4-cdf08b843d39",
+  "img_done": true,
+  "model": "01a26abf-4ed8-755b-a794-99007b594a1f",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abf-4ed8-755b-a794-99007b594a1f"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/car_suv": {
+  "img": "01a26abf-44a9-7347-b044-0f1bcdb0010b",
+  "img_done": true,
+  "model": "01a26abf-ad7a-702f-acbd-8360b01ff74c",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abf-ad7a-702f-acbd-8360b01ff74c"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/car_pickup": {
+  "img": "01a26abf-5d15-728b-995c-8a5bc6336d09",
+  "img_done": true,
+  "model": "01a26abf-9b5d-73b0-9872-4c05fa043f3c",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26abf-9b5d-73b0-9872-4c05fa043f3c"
+  ],
+  "status": "done"
+ }
+}

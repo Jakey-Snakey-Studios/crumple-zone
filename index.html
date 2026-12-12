@@ -430,7 +430,7 @@ setTimeout(()=>{if(!window.__czOK){document.getElementById('sErr').classList.rem
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';import {EXRLoader} from './lib/jsm/loaders/EXRLoader.js';
+import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';import {toCreasedNormals} from './lib/jsm/utils/BufferGeometryUtils.js';import {EXRLoader} from './lib/jsm/loaders/EXRLoader.js';
 import {MeshoptDecoder} from './lib/jsm/libs/meshopt_decoder.module.js';
 window.__czOK=1;
 const $=i=>document.getElementById(i),M=Math,TAU=M.PI*2,G=9.81;
@@ -1062,6 +1062,45 @@ function instModel(nm,mats,city,mOver){if(!MODELS[nm])return[];const root=MODELS
  root.traverse(o=>{if(!o.isMesh)return;let mat=o.material;if(city&&!mat.userData.cz){mat.userData.cz=1;mat.emissive=new THREE.Color(0xffd9a0);mat.emissiveMap=mat.map;mat.emissiveIntensity=0;CITYM.push(mat)}
   if(!city&&mat.transparent&&mat.map){let q=OPQ.get(mat);if(!q){q=mat.clone();q.transparent=false;q.alphaTest=.45;q.depthWrite=true;OPQ.set(mat,q)}mat=q}
   if(mOver)mat=mOver(mat);const im=new THREE.InstancedMesh(o.geometry,mat,mats.length);mats.forEach((m,i)=>{tmp.multiplyMatrices(m,o.matrixWorld);im.setMatrixAt(i,tmp)});im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();scene.add(im);made.push(im)});return made}
+// (Dec 12) iPads and iPhones: small props repeated all over the island (bollards, lamps, signs, rocks) stop casting real shadows.
+// Each was one shape drawn island-wide a second time for the shadow map; the ground still takes their light, and nearby cars and buildings keep theirs.
+function shadowTrim(){if(!(window.JSS_DEV&&(JSS_DEV.tab||JSS_DEV.phone)))return;scene.traverse(o=>{if(!o.isInstancedMesh||o.count<100)return;const g=o.geometry,t=(g.index?g.index.count:g.attributes.position.count)/3;if(t<=200)o.castShadow=false})}
+
+// (Dec 12) Meshy street props and parked cars (Jacob's Review 1 notes: "no real assets? meshy?").
+// Loaded after the world is built and swapped into the existing instanced meshes, so draw calls stay the same and physics is unchanged.
+async function meshyStreet(){const ld=new GLTFLoader(),MZ={},tab=window.JSS_DEV&&(JSS_DEV.tab||JSS_DEV.phone);
+ const get=k=>new Promise(r=>ld.load('assets/meshy/'+k+'.glb',g=>{let m;g.scene.traverse(o=>{if(o.isMesh)m=o});if(!m)return r(null);const geo=toCreasedNormals(m.geometry,.7);const map=m.material.map;if(map){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4}r({geo,map})},undefined,()=>r(null)));
+ const CARK=['car_sedan','car_suv','car_wagon','car_pickup','car_hatch'];   // one per old parked type: kiri94, kiri10, fairsw, conquer, milano
+ const ks=['cone','barrel','trashbin','hydrant','streetlight','streetlight_far',...CARK,...CARK.map(k=>k+'_far')],got=await Promise.all(ks.map(get));ks.forEach((k,i)=>MZ[k]=got[i]);
+ // loose props: the prop's centre sits one radius above the ground, so the model's base goes to -radius
+ for(const[t,k,sc]of[['cone','cone',1],['barrel','barrel',.86],['bin','trashbin',.95],['hydrant','hydrant',.9]]){const A=MZ[k],P=PI[t];if(!A||!P)continue;const g=A.geo.clone();g.scale(sc,sc,sc);g.translate(0,-PT[t].r,0);g.computeBoundingSphere();P.im.geometry=g;P.im.material=new THREE.MeshLambertMaterial({map:A.map});
+  // 60 m groups, drawn only within 150 m (one long instanced list made every bin and hydrant on the island draw every frame)
+  const G={};for(const p of PR){if(p.t!==t)continue;const key=M.floor(p.home[0]/60)+','+M.floor(p.home[2]/60);(G[key]=G[key]||[]).push(p)}
+  for(const key in G){const L=G[key],im=new THREE.InstancedMesh(g,P.im.material,L.length);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.castShadow=!tab;im.receiveShadow=true;im.frustumCulled=false;
+   L.forEach((p,i)=>{p.im=im;p.ii=i;p.dirty=1});im.visible=false;scene.add(im);const[cx,cz]=key.split(',').map(Number);LODS.push({x:cx*60+30,z:cz*60+30,hi:[im],lo:[],kind:'small',v:undefined})}
+  scene.remove(P.im)}
+ updProps(1);lodUpd(1);
+ // street lights: pole at the old pole, arm out over the road (the old model's arm pointed along its local -Z)
+ const L=MZ.streetlight;if(L&&MAT.lampM){const g=L.geo.clone(),pa=g.attributes.position;g.computeBoundingBox();const bb=g.boundingBox,top=bb.max.y,H=top-bb.min.y;let hx=0,hz=0,hn=0,bx=0,bz=0,bn=0;
+  for(let i=0;i<pa.count;i++){const y=pa.getY(i);if(y>top-H*.06){hx+=pa.getX(i);hz+=pa.getZ(i);hn++}if(y<bb.min.y+H*.04){bx+=pa.getX(i);bz+=pa.getZ(i);bn++}}
+  hx/=hn;hz/=hn;bx/=bn;bz/=bn;g.translate(-bx,0,-bz);const arm=M.hypot(hx-bx,hz-bz);g.rotateY(M.atan2(hx-bx,hz-bz)-M.PI);g.computeBoundingSphere();
+  // far copy (about 95 triangles) shaped the same way; lamps grouped in 60 m squares: full detail near, far copy to 150 m, none beyond (like the parked cars)
+  let gf=null;if(MZ.streetlight_far){gf=MZ.streetlight_far.geo.clone();gf.translate(-bx,0,-bz);gf.rotateY(M.atan2(hx-bx,hz-bz)-M.PI);gf.computeBoundingSphere()}
+  const lmt=new THREE.MeshLambertMaterial({map:L.map}),S10=new THREE.Matrix4().makeScale(.1,.1,.1),GR={},v0=new THREE.Vector3();MAT.lampM.forEach(m=>{v0.setFromMatrixPosition(m);const key=M.floor(v0.x/60)+','+M.floor(v0.z/60);(GR[key]=GR[key]||[]).push(new THREE.Matrix4().copy(m).multiply(S10))});
+  for(const key in GR){const A=GR[key],mk=(geo,sh)=>{const im=new THREE.InstancedMesh(geo,lmt,A.length);A.forEach((m,i)=>im.setMatrixAt(i,m));im.castShadow=sh;im.receiveShadow=true;im.computeBoundingSphere();scene.add(im);return im};
+   const hi=mk(g,!tab),lo=gf?[mk(gf,false)]:[];hi.visible=false;for(const o of lo)o.visible=false;const[cx,cz]=key.split(',').map(Number);LODS.push({x:cx*60+30,z:cz*60+30,hi:[hi],lo,kind:'park',v:undefined})}
+  for(const o of MAT.lampOld)scene.remove(o);lodUpd(1);
+  if(MAT.glowPts){const gp=MAT.glowPts.geometry.attributes.position,v=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),d=new THREE.Vector3();MAT.lampM.forEach((m,i)=>{m.decompose(v,q,s);d.set(0,0,-arm*.96).applyQuaternion(q);gp.setXYZ(i,v.x+d.x,top-.45,v.z+d.z)});gp.needsUpdate=true}}
+ // parked cars: Meshy body paint is white, so the instance colour tints the bright, grey parts of the texture (glass, lights and tyres stay as they are)
+ for(let i=0;i<60&&!PKCH.done;i++)await new Promise(r=>setTimeout(r,250));
+ const PMAT={};const pmat=k=>PMAT[k]||(PMAT[k]=(()=>{const m=new THREE.MeshLambertMaterial({map:MZ[k].map});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 itint;varying vec3 vTint;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTint=itint;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>','#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),st=(mx-mn)/max(mx,1e-3),k=smoothstep(.42,.72,mx)*(1.-smoothstep(.1,.24,st));diffuseColor.rgb=mix(c,vTint*mx,k);}')};m.customProgramCacheKey=()=>'mzpark';return m})());
+ const PSL=[4.63,4.45,5.13,5.31,3.95],GH={};
+ const shape=(k,i,far)=>{const key=k+(far?'_far':''),A=MZ[key];if(!A)return null;if(GH[key])return GH[key];const g=A.geo.clone();g.computeBoundingBox();const L0=g.boundingBox.max.z-g.boundingBox.min.z,sc=PSL[i]/L0;g.scale(sc,sc,sc);g.rotateY(M.PI);return GH[key]=g};   // old parked cars face -Z
+ for(const C of PKCH){const k=CARK[C.k],gh=shape(k,C.k,0),gl=shape(k,C.k,1);if(!gh)continue;const mt=pmat(k);
+  const mk=(g,im)=>{const q=new THREE.BufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(g.index);q.setAttribute('itint',C.im.geometry.attributes.itint);q.boundingSphere=im.geometry.boundingSphere;im.geometry=q;im.material=mt};
+  mk(gh,C.im);if(gl&&C.iml)mk(gl,C.iml)}
+ MZ.ok=1;window.__mz=MZ}
 function buildWorld(){
  // --- textures
  const asph=cTex(256,256,(g,w,h)=>speckle(g,w,h,'#3a3c40',5000,['#2e3034','#47494d','#34363a','#505257']),1);
@@ -1113,7 +1152,12 @@ function buildWorld(){
    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 tw;varying vec3 vTw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTw=tw;');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tS,tR,tD;varying vec3 vTw;')
     .replace('#include <color_fragment>','#include <color_fragment>\n{vec2 u=vMapUv*.5;vec3 sa=texture2D(tS,u).rgb*vec3(1.55,1.45,1.25),ro=texture2D(tR,u*.7).rgb,di=texture2D(tD,u).rgb*.95;diffuseColor.rgb=mix(diffuseColor.rgb,ro,clamp(vTw.y,0.,1.)*.85);diffuseColor.rgb=mix(diffuseColor.rgb,di,clamp(vTw.z,0.,1.)*.9);diffuseColor.rgb=mix(diffuseColor.rgb,sa,clamp(vTw.x,0.,1.)*.75);}')};tmat.customProgramCacheKey=()=>'terrainPhoto'}}
- const ter=new THREE.Mesh(tg,tmat);ter.receiveShadow=true;scene.add(ter);
+ // (Dec 12) the ground is cut into 5x5 tiles that share one vertex buffer, so tiles out of view are skipped (it was one 125k-triangle shape drawn whole every frame)
+ {const N=5,I=tg.index.array,P=tg.attributes.position.array,tl=Array.from({length:N*N},()=>[]),h=WS/2;
+  for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,cx=(P[a]+P[b]+P[c])/3,cz=(P[a+2]+P[b+2]+P[c+2])/3,ix=M.min(N-1,M.max(0,M.floor((cx+h)/WS*N))),iz=M.min(N-1,M.max(0,M.floor((cz+h)/WS*N)));tl[iz*N+ix].push(I[t],I[t+1],I[t+2])}
+  for(const ids of tl){if(!ids.length)continue;const g=new THREE.BufferGeometry();for(const k in tg.attributes)g.setAttribute(k,tg.attributes[k]);g.setIndex(ids);
+   const B=new THREE.Box3();const v=new THREE.Vector3();for(const i of ids){v.fromArray(P,i*3);B.expandByPoint(v)}g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new THREE.Sphere());
+   const ter=new THREE.Mesh(g,tmat);ter.receiveShadow=true;ter.matrixAutoUpdate=false;scene.add(ter)}}
  const water=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshPhongMaterial({color:0x2f6f9a,shininess:90,specular:0x88aacc,transparent:true,opacity:.86}));water.rotation.x=-M.PI/2;water.position.y=-.6;scene.add(water);MAT.water=water.material;
  // --- flat ribbons
  const flat=(x0,z0,x1,z1,y,mat,ru,rv,alongZ)=>{const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-M.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){let u=uv.getX(i),v=uv.getY(i);if(alongZ){uv.setXY(i,u*ru,v*rv)}else{uv.setXY(i,v*ru,u*rv)}}g.translate((x0+x1)/2,y,(z0+z1)/2);(FLB.get(mat)||FLB.set(mat,[]).get(mat)).push(g)};const FLB=new Map();
@@ -1365,14 +1409,16 @@ function buildWorld(){
    const b64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
    const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float paint;attribute vec3 itint;').replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=mix(vec3(1.),itint,paint);')};mt.customProgramCacheKey=()=>'parked';
    cfetch('assets/parked.json').then(r=>r.json()).then(J=>{const o=new THREE.Object3D();
-    SL.forEach((list,k)=>{const D=J[PS_[k].n];if(!D||!list.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(D.p,Float32Array),3));
+    const GLO={};SL.forEach((list,k)=>{const D=J[PS_[k].n];if(!D||!list.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(D.p,Float32Array),3));
      const cu=b64(D.c,Uint8Array),cf=new Float32Array(cu.length);for(let i=0;i<cu.length;i++)cf[i]=cu[i]/255;g.setAttribute('color',new THREE.BufferAttribute(cf,3));
      const ku=b64(D.k,Uint8Array);g.setAttribute('paint',new THREE.BufferAttribute(Float32Array.from(ku),1));g.setIndex(new THREE.BufferAttribute(b64(D.i,Uint16Array),1));g.computeVertexNormals();
-     const CH={};for(const it of list){const key=M.floor(it[0]/120)+','+M.floor(it[1]/120);(CH[key]=CH[key]||[]).push(it)}
+     const PCH=60,CH={};for(const it of list){const key=M.floor(it[0]/PCH)+','+M.floor(it[1]/PCH);(CH[key]=CH[key]||[]).push(it)}   /* 60 m chunks (was 120) so only the parked cars right around you are full detail (Dec 12) */
      for(const key in CH){const L=CH[key],im=new THREE.InstancedMesh(g,mt,L.length),tint=new Float32Array(L.length*3);
       L.forEach(([x,z,az,hd,col,pk],i)=>{o.position.set(x,0,z);o.rotation.set(0,az?(hd>0?0:M.PI):(hd>0?M.PI/2:-M.PI/2),0);if(pk){pk.im=im;pk.ii=i;pk.r0=o.rotation.y}o.updateMatrix();im.setMatrixAt(i,o.matrix);tint[i*3]=col.r;tint[i*3+1]=col.g;tint[i*3+2]=col.b});
-      const gi=g.clone();gi.setAttribute('itint',new THREE.InstancedBufferAttribute(tint,3));im.geometry=gi;im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();scene.add(im);
-      const[cx,cz]=key.split(',').map(Number);LODS.push({x:cx*120+60,z:cz*120+60,hi:[im],lo:[],kind:'small',v:undefined})}})}).catch(()=>{})}
+      const gi=new THREE.BufferGeometry();for(const a in g.attributes)gi.setAttribute(a,g.attributes[a]);gi.setIndex(g.index);gi.setAttribute('itint',new THREE.InstancedBufferAttribute(tint,3));im.geometry=gi;   /* chunks share the car's shape instead of each keeping a copy (Dec 12) */im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();scene.add(im);
+      // (Dec 12) a low-detail copy (each chunk gets its own copy, so it keeps its own paint colours) (about 310 triangles instead of 2,600) shares the same positions and colours; far chunks draw it instead
+      let lo=[];if(D.lp){const gl=(GLO[k]||(GLO[k]=(()=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(b64(D.lp,Float32Array),3));const lu=b64(D.lc,Uint8Array),lf=new Float32Array(lu.length);for(let i=0;i<lu.length;i++)lf[i]=lu[i]/255;q.setAttribute('color',new THREE.BufferAttribute(lf,3));q.setAttribute('paint',new THREE.BufferAttribute(Float32Array.from(b64(D.lk,Uint8Array)),1));q.computeVertexNormals();return q})())).clone();gl.setAttribute('itint',gi.attributes.itint);const iml=new THREE.InstancedMesh(gl,mt,L.length);iml.instanceMatrix=im.instanceMatrix;iml.castShadow=false;iml.receiveShadow=true;iml.boundingSphere=im.boundingSphere;iml.visible=false;scene.add(iml);lo=[iml]}
+      const[cx,cz]=key.split(',').map(Number);LODS.push({x:cx*PCH+PCH/2,z:cz*PCH+PCH/2,hi:[im],lo,kind:lo.length?'park':'small',v:undefined});PKCH.push({k,im,iml:lo[0]})}});PKCH.done=1}).catch(()=>{})}
   // finish the chunk meshes: buildings always drawn, rooftop clutter only near (level of detail)
   for(const key in CH){const C=CH[key];if(!C.idx.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(C.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(C.uv,2));g.setAttribute('cell',new THREE.Float32BufferAttribute(C.cl,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C.col,3));g.setIndex(C.idx);g.computeVertexNormals();g.computeBoundingSphere();
    const m=new THREE.Mesh(g,CM);m.castShadow=true;m.receiveShadow=true;scene.add(m);
@@ -1383,7 +1429,7 @@ function buildWorld(){
      for(const[xa,za,xb,zb,dx,dz]of[[b.x0+1,b.z0+1,b.x1-1,b.z0+1,0,-1],[b.x0+1,b.z1-1,b.x1-1,b.z1-1,0,1],[b.x0+1,b.z0+1,b.x0+1,b.z1-1,-1,0],[b.x1-1,b.z0+1,b.x1-1,b.z1-1,1,0]]){
       const len=M.hypot(xb-xa,zb-za),n=M.max(1,M.round(len/38));for(let k=0;k<n;k++){const t=(k+.5)/n,x=xa+(xb-xa)*t,z=za+(zb-za)*t;if(inRamp(x+dx*4,z+dz*4,2))continue;const yaw=M.atan2(-dx,-dz);
        LM2.push(new THREE.Matrix4().compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw),new THREE.Vector3(10,10,10)));o.rotation.set(0,yaw,0);o.position.set(x+dx*2.05,5.75,z+dz*2.05);o.updateMatrix();HM.push(o.matrix.clone());addPole(x,z,.14,6.5,0)}}}
-    instModel('light-square',LM2,1);const hd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.12,.9),MAT.lamp,HM.length);HM.forEach((m,i)=>hd.setMatrixAt(i,m));scene.add(hd);
+    MAT.lampOld=instModel('light-square',LM2,1);const hd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.12,.9),MAT.lamp,HM.length);HM.forEach((m,i)=>hd.setMatrixAt(i,m));scene.add(hd);MAT.lampOld.push(hd);MAT.lampM=LM2;
     // night: a soft additive glow under every lamp head (one draw call for the whole city)
     {const gp=new Float32Array(HM.length*3),v=new THREE.Vector3();HM.forEach((m,i)=>{v.setFromMatrixPosition(m);gp[i*3]=v.x;gp[i*3+1]=v.y-.3;gp[i*3+2]=v.z});const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(gp,3));
      const gt=cTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,235,200,.55)');r.addColorStop(.5,'rgba(255,200,140,.12)');r.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});gt.colorSpace=THREE.SRGBColorSpace;
@@ -1450,10 +1496,12 @@ function warmGPU(){try{const rt=new THREE.WebGLRenderTarget(64,64),st=[],c2=new 
  scene.traverse(o=>{if(o.isMesh||o.isInstancedMesh){st.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false}});
  renderer.setRenderTarget(rt);renderer.render(scene,c2);renderer.setRenderTarget(null);for(const[o,v,f]of st){o.visible=v;o.frustumCulled=f}rt.dispose();for(const L of LODS)L.v=undefined;lodUpd(1)}catch(e){}}
 function lodUpd(force){const tn=performance.now();if(!force&&tn<lodT)return;lodT=tn+250;const px=cam.position.x,pz=cam.position.z;
+ // (Dec 12) behind the title menu on iPads and iPhones the island is drawn lighter: detail distances at 60% and parked cars all low-detail
+ const lk=window.JSS_DEV&&(JSS_DEV.tab||JSS_DEV.phone)&&!$('sTitle').classList.contains('hide')?.6:1;
  // other cars: not drawn when far away, and only cast shadows when close (each car is many draw calls)
- if(SES)for(const c of SES.cars){if(c===SES.focus||c===SES.player)continue;const d=M.hypot(c.p.x-px,c.p.z-pz),v=d<220,sh=d<50;if(c.cullV!==v){c.cullV=v;c.root.visible=v}if(c.cullS!==sh){c.cullS=sh;c.root.traverse(o=>{if(o.isMesh)o.castShadow=sh})}}
- for(const L of LODS){const d=M.hypot(L.x-px,L.z-pz);if(L.kind==='small'){const v=d<(S.set.gfx==='low'?105:150);if(L.v!==v){L.v=v;for(const im of L.hi)im.visible=v}continue}
-  const near=d<(L.kind==='bld'?160:S.set.gfx==='low'?75:100)||!(L.lo.length||L.loI);if(L.v===near)continue;L.v=near;for(const im of L.hi)im.visible=near;for(const im of L.lo)im.visible=!near;
+ if(SES)for(const c of SES.cars){if(c===SES.focus||c===SES.player)continue;const d=M.hypot(c.p.x-px,c.p.z-pz),v=d<220,sh=d<50;if(c.pend&&d<45){const g0=c.dmg;pendFlush(c);c.dmg=g0}if(c.cullV!==v){c.cullV=v;c.root.visible=v}if(c.cullS!==sh){c.cullS=sh;c.root.traverse(o=>{if(o.isMesh)o.castShadow=sh})}}
+ for(const L of LODS){const d=M.hypot(L.x-px,L.z-pz);if(L.kind==='park'){const far=(S.set.gfx==='low'?105:150)*lk,v=d<(lk<1?30:48)?2:d<far?1:0;if(L.v!==v){L.v=v;for(const im of L.hi)im.visible=v===2;for(const im of L.lo)im.visible=v===1}continue}if(L.kind==='small'){const v=d<(S.set.gfx==='low'?105:150)*lk;if(L.v!==v){L.v=v;for(const im of L.hi)im.visible=v}continue}
+  const near=d<(L.kind==='bld'?160:S.set.gfx==='low'?75:100)*lk||!(L.lo.length||L.loI);if(L.v===near)continue;L.v=near;for(const im of L.hi)im.visible=near;for(const im of L.lo)im.visible=!near;
   if(L.loI)for(const q of L.loI)for(const im of q.ims){const a=im.instanceMatrix.array,o=im.userData.orig;if(near)a.fill(0,q.s*16,(q.s+q.n)*16);else a.set(o.subarray(q.s*16,(q.s+q.n)*16),q.s*16);im.instanceMatrix.needsUpdate=true}
   for(const im of L.hi)im.castShadow=d<100}}
 function pick2(a){return a[(srnd()*a.length)|0]}
@@ -1885,7 +1933,11 @@ function sbSkin(c){const sb=c.sb,P=sb.pos,Rs=sb.rest,d1=3,d2=sb.NX*3,d3=sb.NX*sb
   for(let v=0;v<n;v++){const b=I[v]*3,u=W[v*3],w=W[v*3+1],t=W[v*3+2],u1=1-u,w1=1-w,t1=1-t,c0=u1*w1*t1,c1=u*w1*t1,c2=u1*w*t1,c3=u*w*t1,c4=u1*w1*t,c5=u*w1*t,c6=u1*w*t,c7=u*w*t;
    for(let ax=0;ax<3;ax++){const o=b+ax,dd=(P[o]-Rs[o])*c0+(P[o+d1]-Rs[o+d1])*c1+(P[o+d2]-Rs[o+d2])*c2+(P[o+d1+d2]-Rs[o+d1+d2])*c3+(P[o+d3]-Rs[o+d3])*c4+(P[o+d1+d3]-Rs[o+d1+d3])*c5+(P[o+d2+d3]-Rs[o+d2+d3])*c6+(P[o+d1+d2+d3]-Rs[o+d1+d2+d3])*c7;V[v*3+ax]=D[v*3+ax]+dd}}
   gd.dirty=1}}
-function deform(c,lx,ly,lz,nx,ny,nz,depth,rad){depth*=c.soft;if(depth<.003||c.defN>=10)return;c.defN++;if(ly>c.cy+c.hy*.3)depth*=c.roof;if(SBON&&depth>.03)sbPush(c,lx,ly,lz,nx,ny,nz,(depth-.03)*.55,rad);
+// (Dec 12) full soft-body crumple only for cars near the camera. A far car's dents are remembered (cheaply) and pressed in
+// the moment it comes within 45 m, so it looks the same when you get there; its damage and handling still count right away.
+function deform(c,lx,ly,lz,nx,ny,nz,depth,rad){if(SES&&c!==SES.player&&c!==SES.focus&&M.hypot(c.p.x-cam.position.x,c.p.z-cam.position.z)>45){let d=depth*c.soft;if(d<.003||c.defN>=10)return;c.defN++;if(ly>c.cy+c.hy*.3)d*=c.roof;c.dmg+=d*rad*rad*1700*(1+CARS[c.di].price/30000);const P=c.pend||(c.pend=[]);if(P.length<24)P.push([lx,ly,lz,nx,ny,nz,depth,rad]);return}deform0(c,lx,ly,lz,nx,ny,nz,depth,rad)}
+function pendFlush(c){const P=c.pend;if(!P||!P.length)return;c.pend=null;const n0=c.defN;for(const a of P){c.defN=0;deform0(c,...a)}c.defN=n0;c.dmg-=0}
+function deform0(c,lx,ly,lz,nx,ny,nz,depth,rad){depth*=c.soft;if(depth<.003||c.defN>=10)return;c.defN++;if(ly>c.cy+c.hy*.3)depth*=c.roof;if(SBON&&depth>.03)sbPush(c,lx,ly,lz,nx,ny,nz,(depth-.03)*.55,rad);
  const r2=rad*rad,md=c.maxDef;
  for(const gd of c.geos){if(gd.dead)continue;const P=gd.pos,O=gd.orig,qx=gd.o?gd.o.x:0,qy=gd.o?gd.o.y:0,qz=gd.o?gd.o.z:0;let hit=0;
   // only visit vertices in grid cells near the impact (detailed bodies have tens of thousands of vertices)
@@ -2203,7 +2255,7 @@ function carProp(c,p,dt){const dx=p.p.x-c.p.x,dy=p.p.y-c.p.y,dz=p.p.z-c.p.z;if(d
  p.p.x+=WN[0]*pen;p.p.y+=WN[1]*pen;p.p.z+=WN[2]*pen;p.sl=0;p.st=0}
 const PH=new Map();
 // parked cars: heavy boxes that slide on locked wheels and spin when hit (yaw only, they stay on the road)
-const PK=[],PKA=new Set(),_pkO=[0,0,0,0],_po=new THREE.Object3D();
+const PK=[],PKCH=[],PKA=new Set(),_pkO=[0,0,0,0],_po=new THREE.Object3D();
 function pkOm(pk,P,N){const rx=P[0]-pk.x,rz=P[2]-pk.z,cr=rx*N[2]-rz*N[0];_pkO[0]=pk.vx-pk.w*rz;_pkO[1]=0;_pkO[2]=pk.vz+pk.w*rx;_pkO[3]=1/pk.m+cr*cr/pk.I;return _pkO}
 function pkImp(pk,P,N,r){const j=r.j||0;if(!(j>0))return;const k=1-M.abs(N[1]),px=-N[0]*j*k,pz=-N[2]*j*k,rx=P[0]-pk.x,rz=P[2]-pk.z;pk.vx+=px/pk.m;pk.vz+=pz/pk.m;pk.w+=clamp((rx*pz-rz*px)/pk.I,-4,4);pk.st=0;PKA.add(pk)}
 function stepParked(dt){for(const pk of PKA){const sp=M.hypot(pk.vx,pk.vz);if(sp>1e-4){const f=M.max(0,sp-6.5*dt)/sp;pk.vx*=f;pk.vz*=f}pk.w*=M.exp(-dt*2.2);pk.w-=M.sign(pk.w)*M.min(M.abs(pk.w),2.5*dt);
@@ -2221,7 +2273,7 @@ function stepProps(dt){let aw=0;for(const p of PR){stepProp(p,dt);if(!p.sl)aw++}
  for(const a of PH.values())a.length=0;const put=p=>{const k=((p.p.x/3|0)+1000)*4000+((p.p.z/3|0)+1000);let a=PH.get(k);if(!a)PH.set(k,a=[]);a.push(p)};for(const p of PR)put(p);for(const p of DEB)put(p);
  const near=p=>{const cx=(p.p.x/3|0)+1000,cz=(p.p.z/3|0)+1000;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=PH.get((cx+i)*4000+cz+j);if(a)for(const o of a)if(o!==p)propPair(p,o)}};
  for(const p of PR)if(!p.sl)near(p);for(const p of DEB)if(!p.sl)near(p)}
-function updProps(all){for(const t in PI)PI[t].dirty=0;for(const p of PR){if(!p.dirty&&!all)continue;p.dirty=0;_m.compose(p.p,p.q,_s);p.im.setMatrixAt(p.ii,_m);PI[p.t].dirty=1}for(const t in PI)if(PI[t].dirty||all)PI[t].im.instanceMatrix.needsUpdate=true;
+function updProps(all){for(const t in PI)PI[t].dirty=0;for(const p of PR){if(!p.dirty&&!all)continue;p.dirty=0;_m.compose(p.p,p.q,_s);p.im.setMatrixAt(p.ii,_m);p.im.instanceMatrix.needsUpdate=true;PI[p.t].dirty=1}for(const t in PI)if(PI[t].dirty||all)PI[t].im.instanceMatrix.needsUpdate=true;
  for(const d of DEB){d.mesh.position.copy(d.p);d.mesh.quaternion.copy(d.q)}}
 
 // ================= PARTICLES, SKIDS, RAIN =================
@@ -2495,7 +2547,7 @@ function carVis(c,dt){const d=c.d;c.root.position.copy(c.p);c.root.quaternion.co
  if(c.cockpit&&c.cockpit.visible&&dt>0)cockpitFx(c,dt);
  // wheel effects
  for(const W of c.wh){if(W.off||!W.con){W.hasL=0;continue}if(!W.sl){W.hasL=0;continue}const sf=SURF[W.surf],paved=W.surf===0||W.surf===4;
-  if(dt>0){skid(W,W.cx,W.cy,W.cz,paved?[.04,.04,.045]:[sf.col[0]*.55,sf.col[1]*.55,sf.col[2]*.5],paved?W.slk:M.max(.6,W.slk));if(M.random()<.55){if(paved){if(!SES.wet)PS.smoke.add(W.cx,W.cy+.2,W.cz,rnd(-.5,.5)+c.v.x*.15,rnd(.3,1),rnd(-.5,.5)+c.v.z*.15,rnd(1.2,2.2),rnd(1.2,2.4),[.85,.85,.85])}else PS.dust.add(W.cx,W.cy+.2,W.cz,rnd(-1,1)+c.v.x*.2,rnd(.5,1.6),rnd(-1,1)+c.v.z*.2,rnd(1,1.8),rnd(1.4,2.6),sf.col)}}}
+  if(dt>0){skid(W,W.cx,W.cy,W.cz,paved?[.04,.04,.045]:[sf.col[0]*.55,sf.col[1]*.55,sf.col[2]*.5],paved?W.slk:M.max(.6,W.slk));if(M.random()<.55){if(paved){if(!SES.wet&&M.random()<.55)PS.smoke.add(W.cx,W.cy+.2,W.cz,rnd(-.5,.5)+c.v.x*.15,rnd(.3,.9),rnd(-.5,.5)+c.v.z*.15,rnd(.9,1.6),rnd(.9,1.7),[.85,.85,.85])/* (Dec 12) less burnout smoke: about 30% as many puffs, smaller, shorter-lived (Jacob's review note) */}else PS.dust.add(W.cx,W.cy+.2,W.cz,rnd(-1,1)+c.v.x*.2,rnd(.5,1.6),rnd(-1,1)+c.v.z*.2,rnd(1,1.8),rnd(1.4,2.6),sf.col)}}}
  c.slideA=lerp(c.slideA,c.slide,.25);
  if(c.health<.5&&M.random()<(.6-c.health)*.35){toW(c,c.smokeP[0],c.smokeP[1],c.smokeP[2],WP);PS.smoke.add(WP[0],WP[1],WP[2],rnd(-.3,.3)+c.v.x*.6,rnd(.8,1.4),rnd(-.3,.3)+c.v.z*.6,rnd(1,1.8),rnd(.5,1),c.health<.2?[.34,.33,.32]:[.6,.6,.6])}}
 function cockpitFx(c,dt){const col=ambNow(SES.t);if(c.btnM)c.btnM.emissive.setHex(ENV.l?0x1d3d66:0);c.ambS.visible=!!col;if(col){c.ambM.color.copy(col);c.ambG.material.color.copy(col)}
@@ -2840,7 +2892,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.2',VERSION_TAG='Alpha';
+const VERSION='0.9.3',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3005,7 +3057,7 @@ function b64u8(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.len
 // The artifact viewer blocks fetching data: URLs, so rebuild each model as an in-memory GLB and let images load as plain <img> data URLs.
 // car files are kept in the browser's Cache Storage once downloaded, so each car only downloads once.
 // bump CZC whenever the car files change
-const CZC='cz-cars-v3';try{if(window.caches)caches.keys().then(ks=>ks.filter(k=>k.startsWith('cz-cars')&&k!==CZC).forEach(k=>caches.delete(k))).catch(()=>{})}catch(_){}
+const CZC='cz-cars-v4';try{if(window.caches)caches.keys().then(ks=>ks.filter(k=>k.startsWith('cz-cars')&&k!==CZC).forEach(k=>caches.delete(k))).catch(()=>{})}catch(_){}
 async function cfetch(url){try{if(window.caches&&location.protocol==='https:'){const c=await caches.open(CZC);const m=await c.match(url);if(m)return m;const r=await fetch(url);if(r.ok)try{c.put(url,r.clone()).catch(()=>{})}catch(_){}return r}}catch(_){}return fetch(url)}
 let PREF=0;// get the next session ready while the player is on the menus: loading-screen pictures, every sky, the V8 loops,
 // then the player's car, the traffic cars and the derby field fully unpacked, one at a time, pausing whenever a session runs
@@ -3100,7 +3152,7 @@ if(/showcase/.test(location.hash)){document.documentElement.classList.add('showc
   else if(phase==='jump'){const p=SES.player;if(p&&pT<9){p.thr=1;p.brk=0;p.sIn=0;p.hb=0;if(p.e&&p.e.g<=0)p.e.g=1}else if(p){p.thr=0;p.brk=.6}if(pT>13)derby()}},100)}
 function boot(){$('load').textContent='Loading cars and buildings… 0%';
  Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
-  buildWorld();buildProps();initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
+  buildWorld();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
 boot();
 window.__cz={sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
 </script>

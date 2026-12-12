@@ -30,6 +30,12 @@ Stage: Alpha 0.9.2. Studio rule from Jacob: get the graphics right; style and sm
 - [x] Sharper Car Models: no free cars sharper than the current fleet (Dec 11 search); Jacob chose to polish the current cars. Glossy glass and deeper paint in 0.9.1. Light lenses and wheel rubber on the main fleet are painted into each car's shared texture, not separate parts, so they need new textures (Dec 11). Rims already reflect the sky.
 - [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
 
+## Done Dec 12, 2026 (0.9.3)
+- [x] Meshy street kit: parked cars, street lights, cones, barrels, bins, hydrants (Jacob's Review 1 notes)
+- [x] Less burnout smoke (Review 1 note)
+- [x] Performance pass: far parked cars, grouped props and lights, terrain tiles, near-only dents
+- [ ] Bench, bus shelter and jersey barrier are made (assets/meshy) but not placed yet
+
 ## Next (Jacob Picked Dec 10: Parts Selector, Tuning Screen v2, Sharper Car Models; Crashing Is The Fun Factor)
 1. **Parts Selector (BeamNG-style):** engine options per car (I4, V6, V8, EV), gearbox (manual, auto, sequential), suspension (street, sport, rally, lifted), tyres (street, sport, all-terrain), brakes. Each part changes the stats and the look where it shows.
 2. **Tuning Screen v2:** front and rear springs, dampers and anti-roll bars, camber, toe, tyre pressure, diff lock, gear ratios. Live numbers, and a Reset To Stock button.

@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.3 — 2026-12-12 · Real Street Props And Parked Cars
+- Parked cars are new Meshy models: sedan, SUV, 90s wagon, pickup and hatchback, each painted its own colour. Glass, lights and tyres keep their real look.
+- Street lights, traffic cones, construction barrels, trash bins and fire hydrants are new Meshy models. Cones, barrels, bins and hydrants still get knocked flying the same way.
+- Far-away parked cars keep their paint. A bug made every far group share one set of colours, so most turned black.
+- Less burnout smoke: about a third as many puffs, smaller and gone sooner.
+- Lighter on the iPad mini: title screen 815k to 357k triangles, Downtown 575k to 323k, Suburbs 587k to 409k, all under 150 draw calls. Parked cars, lights and props are grouped so only nearby ones are full detail, and ones past 150 m aren't drawn. The island's ground is split into tiles, far cars only take dents once you're within 45 m, and small repeated props no longer cast shadows on iPads and iPhones.
+
 ## 0.9.2 — 2026-12-11 · Smoother Go Again
 - Go Again no longer stutters for about 0.15 s on the laptop (likely longer on the iPad). The last round's cars are now cleared away a moment after the new round starts, so the game can reuse the shaders it already built for them instead of rebuilding them.
 
