@@ -28,7 +28,7 @@ Stage: Alpha 0.9.2. Studio rule from Jacob: get the graphics right; style and sm
 - [x] Tuning Screen v2 — 0.8.0 (springs, dampers and anti-roll bars front and rear, camber, tyre pressure, Reset To Stock; toe, diff lock and gear ratios left out)
 - [x] Parts Selector (0.9.0)
 - [x] Sharper Car Models: no free cars sharper than the current fleet (Dec 11 search); Jacob chose to polish the current cars. Glossy glass and deeper paint in 0.9.1. Light lenses and wheel rubber on the main fleet are painted into each car's shared texture, not separate parts, so they need new textures (Dec 11). Rims already reflect the sky.
-- [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
+- [x] Real-device pass on the iPad mini (Jacob, Dec 12: "The ipad testing is all good")
 
 ## Done Dec 12, 2026 (0.9.3)
 - [x] Meshy street kit: parked cars, street lights, cones, barrels, bins, hydrants (Jacob's Review 1 notes)
