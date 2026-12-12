@@ -2003,6 +2003,8 @@ function noteImp(c,v,lx,ly,lz,kind){if(v>4&&SES)c.hitT=SES.t;if(SES&&c===SES.pla
 // ================= CAR STEP =================
 // cooling (BeamNG-style): a front hit can hole the radiator, coolant leaks out, the engine runs hot,
 // loses power past 112 C, steams, and cooks itself if you keep driving
+// (Dec 12) damage takes real power away: no more 35% floor. Below 40% health the engine misfires (power cuts in and out), and at 0 it dies.
+function hurtP(c){const h=c.health;if(h<=0)return 0;let k=.05+.95*h**1.6;if(h<.4){c.mf=(c.mf||0)-1/120;if(c.mf<=0){c.mfOn=M.random()<(.45-h)*1.6;c.mf=c.mfOn?rnd(.08,.25):rnd(.2,.8)}if(c.mfOn)k*=.1}return k}
 function heatStep(c,dt){const d=c.d,e=c.e;if(c.cool===undefined){c.cool=1;c.rad=0;c.et=88;c.ovh=0}if(c.dead){c.et=M.max(40,c.et-dt*2);return}
  if(c.rad>0)c.cool=M.max(0,c.cool-c.rad*dt);const load=M.abs(c.thr)*(e.rpm/d.rpmMax),air=M.min(6,c.v.length()*.25);
  const tgt=86+22*load-air+(c.cool<.4?(.4-c.cool)*230:0);c.et+=(tgt-c.et)*M.min(1,dt*(tgt>c.et?.12:.25));
@@ -2016,7 +2018,7 @@ function engineForce(c,dt){const d=c.d,e=c.e;if(d.ev)return evForce(c,dt);heatSt
  if(c.grounded<2)tgt=M.max(tgt*.6,900+c.thr*d.rpmMax*.85);
  if(e.shift>0){e.shift-=dt;e.rpm=lerp(e.rpm,M.max(900,wrpm),clamp(dt*20,0,1));return 0}
  e.rpm=lerp(e.rpm,M.min(tgt,d.rpmMax*1.02),clamp(dt*14,0,1));
- const r=e.rpm/d.rpmPk;let T=r<1?d.tq*(.5+.5*r):d.tq*(1-.42*((e.rpm-d.rpmPk)/(d.rpmMax-d.rpmPk))**2);T*=c.pw*(.35+.65*c.health)*(c.ovh?.6:1);
+ const r=e.rpm/d.rpmPk;let T=r<1?d.tq*(.5+.5*r):d.tq*(1-.42*((e.rpm-d.rpmPk)/(d.rpmMax-d.rpmPk))**2);T*=c.pw*hurtP(c)*(c.ovh?.6:1);
  let th=c.thr;if(e.rpm>=d.rpmMax){th=0;e.lim=.06}
  let F=th>.02?T*th*tot/d.R*.88:(wrpm>1100?-M.sign(c.vlDrv)*d.tq*.16*(e.rpm/d.rpmMax)*tot/d.R:0);
  if(th>.02&&g<0)F=-F;
@@ -2029,7 +2031,7 @@ function engineForce(c,dt){const d=c.d,e=c.e;if(d.ev)return evForce(c,dt);heatSt
  return F}
 function evForce(c,dt){const d=c.d,e=c.e;if(e.g>1)e.g=1;const g=e.g,tot=(g<0?(d.rev||3.3):d.gears[0])*c.fd,wrpm=M.abs(c.vlDrv)/d.R*tot*9.549;e.lim=0;
  if(c.dead){e.rpm=lerp(e.rpm,0,clamp(dt*3,0,1));c.evP=0;return 0}e.rpm=lerp(e.rpm,wrpm,clamp(dt*30,0,1));
- let T=(e.rpm<d.rpmPk?d.tq:d.tq*d.rpmPk/e.rpm)*c.pw*(.35+.65*c.health),th=c.thr;if(e.rpm>=d.rpmMax*(g<0?.25:1))th=0;
+ let T=(e.rpm<d.rpmPk?d.tq:d.tq*d.rpmPk/e.rpm)*c.pw*hurtP(c),th=c.thr;if(e.rpm>=d.rpmMax*(g<0?.25:1))th=0;
  let F=th>.02?T*th*tot/d.R*.92:(wrpm>250?-M.sign(c.vlDrv)*d.tq*.22*tot/d.R:0);c.evP=th>.02?th*T*e.rpm/(d.tq*d.rpmPk):-.2*M.min(1,wrpm/2000);
  if(th>.02&&g<0)F=-F;return F}
 function stepCar(c,dt){const d=c.d,m=c.m,R=c.R,v=c.v,w=c.w,ux=R[1],uy=R[4],uz=R[7];
@@ -2182,6 +2184,7 @@ function damageFx(c){const I=c.imp,v=I.v;if(v<2.5){I.v=0;return}
   if((I.x<0||I.x>0)&&!front&&!rear&&!roof&&cr>.2)deform(c,I.x,c.cy+c.hy*.75,I.z,nx,0,0,cr*.25,.45);c.defN=dn}
  if(v>7&&near&&M.random()<.85)crashDebris(c,I,v);
  if(front&&v>5&&!d.ev){c.rad=M.max(c.rad||0,M.min(.05,(v-5)*.0035));if(c.player&&v>9&&!c.radMsg){c.radMsg=1;say('Radiator Leaking',2)}}
+ if(!((d.eng==='F'&&front)||(d.eng==='R'&&rear))&&v>9&&!(c.hT>SES.t)){c.hT=SES.t+.4;c.health=M.max(0,c.health-(v-9)*.012);if(c.health<=0&&!c.dead){c.dead=1;if(c.player)say('Car Wrecked · Hold Recover To Fix',3.5)}}
  if((d.eng==='F'&&front)||(d.eng==='R'&&rear)){if(v>6&&!(c.hT>SES.t)){c.hT=SES.t+.4;c.health=M.max(0,c.health-(v-6)*.035);if(c.health<=0&&!c.dead){c.dead=1;if(c.player)say('Engine Destroyed · Hold Recover To Fix',3.5)}}}
  for(const W of c.wh){if(W.off)continue;if(M.hypot(I.x-W.mx,I.z-W.mz)<1&&v>5){if(!W.flat&&v>8&&M.random()<.25+(v-8)*.04){W.flat=1;W.L=M.max(W.L0*.6,W.L-d.R*.25);c.dmg+=120;if(c.player)say('Flat Tyre',1.4);if(near)sfx.thud(.6)}W.toe+=(M.random()<.5?-1:1)*(v-5)*.004;W.L=M.max(W.L0*.45,W.L-(v-5)*.005);c.dmg+=(v-5)*30;
   if(v>15&&M.random()<.5){W.off=1;W.pv.visible=false;const wp=W.pv.getWorldPosition(new THREE.Vector3()),m=W.sp.clone();spawnPart(m,wp,c,d.R,20,1);c.dmg+=600;if(c.player)say('Wheel Gone',1.4)}}}
@@ -2892,7 +2895,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.3',VERSION_TAG='Alpha';
+const VERSION='0.9.4',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was

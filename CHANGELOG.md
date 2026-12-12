@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.4 — 2026-12-12 · Damage Hurts
+- A damaged engine loses real power now. Before, even a nearly dead engine kept 35% of its power, so a wrecked car still drove almost normally.
+- Below 40% health the engine misfires, cutting in and out. A badly hurt car limps along in first gear, and at 0% it dies.
+- Heavy hits to the doors, back or roof now hurt the engine a little too, not just hits to the engine bay.
+
 ## 0.9.3 — 2026-12-12 · Real Street Props And Parked Cars
 - Parked cars are new Meshy models: sedan, SUV, 90s wagon, pickup and hatchback, each painted its own colour. Glass, lights and tyres keep their real look.
 - Street lights, traffic cones, construction barrels, trash bins and fire hydrants are new Meshy models. Cones, barrels, bins and hydrants still get knocked flying the same way.
