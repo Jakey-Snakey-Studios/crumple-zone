@@ -4,10 +4,11 @@ import {MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';import
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);await MeshoptSimplifier.ready;
 const SRC='/home/claude/crumple-zone/tools/meshy/out/crumple-zone/',OUT=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
 // size: h = height (m) for props, L = length (m) for cars; tex = texture px
-const SPEC={cone:{h:.72,tex:256,keep:.3},barrel:{h:1.0,tex:256,keep:.25},trashbin:{h:1.0,tex:256,keep:.22},hydrant:{h:.8,tex:256,keep:.3},streetlight:{h:6.6,tex:256,keep:.16,far:.05},bench:{L:1.8,tex:256},
+const ONLY=process.argv[3]?process.argv[3].split(','):null;
+const SPEC={house_bungalow:{w:14,tex:512,keep:.6,far:.05},house_colonial:{w:17,tex:512,keep:.6,far:.05},house_cottage:{w:13,tex:512,keep:.6,far:.05},house_duplex:{w:14,tex:512,keep:.6,far:.05},house_modern:{w:14,tex:512,keep:.6,far:.05},house_ranch:{w:17,tex:512,keep:.6,far:.05},house_splitlevel:{w:13,tex:512,keep:.6,far:.05},house_townhouse:{w:17,tex:512,keep:.6,far:.05},cone:{h:.72,tex:256,keep:.3},barrel:{h:1.0,tex:256,keep:.25},trashbin:{h:1.0,tex:256,keep:.22},hydrant:{h:.8,tex:256,keep:.3},streetlight:{h:6.6,tex:256,keep:.16,far:.05},bench:{L:1.8,tex:256},
  busshelter:{L:4.2,tex:512},barrier:{L:3.0,tex:256},car_sedan:{L:4.8,tex:512,car:1,keep:.6,far:.12},car_hatch:{L:4.2,tex:512,car:1,keep:.5,far:.1},car_wagon:{L:4.75,tex:512,car:1,keep:.5,far:.1},car_suv:{L:4.7,tex:512,car:1,keep:.5,far:.1},car_pickup:{L:5.6,tex:512,car:1,keep:.5,far:.1}};
 const report={};
-for(const [k,S] of Object.entries(SPEC)){
+for(const [k,S] of Object.entries(SPEC)){if(ONLY&&!ONLY.some(o=>k.startsWith(o)))continue;
  const d=await io.read(SRC+k+'/model.glb'),r=d.getRoot(),p=r.listMeshes()[0].listPrimitives()[0];
  const P=p.getAttribute('POSITION').getArray().slice(),UV=p.getAttribute('TEXCOORD_0').getArray().slice(),I=Uint32Array.from(p.getIndices().getArray());
  const tex=p.getMaterial().getBaseColorTexture(),img=await sharp(Buffer.from(tex.getImage())).raw().toBuffer({resolveWithObject:true});
@@ -25,7 +26,7 @@ for(const [k,S] of Object.entries(SPEC)){
  // after rotation (x,z)->(-z,x): old +x end is now +z. Car front must be +z: if the red (back) end was old +x, turn 180.
  if(S.car&&((long===0&&S.flip)||(long===2&&S.flip)))for(let i=0;i<n;i++){out[i*3]*=-1;out[i*3+2]*=-1}
  mn=[1e9,1e9,1e9];mx=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],out[i*3+j]);mx[j]=Math.max(mx[j],out[i*3+j])}
- const s=S.h?S.h/(mx[1]-mn[1]):S.L/(mx[2]-mn[2]),cx=(mn[0]+mx[0])/2,cz=(mn[2]+mx[2])/2;
+ const s=S.h?S.h/(mx[1]-mn[1]):S.w?S.w/(mx[0]-mn[0]):S.L/(mx[2]-mn[2]),cx=(mn[0]+mx[0])/2,cz=(mn[2]+mx[2])/2;
  for(let i=0;i<n;i++){out[i*3]=(out[i*3]-cx)*s;out[i*3+1]=(out[i*3+1]-mn[1])*s;out[i*3+2]=(out[i*3+2]-cz)*s}
  const dims=[(mx[0]-mn[0])*s,(mx[1]-mn[1])*s,(mx[2]-mn[2])*s].map(v=>+v.toFixed(2));
  const webp=await sharp(Buffer.from(tex.getImage())).resize(S.tex,S.tex).webp({quality:82}).toBuffer();

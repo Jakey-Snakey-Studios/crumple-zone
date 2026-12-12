@@ -430,7 +430,7 @@ setTimeout(()=>{if(!window.__czOK){document.getElementById('sErr').classList.rem
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';import {toCreasedNormals} from './lib/jsm/utils/BufferGeometryUtils.js';import {EXRLoader} from './lib/jsm/loaders/EXRLoader.js';
+import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';import {toCreasedNormals,mergeGeometries} from './lib/jsm/utils/BufferGeometryUtils.js';import {EXRLoader} from './lib/jsm/loaders/EXRLoader.js';
 import {MeshoptDecoder} from './lib/jsm/libs/meshopt_decoder.module.js';
 window.__czOK=1;
 const $=i=>document.getElementById(i),M=Math,TAU=M.PI*2,G=9.81;
@@ -1261,7 +1261,7 @@ function buildWorld(){
     for(let x=cx0+4;x<cx1-4;x+=2.8)for(const zz of[cz0+3,cz1-3])if(srnd()<.45)PKL.push([x,zz,1,zz<(cz0+cz1)/2?1:-1])};
    const HS='abcdefhkmnrt';
    const houses=b=>{const S=3,x0=b.x0+S,x1=b.x1-S,z0=b.z0+S,z1=b.z1-S,deep=z1-z0>46,wide=x1-x0>46;
-    const one=(x,z,yaw)=>{const nm='building-type-'+HS[(srnd()*HS.length)|0],sz=MSIZE(nm),sc=srnd(11,13.5)/M.max(sz.x,sz.z);put(nm,x,z,yaw,sc);
+    const one=(x,z,yaw)=>{const r0=srnd(),nm=MZHOK?'mzh_'+MZH[(r0*MZH.length)|0]:'building-type-'+HS[(r0*HS.length)|0],sz=MSIZE(nm),sc=MZHOK?srnd(.94,1.04):srnd(11,13.5)/M.max(sz.x,sz.z);put(nm,x,z,yaw,sc);
      for(let i=0;i<2;i++)TREES.push([x+srnd(-9,9)-M.sin(yaw)*srnd(9,12),z+srnd(-9,9)-M.cos(yaw)*srnd(9,12),srnd(.8,1.2),srnd()<.5?2:1])};
     for(let x=x0+12;x<=x1-12;x+=srnd(19,23)){one(x,z1-11,0);if(deep)one(x,z0+11,M.PI)}
     if(wide)for(let z=z0+34;z<=z1-34;z+=srnd(19,23)){one(x1-11,z,M.PI/2);one(x0+11,z,-M.PI/2)}};
@@ -1438,13 +1438,14 @@ function buildWorld(){
  // far away, buildings are drawn as simple textured blocks instead of the detailed models
  const facade=cTex(128,128,(g,w,h)=>{g.fillStyle='#e8e6e0';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle='#3a4552';g.fillRect(x*32+7,y*32+8,18,17);g.fillStyle='#6f8193';g.fillRect(x*32+7,y*32+8,18,5)}g.fillStyle='#bdb9b1';g.fillRect(0,124,w,4)},1);
  const BCH={};for(const b of BX){const k=M.floor(b[0]/80)+','+M.floor(b[2]/80);(BCH[k]=BCH[k]||[]).push(b)}
- const BLO={};for(const k in BCH){const pos=[],uv=[],col=[],idx=[];for(const[x,gy,z,w,d,h,yaw,nm]of BCH[k]){const c=M.cos(yaw),sn=M.sin(yaw),tone=nm.includes('skyscraper')?[.72,.78,.86]:nm.includes('ind')?[.78,.76,.72]:nm.includes('type')?[.92,.9,.86]:[.86,.84,.8];
+ const BLO={};for(const k in BCH){const pos=[],uv=[],col=[],idx=[];for(const[x,gy,z,w,d,h,yaw,nm]of BCH[k]){if(nm.startsWith('mzh_'))continue;const c=M.cos(yaw),sn=M.sin(yaw),tone=nm.includes('skyscraper')?[.72,.78,.86]:nm.includes('ind')?[.78,.76,.72]:nm.includes('type')?[.92,.9,.86]:[.86,.84,.8];
    const V=(lx,ly,lz)=>[x+lx*c+lz*sn,gy+ly,z-lx*sn+lz*c],F=[[[-w/2,0,d/2],[w/2,0,d/2],[w/2,h,d/2],[-w/2,h,d/2],w],[[w/2,0,-d/2],[-w/2,0,-d/2],[-w/2,h,-d/2],[w/2,h,-d/2],w],[[w/2,0,d/2],[w/2,0,-d/2],[w/2,h,-d/2],[w/2,h,d/2],d],[[-w/2,0,-d/2],[-w/2,0,d/2],[-w/2,h,d/2],[-w/2,h,-d/2],d],[[-w/2,h,d/2],[w/2,h,d/2],[w/2,h,-d/2],[-w/2,h,-d/2],0]];
    for(const f of F){const o=pos.length/3;for(let q=0;q<4;q++){pos.push(...V(...f[q]));col.push(...(f[4]?tone:[.55,.56,.58]))}const uw=f[4]?f[4]/12:0,vh=f[4]?h/12:0;uv.push(0,0,uw,0,uw,vh,0,vh);if(!f[4]){uv.splice(uv.length-8,8,.02,.99,.03,.99,.03,.98,.02,.98)}idx.push(o,o+1,o+2,o,o+2,o+3)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:facade,vertexColors:true}));m.visible=false;m.receiveShadow=true;scene.add(m);BLO[k]=m}
- const BHI={};for(const key in BLD){const[nm,ch]=key.split('|');(BHI[ch]=BHI[ch]||[]).push(...instModel(nm,BLD[key],1))}
- for(const ch in BHI){const[gx,gz]=ch.split(',').map(Number);LODS.push({x:gx*80+40,z:gz*80+40,hi:BHI[ch],lo:BLO[ch]?[BLO[ch]]:[],kind:'bld'})}
+ const BHI={},BHF={};for(const key in BLD){const[nm,ch]=key.split('|'),mz=nm.startsWith('mzh_');(BHI[ch]=BHI[ch]||[]).push(...instModel(nm,BLD[key],!mz));if(mz){const gk=nm.slice(4),L=(BHF[ch]=BHF[ch]||{g:[]});for(const m of BLD[key])L.g.push(MZHF[gk].clone().applyMatrix4(m))}}
+ for(const ch in BHF){const g=mergeGeometries(BHF[ch].g,false);for(const q of BHF[ch].g)q.dispose();const m=new THREE.Mesh(g,MZHF.mat);m.receiveShadow=true;m.visible=false;scene.add(m);BHF[ch]=[m]}
+ for(const ch in BHI){const[gx,gz]=ch.split(',').map(Number);LODS.push({x:gx*80+40,z:gz*80+40,hi:BHI[ch],lo:[...(BLO[ch]?[BLO[ch]]:[]),...(BHF[ch]||[])],kind:'bld'})}
  // --- trees
   seed=77;for(let i=0;i<3000&&TREES.length<1400;i++){const x=srnd(-840,840),z=srnd(-840,840),od=outD(x,z);if(od<14||x>CITY.X1||flatD(x,z)<30)continue;const y=baseH(x,z);if(y<.5)continue;
    const sl=M.hypot(baseH(x+2,z)-baseH(x-2,z),baseH(x,z+2)-baseH(x,z-2))/4;if(sl>.6||y>50)continue;TREES.push([x,z,srnd(.8,1.4),0])}
@@ -2895,7 +2896,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.4',VERSION_TAG='Alpha';
+const VERSION='0.9.5',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3153,8 +3154,18 @@ if(/showcase/.test(location.hash)){document.documentElement.classList.add('showc
   while(steps.length&&pT>=steps[0][0])steps.shift()[1]();
   if(phase==='derby'){const live=SES.cars.filter(c=>!c.out);if(SES.focus&&SES.focus.out&&live.length)SES.focus=live[M.random()*live.length|0];if(pT>34)jump()}
   else if(phase==='jump'){const p=SES.player;if(p&&pT<9){p.thr=1;p.brk=0;p.sIn=0;p.hb=0;if(p.e&&p.e.g<=0)p.e.g=1}else if(p){p.thr=0;p.brk=.6}if(pT>13)derby()}},100)}
+// (Dec 12) Meshy suburban houses (Jacob: "the houses look bad", "buildings are not aligned"): real-size models, centred on their lot, front door facing +Z.
+// Each has a far copy, so distant houses stay houses instead of turning into city-window boxes.
+const MZH=['house_bungalow','house_colonial','house_cottage','house_duplex','house_modern','house_ranch','house_splitlevel','house_townhouse'];let MZHOK=0;
+function loadMZH(){const ld=new GLTFLoader();return Promise.all(MZH.flatMap(k=>[k,k+'_far']).map(k=>new Promise(r=>ld.load('assets/meshy/'+k+'.glb',g=>{let m;g.scene.traverse(o=>{if(o.isMesh)m=o});if(m){const map=m.material.map;if(map){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4}
+  const mesh=new THREE.Mesh(toCreasedNormals(m.geometry,.7),new THREE.MeshLambertMaterial({map}));const root=new THREE.Group();root.add(mesh);MODELS['mzh_'+k]={scene:root}}r()},undefined,()=>r())))).then(()=>{MZHOK=MZH.every(k=>MODELS['mzh_'+k]&&MODELS['mzh_'+k+'_far']);if(!MZHOK)return;
+  // far copies share one 4×2 texture atlas so a whole 80 m square of distant houses is a single draw
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');MZH.forEach((k,i)=>{const m=MODELS['mzh_'+k+'_far'].scene.children[0],im=m.material.map&&m.material.map.image;if(im)g.drawImage(im,(i%4)*256,(i>>2)*256,256,256);
+   const ge=m.geometry.clone(),uv=ge.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,((i%4)+uv.getX(j))/4,((i>>2)+uv.getY(j))/2);MZHF[k]=ge});
+  const t=new THREE.CanvasTexture(cv);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;MZHF.mat=new THREE.MeshLambertMaterial({map:t})})}
+const MZHF={};
 function boot(){$('load').textContent='Loading cars and buildings… 0%';
- Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
+ Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex(),loadMZH()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
   buildWorld();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
 boot();
 window.__cz={sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};

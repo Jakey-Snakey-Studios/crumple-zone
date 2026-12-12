@@ -141,5 +141,93 @@
    "01a26abf-9b5d-73b0-9872-4c05fa043f3c"
   ],
   "status": "done"
+ },
+ "crumple-zone/house_bungalow": {
+  "img": "01a26ae7-a4b4-7733-942e-18e969c0da2c",
+  "img_done": true,
+  "model": "01a26ae7-e507-7237-a386-4fdc66deaeb2",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae7-e507-7237-a386-4fdc66deaeb2"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_colonial": {
+  "img": "01a26ae7-a419-7311-9edd-75844d656d3e",
+  "img_done": true,
+  "model": "01a26ae8-0b43-70b8-b8c1-19af32946107",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae8-0b43-70b8-b8c1-19af32946107"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_splitlevel": {
+  "img": "01a26ae7-8da6-72a3-9d6e-5c249aa85f50",
+  "img_done": true,
+  "model": "01a26ae7-f601-7634-951c-753551347d5b",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae7-f601-7634-951c-753551347d5b"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_modern": {
+  "img": "01a26ae7-a4b0-7155-a489-3d30067f2401",
+  "img_done": true,
+  "model": "01a26ae7-e52f-7604-b626-90e85d6204db",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae7-e52f-7604-b626-90e85d6204db"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_cottage": {
+  "img": "01a26ae7-8db4-71c9-b3eb-c1b9e778343d",
+  "img_done": true,
+  "model": "01a26ae8-3183-7560-8847-6867ebddb06a",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae8-3183-7560-8847-6867ebddb06a"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_ranch": {
+  "img": "01a26ae7-8d8b-7555-ad32-6c5e79e73ecb",
+  "img_done": true,
+  "model": "01a26ae7-f755-740a-9a0e-1e8eafa02564",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae7-f755-740a-9a0e-1e8eafa02564"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_townhouse": {
+  "img": "01a26ae7-8dbd-71ac-bdb6-cb101a7ac970",
+  "img_done": true,
+  "model": "01a26ae7-f772-7047-a954-21c7c2668f06",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae7-f772-7047-a954-21c7c2668f06"
+  ],
+  "status": "done"
+ },
+ "crumple-zone/house_duplex": {
+  "img": "01a26ae7-a486-766e-a915-d02d853d5265",
+  "img_done": true,
+  "model": "01a26ae7-e53f-7736-a36e-15fc1360a1b1",
+  "model_done": true,
+  "final": [
+   "image-to-3d",
+   "01a26ae7-e53f-7736-a36e-15fc1360a1b1"
+  ],
+  "status": "done"
  }
 }

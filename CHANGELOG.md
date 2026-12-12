@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.5 — 2026-12-12 · Real Suburbs
+- The suburbs have 8 new Meshy houses: brick bungalow, colonial with garage, porch cottage, duplex, modern, ranch, 70s split-level and a row of townhouses.
+- Houses sit squarely on their lots facing the street. The old models were off-centre, so they hung off their bases.
+- Distant houses stay houses. Before, every far building became a city-window box, so the suburbs looked like apartment blocks on the horizon. All the far houses in an 80 m square draw together, so draw calls stay under 150.
+
 ## 0.9.4 — 2026-12-12 · Damage Hurts
 - A damaged engine loses real power now. Before, even a nearly dead engine kept 35% of its power, so a wrecked car still drove almost normally.
 - Below 40% health the engine misfires, cutting in and out. A badly hurt car limps along in first gear, and at 0% it dies.
