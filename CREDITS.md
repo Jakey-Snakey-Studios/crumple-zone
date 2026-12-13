@@ -10,7 +10,12 @@ three.js, MIT licence (lib/THREE-LICENSE.txt).
 ## Surface Textures
 Asphalt, concrete, grass, ground, rock, sand, brick, concrete wall and corrugated iron photos from Poly Haven (polyhaven.com), CC0.
 
-V8 engine loops (assets/snd/eng_v8.wav): rendered from firing pulses for Scrap Dome (scrap-dome/src/eng_gen.py), shared here.
+Engines and driving sounds (0.9.10), cut by tools/rec_audio.py:
+- Four-, six- and ten-cylinder engines and the electric motor: Pole Position recordings of the Citroen DS3 WRC 2012, Audi Ur-Quattro 1983, Porsche Carrera GT 2005 and Ford Puma Hybrid Rally1 2022 (Sonniss GDC Game Audio Bundle, royalty free).
+- V8: "Chevrolet Corvette Z06 - engine and exhaust sound" (Wikimedia Commons), CC BY 3.0, the loops shared with Scrap Dome.
+- Tyre squeal: "chrysler tire squeal 02" by audible-edge, CC0 — https://freesound.org/s/71737/
+- Turbo blow-off: "Turbo spooling and blow off" by EwanPenman11, CC0 — https://freesound.org/s/659544/
+- Wind: 344 Audio, Elemental Palette Designed Vol. 1. Road roll: Justsoundeffects, Renault R4. Metal scrape: Mechanical Wave, Torturing Metal. Crash Lab press: BluezoneCorp, Steampunk Machines (all Sonniss GDC bundle, royalty free).
 
 Sky lighting HDRIs (assets/hdri: city, sunset, night): pmndrs/assets on npm, CC0.
 

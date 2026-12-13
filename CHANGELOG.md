@@ -2,6 +2,14 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.10 — 2026-12-12 · Every Sound Recorded
+Studio rule: recorded or licensed sound only. The engines, the electric motor and the driving sounds were all made in code; now they are recordings (tools/rec_audio.py).
+- Engines: four-cylinder cars use a Citroen DS3 WRC, six-cylinder cars an Audi Quattro, V8s the Corvette Z06 from Scrap Dome, and V10s a Porsche Carrera GT. Each has a low and a high recorded loop that crossfade with rpm.
+- Electric cars hum with a Ford Puma Rally1 driving on its electric motor, in place of the oscillator whine.
+- Tyre squeal, wind, road roll and metal scrape are recordings instead of filtered hiss.
+- Turbo cars play a recorded blow-off when you lift. The synthesised turbo whistle and overrun crackle are gone (no clean recording fit).
+- The Crash Lab press starts with a recorded machine, and the control tick uses the recorded beep.
+
 ## 0.9.9 — 2026-12-12 · Clean Crashes, Solid Ground
 - Crushed metal stays out of the wheels. A hard front hit used to push the fender through the tyre (seen on the Hazer Turbo). Every wheel now keeps a clear space over its whole suspension travel, and dented panels stop at its edge. This works on every car (test: 631 body points inside the front wheels after a big hit, 0 now).
 - Wheels no longer sink into hillsides. Cars were standing on the smooth hill formula, while the grass you see is drawn from 10 m triangles, so on slopes the two differed. Cars now stand on the drawn ground.

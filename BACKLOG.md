@@ -4,6 +4,10 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Done In 0.9.10 (Every Sound Recorded, Dec 12, 2026)
+- [x] No code-made sound (studio rule, Jacob's sound sweep): recorded engines for every engine type, recorded EV motor, recorded squeal/wind/road/scrape beds, recorded blow-off and press
+- [ ] Jacob to listen: do the engines suit each car? (audition page "Sound sweep audition")
+
 ## Already In The Game (Dec 10, 2026)
 - Soft-body crumple, detachable panels and parts, cracked glass, broken lights
 - Wheels that bend (toe), sag and come off; engine health; Recover rebuilds the car
