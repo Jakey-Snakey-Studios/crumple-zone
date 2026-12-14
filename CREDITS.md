@@ -22,3 +22,13 @@ Sky lighting HDRIs (assets/hdri: city, sunset, night): pmndrs/assets on npm, CC0
 ## Crash, Siren, Splash And Gear Sounds
 Siren, water splash and the metal gate slam in the heavy crash sounds: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0.
 Crash layers (falling metal, metal hits, impacts) and the gear-shift clunk: CC0 recordings from the Superpowers asset packs and rubberduck on OpenGameArt, collected in EternityForest/Free-SFX, mixed for this game (shared with Scrap Dome).
+
+## City Models (added Dec 14, 2026; staged in assets/city-real, not yet placed in the game)
+From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: textures resized to 512 px and converted to WebP with glTF-Transform.
+- roads.glb: "Modular Roads Pack" by SquadCell, https://sketchfab.com/3d-models/modular-roads-pack-99023ee0b2564395b47b40d22f51f7c2
+- ccity.glb: "CCity Building Set 1" by Neberkenezer, https://sketchfab.com/3d-models/ccity-building-set-1-a2d5c7bfcc2148fb8994864c43dfcc97
+- atlanta.glb: "[FREE]  Atlanta, Corperate Office Building" by 99.Miles, https://sketchfab.com/3d-models/free-atlanta-corperate-office-building-d96380fb001345cca9a9be121f3e43d5
+- streetpack.glb: "LOWPOLY CITY STREET PACK BUILDINGS STYLIZED" by haykel-shaba, https://sketchfab.com/3d-models/lowpoly-city-street-pack-buildings-stylized-8e1ba8a437c4460eaaa643953eaf79d0
+- pack7.glb: "City pack 7" by Pasha, https://sketchfab.com/3d-models/city-pack-7-6550e37439814c348e2c884aa740ca3c
+- midcity.glb: "Midcity Buildings Set - Low Poly model" by Daniel Zhabotinsky, https://sketchfab.com/3d-models/midcity-buildings-set-low-poly-model-d5cbc471d20c4c9da31c3df656648916
+- lpbuild.glb: "Low-poly City Buildings" by smooth998, https://sketchfab.com/3d-models/low-poly-city-buildings-e0209ac5bb684d2d85e5ade96c92d2ff
