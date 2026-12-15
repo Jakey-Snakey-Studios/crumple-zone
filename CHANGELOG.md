@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.11 — 2026-12-15 · Faster Download
+Studio asset pipeline: compress and share by default. Every car file carried its own copy of the same paint, glass and light pictures, written out as text.
+- The title screen downloads 38 MB instead of 118 MB (measured on the iPad mini 6 profile).
+- The 50 car files went from 100 MB to 17 MB, and their 139 unique pictures (8.4 MB) now live once in `assets/cars/tex/` and are shared by every car (tools/split_car_tex.py).
+- Looks and graphics memory are unchanged: 148 MB on the title, 135 MB in the Garage and 194 MB in Free Roam, under the 250 MB iPad budget. All 50 cars load with all 544 of their textures.
+
 ## 0.9.10 — 2026-12-12 · Every Sound Recorded
 Studio rule: recorded or licensed sound only. The engines, the electric motor and the driving sounds were all made in code; now they are recordings (tools/rec_audio.py).
 - Engines: four-cylinder cars use a Citroen DS3 WRC, six-cylinder cars an Audi Quattro, V8s the Corvette Z06 from Scrap Dome, and V10s a Porsche Carrera GT. Each has a low and a high recorded loop that crossfade with rpm.

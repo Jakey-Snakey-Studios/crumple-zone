@@ -2944,7 +2944,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.10',VERSION_TAG='Alpha';
+const VERSION='0.9.11',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3121,12 +3121,13 @@ let PRE2=0;const PRELD=[];function preloadAll(){if(PRE2)return;PRE2=1;const idle
  const next=()=>{if(i>=q.length)return;if(!idle()){setTimeout(next,1500);return}const k=q[i++];if(MODELS[k]){setTimeout(next,50);return}ensureModel(k).catch(()=>{}).finally(()=>setTimeout(next,350))};setTimeout(next,3000)}
 function prefetchCars(){preloadAll();if(PREF)return;PREF=1;if(navigator.connection&&navigator.connection.saveData)return;const list=[...new Set(CARS.filter(c=>!c.legacy).map(c=>c.model))].filter(k=>!MODELS[k]&&!k.startsWith('cb_'));
  const near=list.sort((a,b)=>(a===CARS[S.car].model?-1:0)-(b===CARS[S.car].model?-1:0));let i=0;const next=()=>{if(i>=near.length)return;const k=near[i++];if(MODELS[k]||MLOAD[k]){setTimeout(next,50);return}cfetch('assets/cars/'+k+'.json').then(r=>r.ok&&r.arrayBuffer()).catch(()=>{}).finally(()=>setTimeout(next,SES&&SES.o.mode!=='demo'?1500:250))};setTimeout(next,2500)}
+// car pictures live once in assets/cars/tex/ (shared by every car file, see tools/split_car_tex.py); other models still embed theirs
 async function loadModel(f){const r=await (f.startsWith('cars/')?cfetch('assets/'+f):fetch('assets/'+f));if(!r.ok)throw new Error('Could not load '+f);const j=await r.json();let bin=new Uint8Array(0);
  if(j.buffers&&j.buffers[0]&&j.buffers[0].uri){bin=b64u8(j.buffers[0].uri.split(',')[1]);delete j.buffers[0].uri}
  const js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,glb=new Uint8Array(28+jl+bl),dv=new DataView(glb.buffer);
  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.length,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);glb.set(js,20);for(let i=js.length;i<jl;i++)glb[20+i]=32;
  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);glb.set(bin,28+jl);
- return new Promise((res,rej)=>{const cib=window.createImageBitmap;try{window.createImageBitmap=undefined}catch(e){}try{LOADER.parse(glb.buffer,'',g=>{try{shareTex(g.scene)}catch(e){}res(g)},e=>rej(new Error('Could not read '+f)))}finally{try{window.createImageBitmap=cib}catch(e){}}})}
+ return new Promise((res,rej)=>{const cib=window.createImageBitmap;try{window.createImageBitmap=undefined}catch(e){}try{LOADER.parse(glb.buffer,f.startsWith('cars/')?'assets/cars/':'',g=>{try{shareTex(g.scene)}catch(e){}res(g)},e=>rej(new Error('Could not read '+f)))}finally{try{window.createImageBitmap=cib}catch(e){}}})}
 // Graphics memory: most cars use the same texture pictures (one set of paint, glass and light atlases), but each file
 // carries its own copy, so every car uploaded them again (about 40 MB per car). Identical pictures now share one texture,
 // and on iPads and phones pictures over 512 px are drawn at 512 px (the studio's device limit), about a quarter of the memory.
