@@ -2,6 +2,15 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.13 — 2026-12-16 · Road Handling, Truer Light
+Jacob drove the Viper Sedan drive test and liked its look and handling better, so its lighting and driving ideas come across.
+- New handling mode, Road (Settings > Drive > Handling: Hybrid, Road, Sim). The full tyre model with the fronts letting go a little before the rears, and a stability assist that keeps the turn rate to what the tyres can hold. Measured in a half-lock corner at 70 km/h: Hybrid slides 0-2 degrees, Road 4-6, Sim 6-10. Driving Assists Off turns the stability help off. Hybrid stays the default.
+- Fix: in Sim with Driving Assists on, the stability assist aimed for a turn rate far beyond the tyres' grip, so full lock at speed spun the car (85 degree slide). Its target is now capped at the grip limit; the same test slides 6-20 degrees and recovers.
+- Neutral colour (Neutral tone mapping at 0.95 in place of ACES Filmic at 1.18): paint and signs keep their real colours instead of washing out.
+- Sharper car shadows: the sun's shadow covers 48 m around the car instead of 70 m, so each shadow pixel is about a third smaller. On desktop the edges are also soft (iPad and phones keep the cheaper hard edge).
+- The time-of-day sky photo now also lights every standard material, not just the car reflections.
+- Graphics memory in the Free Roam test: 178 MB (was 166), under the 250 MB iPad budget. Not yet felt on the iPad.
+
 ## 0.9.12 — 2026-12-16 · Home Screen Fix
 - Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
 - After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).

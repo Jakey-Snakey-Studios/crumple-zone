@@ -4,6 +4,12 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Done In 0.9.13 (Road Handling, Truer Light, Dec 16, 2026)
+- [x] Road handling mode from the Viper Sedan drive test (fronts let go first, grip-limited stability assist)
+- [x] Sim + assists spin at full lock fixed (yaw target capped at the grip limit)
+- [x] Neutral tone mapping, tighter car shadow (soft on desktop), sky light on standard materials
+- [ ] Jacob to feel on the iPad: Road vs Hybrid, and whether the frame rate holds with the new shadow
+
 ## Done In 0.9.10 (Every Sound Recorded, Dec 12, 2026)
 - [x] No code-made sound (studio rule, Jacob's sound sweep): recorded engines for every engine type, recorded EV motor, recorded squeal/wind/road/scrape beds, recorded blow-off and press
 - [ ] Jacob to listen: do the engines suit each car? (audition page "Sound sweep audition")
