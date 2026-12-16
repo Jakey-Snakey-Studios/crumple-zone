@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.12 — 2026-12-16 · Home Screen Fix
+- Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
+- After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).
+- The Turn Your Phone card clears promptly after you turn the phone, and looks again once the turn settles, so it can't hang around when iOS reports the old screen size for a moment.
+
 ## 0.9.11 — 2026-12-15 · Faster Download
 Studio asset pipeline: compress and share by default. Every car file carried its own copy of the same paint, glass and light pictures, written out as text.
 - The title screen downloads 38 MB instead of 118 MB (measured on the iPad mini 6 profile).
