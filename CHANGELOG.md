@@ -2,6 +2,10 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.14 — 2026-12-16 · Road Handling By Default
+Jacob: "big improvement", make it the driving physics.
+- Road is now the default handling. Saves that were on Hybrid (the old default) move to Road once; Sim stays Sim. Hybrid is still in Settings > Drive > Handling.
+
 ## 0.9.13 — 2026-12-16 · Road Handling, Truer Light
 Jacob drove the Viper Sedan drive test and liked its look and handling better, so its lighting and driving ideas come across.
 - New handling mode, Road (Settings > Drive > Handling: Hybrid, Road, Sim). The full tyre model with the fronts letting go a little before the rears, and a stability assist that keeps the turn rate to what the tyres can hold. Measured in a half-lock corner at 70 km/h: Hybrid slides 0-2 degrees, Road 4-6, Sim 6-10. Driving Assists Off turns the stability help off. Hybrid stays the default.

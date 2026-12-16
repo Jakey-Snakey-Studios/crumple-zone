@@ -4,6 +4,9 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Done In 0.9.14 (Road By Default, Dec 16, 2026)
+- [x] Road handling is the default (Jacob: "big improvement"); Hybrid kept as an option
+
 ## Done In 0.9.13 (Road Handling, Truer Light, Dec 16, 2026)
 - [x] Road handling mode from the Viper Sedan drive test (fronts let go first, grip-limited stability assist)
 - [x] Sim + assists spin at full lock fixed (yaw target capped at the grip limit)

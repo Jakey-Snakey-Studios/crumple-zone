@@ -669,7 +669,7 @@ const TOD={day:{n:'Day',b:0},sunset:{n:'Sunset',b:.1},night:{n:'Night',b:.25}};
 
 // ================= SAVE =================
 const KEY='crumplezone1';
-const def0=()=>({noBuild:1,money:1000,car:LEG0,owned:[1,0,0,0,0,0,0],up:CARS.map(()=>({engine:0,tires:0,brakes:0,susp:0,weight:0,cage:0})),tune:CARS.map(()=>({h:0,st:0,bias:60,fd:0})),rec:{},races:0,wins:0,earned:0,km:0,crashes:0,tod:'day',wet:0,spot:0,set:{sound:1,music:0,ctl:'slide',gear:'auto',units:'kmh',gfx:'high',cam:0,traffic:1,assist:'full'},custom:[]});
+const def0=()=>({noBuild:1,money:1000,car:LEG0,owned:[1,0,0,0,0,0,0],up:CARS.map(()=>({engine:0,tires:0,brakes:0,susp:0,weight:0,cage:0})),tune:CARS.map(()=>({h:0,st:0,bias:60,fd:0})),rec:{},races:0,wins:0,earned:0,km:0,crashes:0,tod:'day',wet:0,spot:0,set:{sound:1,music:0,ctl:'slide',gear:'auto',units:'kmh',gfx:'high',cam:0,traffic:1,assist:'full',hand:'road',road1:1},custom:[]});
 let S=def0();
 const PAINTS=['#d9221a','#ff6a00','#f2c200','#2f9e44','#1d7a8c','#1f5fd1','#0b2a6b','#6a3fc7','#e05aa6','#f4f4f2','#9aa0a8','#4a4f57','#111214','#7a1d12','#c9a66b','#5c7a3a'];
 const mkVar=(n,col,pt='gas')=>({n,col,pt,up:{engine:0,tires:0,brakes:0,susp:0,weight:0,cage:0},tune:{h:0,st:0,bias:60,fd:0}});
@@ -707,7 +707,8 @@ function specs(i,stock){const pt=stock?(CARS[i].pt||'gas'):(curVar(i).pt||'gas')
 function specBox(i){const a=specs(i),b=specs(i,1),r=(n,x,y,u='')=>`<dt>${n}</dt><dd>${x}${u}${x!=y?` <span class="up">(stock ${y}${u})</span>`:''}</dd>`;
  return `<h3 style="margin:16px 0 6px">Specs With These Parts</h3><dl class="spec wide">${r('Power',a.hp,b.hp,' hp')}${r('Torque',a.nm,b.nm,' Nm')}${r('Weight',a.kg,b.kg,' kg')}${r(a.accL,a.acc,b.acc,' s')}${r('Top Speed',a.top,b.top)}<dt>Engine</dt><dd>${a.motor}</dd><dt>Drive</dt><dd>${a.drive}, ${a.pt==='ev'?'single speed':a.gears+' gears'}</dd></dl>`}
 let PSUB='parts';
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.owned){const d=def0();S=Object.assign(d,j);S.set=Object.assign(def0().set,j.set||{});S.rec=j.rec||{};if(!j.noBuild){for(const a of['vars','vsel','up','tune'])if(Array.isArray(S[a]))S[a].length=M.min(S[a].length,LEG0);if(S.car>=LEG0)S.car=0;S.noBuild=1}if(S.vars)for(const vs of S.vars)for(const v of(Array.isArray(vs)?vs:[]))if(v&&v.wh&&typeof v.wh.rim==='string'&&v.wh.rim.startsWith('lib:m_'))v.wh.rim='stock';S.custom=[];const d0=def0();for(let i=0;i<CARS.length;i++){if(!S.up[i])S.up[i]=d0.up[i];if(!S.tune[i])S.tune[i]=d0.tune[i]}}}catch(e){}linkVars()}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.owned){const d=def0();S=Object.assign(d,j);S.set=Object.assign(def0().set,j.set||{});if(!S.set.road1){if(!j.set||!j.set.hand||j.set.hand==='arcade')S.set.hand='road';S.set.road1=1}// (0.9.14) Road handling is the default (Jacob, Dec 16)
+S.rec=j.rec||{};if(!j.noBuild){for(const a of['vars','vsel','up','tune'])if(Array.isArray(S[a]))S[a].length=M.min(S[a].length,LEG0);if(S.car>=LEG0)S.car=0;S.noBuild=1}if(S.vars)for(const vs of S.vars)for(const v of(Array.isArray(vs)?vs:[]))if(v&&v.wh&&typeof v.wh.rim==='string'&&v.wh.rim.startsWith('lib:m_'))v.wh.rim='stock';S.custom=[];const d0=def0();for(let i=0;i<CARS.length;i++){if(!S.up[i])S.up[i]=d0.up[i];if(!S.tune[i])S.tune[i]=d0.tune[i]}}}catch(e){}linkVars()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 // one-time switches: slide steering for everyone; phones start on Low graphics (the frame rate matters more on a small screen)
@@ -2965,7 +2966,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.13',VERSION_TAG='Alpha';
+const VERSION='0.9.14',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
