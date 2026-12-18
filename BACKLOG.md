@@ -4,6 +4,10 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Done In 0.9.18 (Viper Sedan, Dec 18, 2026)
+- [x] Viper Sedan added as a car (asked for through the Car artifact session)
+- [ ] Jacob to drive it on the iPad (54 meshes is more than the roster's ~10; fine for one player car, watch the Frame Counter)
+
 ## Done In 0.9.17 (Tyres On The Road, Dec 18, 2026)
 - [x] Ride Height and Lift/Sport suspension sign fixed, lowering capped 4 cm above the road (stuck low cars)
 - [x] Tyres no longer sink into the road (wheel size and road height in the physics)

@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.18 — 2026-12-18 · Viper Sedan
+- New car: the Viper Sedan from the studio drive test, a modern fastback with a turbo straight-six and rear-wheel drive (1640 kg, 500 Nm, 7000 rpm, top speed 250 km/h). It comes in Viper Green, on its own machined wheels with red calipers, and drives with the Road handling.
+- Built like the rest of the roster: body, four wheels, headlights, tail lights and a full interior (seats, dash, wheel, screens) as separate crumple parts. It dents, loses panels and wheels, steams, and repaints in the Garage. Its 292 model pieces are merged by material (54 meshes, 110k triangles), pictures are 512 px WebP stored once in assets/cars/tex, and the file is 1.1 MB.
+- Its own picture in the Garage and car list, baked with the other cars.
+- Checked in the iPad mini test: sits on the road, 0 to 105 km/h in 6 s, a kerb-and-lamppost crash at 70 km/h took it to 51% with the front crushed and a wheel off. Old saves pick it up without losing their cars.
+
 ## 0.9.17 — 2026-12-18 · Tyres On The Road, Ride Height Fixed, Quicker Touch Steering
 Jacob: the road clips into the tyres, some cars are so low they don't move, and the iPad touch steering isn't responsive enough.
 - Ride Height worked backwards: raising it lowered the car, and the Parts Selector's Lift suspension dropped the car 10 cm (Sport raised it 3 cm). Low cars like the Goblin V12 ended up resting on their bellies and couldn't move. Positive now raises, and lowering stops about 4 cm above the road on every car (measured: Goblin V12 at -8 cm keeps 3.7 cm, at +10 cm sits 15 cm up).
