@@ -2,6 +2,9 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.20 — 2026-12-18 · Brighter Viper Green
+- Viper Green is a brighter racing green (#2e8a50, was #215d38): on the iPad it looked close to black. It is still darker than the game's regular green. Its Garage picture is rebaked to match. Lighting and exposure are unchanged.
+
 ## 0.9.19 — 2026-12-18 · iPad Screen Fit
 Jacob: the bottom of the screen is cut off on the iPad, and the damage meter bounces around.
 - The Home Screen fix from 0.9.12 (stretch the game to the full screen height) now runs on phones only. It was made for the iPhone's black strip, but on the iPad it stretched the game past the visible area, pushing the bottom controls off the screen, and each re-check moved the HUD. The iPad pass Jacob signed off (Dec 12) came before that fix. Checked with a Home Screen launch on an iPad screen whose visible area is 40 px short: the game now ends at the visible bottom (was 40 px below it); the iPhone still fills its screen.
