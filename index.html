@@ -1758,7 +1758,7 @@ function wheelMats(spec,c){const f=FINS.find(x=>x[0]===spec.fin)||FINS[0],mk=o=>
   hole:mk({color:0x0c0c0d,roughness:.8}),disc:mk({color:0x8a8d92,metalness:.8,roughness:.45,envMap:ENVT}),cal:mk({color:spec.cal||0xc4161c,roughness:.5})}}
 function buildCar(di,opt){if(opt.wh&&(opt.wh.rim!=='stock'||opt.wh.size))opt=Object.assign({},opt,{wh:Object.assign({},opt.wh,{rim:'stock',size:0})});if(opt.st&&opt.st.trk)opt=Object.assign({},opt,{st:Object.assign({},opt.st,{trk:0})});const base=CARS[di],T=tpl(opt.model||base.model),B=T.body,wh=T.wheels,R=M.max(.26,(wh[0].R+wh[2].R)/2)*(1+((opt.wh&&opt.wh.rim&&opt.wh.rim!=='stock'&&opt.wh.size)||0)*.045);
  const d=Object.assign({},base,{L:B.max.z-B.min.z,W:B.max.x-B.min.x,H:B.max.y,yb:M.max(.1,B.min.y),wb:M.abs(wh[0].c.z-wh[2].c.z),tr:M.abs(wh[0].c.x-wh[1].c.x),R});
- if(opt.pt==='ev')evMods(d,R);partsD(d,opt.parts,opt.wh&&opt.wh.tire,opt.pt==='ev');d.com=clamp(d.H*.37,R+.08,.85);const com=d.com,zc=(B.max.z+B.min.z)/2,grp=new THREE.Group();
+ if(opt.pt==='ev')evMods(d,R);partsD(d,opt.parts,opt.wh&&opt.wh.tire,opt.pt==='ev');d.com=clamp(d.H*.37,R+.08,.85);const com=d.com,zc=(B.max.z+B.min.z)/2,grp=new THREE.Group();d.bMinY=B.min.y;
  const c={di,d,T,root:grp,player:!!opt.player,geos:[],samp:[],att:[],bump:[],wh:[],mats:[],name:opt.name||pName(),drvI:opt.drvI,opt,zc};
  const mcache=new Map(),matFor=m=>{if(mcache.has(m))return mcache.get(m);const m0=m;let n=m;const nm=m.name;if(base.fresh&&m.isMeshPhysicalMaterial&&(m.transmission>0||m.sheen>0)&&nm!=='Vidro'){n=m.clone();n.transmission=0;n.sheen=0;if(m.transmission>0){n.transparent=true;n.opacity=M.min(n.opacity,.55);n.depthWrite=false}m=n}
   if((opt.player||opt.red)&&nm==='Carroceria'){n=m.clone();if(m.map){const hx=opt.paint||'#d9221a';n.map=paintTex(m.map,base.paint==='dark',hx)}}
@@ -1901,6 +1901,11 @@ function buildInterior(c){const I=new THREE.Group(),K=new THREE.Group();c.root.a
  if(sty==='sport'||sty==='race')for(const sd of[-1,1])box(.035,.08,.008,sd*(wr*.78),.02,-.035,SIL,sw);
 
  c.interior=I}
+/* (0.9.16) tyres sit on the drawn road: wheels use their own drawn size (bigger Garage wheels sank into the road) plus the 3 cm the street surface sits above the ground */
+const TYRE_LIFT=.03;
+/* (0.9.16) Ride Height and Lift/Sport suspension had the wrong sign: raising lowered the car (Lift dropped it 10 cm, low cars sat on their bellies and could not move).
+   Positive now raises. Lowering stops 4 cm above the ground so the body never rests on the road. */
+const rideH=(c,tn)=>{let h=((tn.h||0)+(c.d.hAdd||0))/100;if(c.d.bMinY!==undefined)h=M.max(h,.04-c.d.bMinY);return h};
 function setupPhys(c,opt){const d=c.d,up=opt.up||{},tn=opt.tune||{h:0,st:0,bias:60,fd:0};
  c.m=d.mass*(1-.04*(up.weight||0));c.im=1/c.m;
  const nW=M.max(4,c.wh.length);if(d.kf){const k0=d.mass*G/nW/.11*d.kf;c.k=k0*(1+.12*(up.susp||0))*(1+tn.st/100);c.cd=2*M.sqrt(c.k*d.mass/nW)*.38*(1+tn.st/200);c.arb=c.k*d.arbf*(1+.25*(up.susp||0))}
@@ -1911,7 +1916,7 @@ function setupPhys(c,opt){const d=c.d,up=opt.up||{},tn=opt.tune||{h:0,st:0,bias:
  c.grip=d.grip*(1+.05*(up.tires||0))*(opt.skill?lerp(.92,1,opt.skill):1);c.brakeF=d.brake*(1+.15*(up.brakes||0));c.bias=tn.bias/100;c.fd=d.fd*(1-tn.fd/100);c.pw=(1+.07*(up.engine||0))*(opt.pw||1);
  c.soft=d.soft*(1-.15*(up.cage||0));c.roof=1-.2*(up.cage||0);c.drag=d.drag;
  const h=d.H*.8,Ix=c.m/12*(h*h+d.L*d.L),Iy=c.m/12*(d.W*d.W+d.L*d.L),Iz=c.m/12*(d.W*d.W+h*h);c.iI=[1/Ix,1/Iy,1/(Iz*1.15)];
- for(const W of c.wh){const x0=c.m*G/nW/(W.i<2?c.kF:c.kR);W.my=d.R+W.L-x0+(tn.h+(d.hAdd||0))/100-d.com;W.drv=d.drv==='A'||(d.drv==='F'&&W.i<2)||(d.drv==='R'&&W.i>=2)}
+ for(const W of c.wh){const x0=c.m*G/nW/(W.i<2?c.kF:c.kR);W.my=(W.rr||d.R)+TYRE_LIFT+W.L-x0-rideH(c,tn)-d.com;W.drv=d.drv==='A'||(d.drv==='F'&&W.i<2)||(d.drv==='R'&&W.i>=2)}
  c.hx=d.W/2;c.hz=d.L/2;c.hy=(d.H-d.yb)/2;c.cy=(d.H+d.yb)/2-d.com;
  c.p=new THREE.Vector3();c.v=new THREE.Vector3();c.w=new THREE.Vector3();c.q=new THREE.Quaternion();c.R=new Float64Array(9);
  c.e={g:1,rpm:900,shift:0,cool:0,lim:0};c.auto=opt.player?S.set.gear!=='manual':true;
@@ -2099,7 +2104,7 @@ function stepCar(c,dt){const d=c.d,m=c.m,R=c.R,v=c.v,w=c.w,ux=R[1],uy=R[4],uz=R[
  const drive=engineForce(c,dt);let nD=0;for(const W of c.wh)if(W.drv&&!W.off)nD++;
  let gr=0;c.slide=0;c.spin=0;
  for(const W of c.wh){W.con=0;if(W.off)continue;const mx=W.mx,my=W.my,mz=W.mz;
-  const px=c.p.x+R[0]*mx+R[1]*my+R[2]*mz,py=c.p.y+R[3]*mx+R[4]*my+R[5]*mz,pz=c.p.z+R[6]*mx+R[7]*my+R[8]*mz,reach=W.L+d.R;
+  const px=c.p.x+R[0]*mx+R[1]*my+R[2]*mz,py=c.p.y+R[3]*mx+R[4]*my+R[5]*mz,pz=c.p.z+R[6]*mx+R[7]*my+R[8]*mz,reach=W.L+(W.rr||d.R)+TYRE_LIFT;
   if(uy<.25){W.x=0;continue}
   let t=(py-ground(px,pz,py))/uy;if(t>reach+2){W.x=0;continue}
   for(let k=0;k<2;k++){const g=ground(px-ux*t,pz-uz*t,py);t+=(py-uy*t-g)/uy}
@@ -2551,7 +2556,7 @@ function simStep(dt){const cars=SES.cars,run=SES.state!=='count';SES.t+=dt;if(SE
   if(SES.track&&(c.player||c.ai)&&SES.o.mode!=='free'){const prev=trackIdx(c,SES.track);if(SES.o.mode==='race')updLap(c,prev)}
   if(c.player)playerCtl(c,dt);else if(c.ai)aiDrive(c,dt);
   if(c.player&&S.set.hand!=='sim'&&!(SES.lab&&SES.lab.lock)){if(c.R[4]<.35&&c.preSpd<2.5){c.flipT=(c.flipT||0)+dt;if(c.flipT>2.2){c.flipT=0;let fx=-c.R[2],fz=-c.R[8];const l=M.hypot(fx,fz);if(l<.2){fx=c.R[1];fz=c.R[7]}const L2=M.hypot(fx,fz)||1;placeCar(c,c.p.x,c.p.z,fx/L2,fz/L2,.5,c.p.y);c.v.set(0,0,0);c.w.set(0,0,0);say('Back on your wheels',1.4)}}else c.flipT=0}
-  const sp=c.preSpd;c.steerA=c.sIn*c.d.lock/(1+sp/(c.player?(S.set.ctl==='wheel'||S.set.ctl==='tilt'||S.set.ctl==='slide'?24:13):10))}
+  const sp=c.preSpd;c.steerA=c.sIn*c.d.lock/(1+sp/(c.player?(S.set.ctl==='wheel'||S.set.ctl==='tilt'||S.set.ctl==='slide'?30:13):10))}
  for(const c of cars)stepCar(c,dt);
  for(const c of cars){bodyGround(c,dt);statics(c,dt)}
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)carCar(cars[i],cars[j],dt);
@@ -2966,7 +2971,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.16',VERSION_TAG='Alpha';
+const VERSION='0.9.17',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3023,8 +3028,8 @@ function buzz(n){if(S.set.haptic===0)return;const t=performance.now();if(t-hapT<
  for(const v of['pointerup','pointercancel','lostpointercapture'])P.addEventListener(v,e=>{amt.delete(e.pointerId);if(act.delete(e.pointerId))sync()})}
 // slide to steer: thumb down anywhere in the zone, slide left or right; gentle near the middle, eases back to centre on release
 {const Z=$('slide'),bar=Z.querySelector('b'),dot=Z.querySelector('i');let pid=null,x0=0,R=120;
- const put=(e)=>{const[gx]=gxy(e),v=clamp((gx-x0)/R,-1,1),cv=M.sign(v)*M.pow(M.abs(v),1.35);inp.wheel=cv;inp.wheelHeld=1;wheelG();dot.style.left=(e.offsetX)+'px'};
- Z.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{Z.setPointerCapture(pid)}catch(_){}audio();[x0]=gxy(e);R=M.max(70,M.min(innerWidth,innerHeight)*.24);
+ const put=(e)=>{const[gx]=gxy(e),v=clamp((gx-x0)/R,-1,1),cv=M.sign(v)*M.pow(M.abs(v),1.15);inp.wheel=cv;inp.wheelHeld=1;wheelG();dot.style.left=(e.offsetX)+'px'};
+ Z.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{Z.setPointerCapture(pid)}catch(_){}audio();[x0]=gxy(e);R=clamp(M.min(innerWidth,innerHeight)*.18,70,120);/* (0.9.16) quicker on iPad: full lock within about 120 px of thumb travel (was 24% of the screen, ~180 px) */
   Z.classList.add('on','used');S.set.slideUsed=1;bar.style.left=(e.offsetX-R)+'px';bar.style.width=(2*R)+'px';bar.style.top=dot.style.top=e.offsetY+'px';put(e)});
  Z.addEventListener('pointermove',e=>{if(e.pointerId===pid)put(e)});
  for(const v of['pointerup','pointercancel','lostpointercapture'])Z.addEventListener(v,e=>{if(e.pointerId!==pid)return;pid=null;inp.wheelHeld=0;Z.classList.remove('on')});

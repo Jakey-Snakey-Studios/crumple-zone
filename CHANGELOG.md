@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.17 — 2026-12-18 · Tyres On The Road, Ride Height Fixed, Quicker Touch Steering
+Jacob: the road clips into the tyres, some cars are so low they don't move, and the iPad touch steering isn't responsive enough.
+- Ride Height worked backwards: raising it lowered the car, and the Parts Selector's Lift suspension dropped the car 10 cm (Sport raised it 3 cm). Low cars like the Goblin V12 ended up resting on their bellies and couldn't move. Positive now raises, and lowering stops about 4 cm above the road on every car (measured: Goblin V12 at -8 cm keeps 3.7 cm, at +10 cm sits 15 cm up).
+- Tyres sit on the road instead of in it. The physics used the stock wheel size, so bigger Garage wheels sank in by the difference, and every tyre sat 3 cm into the street surface, which is drawn just above the ground. The wheels now use their own drawn size and the road height.
+- Slide steering is quicker on the iPad: full lock in about 120 px of thumb travel (was about 180 px on the iPad mini), a sharper response near the middle, and a little more lock at speed for touch steering.
+- All 50 cars checked in the iPad mini test: every one drives off at 0 cm and at -8 cm.
+
 ## 0.9.16 — 2026-12-18 · Steady Resolution, Lighter iPad Shadows
 Jacob: low frame rate on the iPad, the resolution kept changing, and the interiors were missing.
 - The picture no longer drops to a lower resolution mid-game when frames run slow. Sharpness is chosen once at launch (it had stayed locked on known iPads and iPhones, but other screens stepped down by 0.25 at a time and never came back).
