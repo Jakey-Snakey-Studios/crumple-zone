@@ -2,6 +2,9 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.15 — 2026-12-18 · Lighter Scenery Files
+- The trees, bushes, rocks and Kenney buildings download about 28% smaller (2.46 MB to 1.78 MB over the wire), so the island is ready sooner on a slow connection. Same models and look: shapes are packed with meshopt (positions and texture coordinates kept at full precision), and their pictures are stored as WebP. Checked by rendering all 48 models before and after: identical sizes, no visible change.
+
 ## 0.9.14 — 2026-12-16 · Road Handling By Default
 Jacob: "big improvement", make it the driving physics.
 - Road is now the default handling. Saves that were on Hybrid (the old default) move to Road once; Sim stays Sim. Hybrid is still in Settings > Drive > Handling.
