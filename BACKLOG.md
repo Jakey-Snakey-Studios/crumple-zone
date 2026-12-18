@@ -4,6 +4,11 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Done In 0.9.16 (Steady Resolution, Dec 18, 2026)
+- [x] No mid-game resolution drops; lighter shadow refresh on iPad and phones; see-through tinted windows
+- [ ] Jacob to feel on the iPad: does the frame rate hold now?
+- [ ] Bring back an in-car Dashboard camera using each model's own interior (per-car seat position, check all 50 cars)
+
 ## Done In 0.9.14 (Road By Default, Dec 16, 2026)
 - [x] Road handling is the default (Jacob: "big improvement"); Hybrid kept as an option
 

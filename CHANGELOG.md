@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.16 — 2026-12-18 · Steady Resolution, Lighter iPad Shadows
+Jacob: low frame rate on the iPad, the resolution kept changing, and the interiors were missing.
+- The picture no longer drops to a lower resolution mid-game when frames run slow. Sharpness is chosen once at launch (it had stayed locked on known iPads and iPhones, but other screens stepped down by 0.25 at a time and never came back).
+- iPads and phones redraw the sun's shadow every 2 frames at speed and every 4 when slow or stopped (was every frame and every 2). The shadow follows the car the same way; this is the biggest per-frame cost the 0.9.13 tighter shadow added.
+- Car windows are lighter tinted glass (55% in place of 97%), so the seats and dash inside every car show from outside.
+- Not in this update: the in-car Dashboard camera. It was retired with the old drawn cockpit; on today's car models its viewpoint sits inside the bodywork, so it needs a per-car seat position before it can come back.
+
 ## 0.9.15 — 2026-12-18 · Lighter Scenery Files
 - The trees, bushes, rocks and Kenney buildings download about 28% smaller (2.46 MB to 1.78 MB over the wire), so the island is ready sooner on a slow connection. Same models and look: shapes are packed with meshopt (positions and texture coordinates kept at full precision), and their pictures are stored as WebP. Checked by rendering all 48 models before and after: identical sizes, no visible change.
 
