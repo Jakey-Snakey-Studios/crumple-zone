@@ -2,6 +2,10 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.19 — 2026-12-18 · iPad Screen Fit
+Jacob: the bottom of the screen is cut off on the iPad, and the damage meter bounces around.
+- The Home Screen fix from 0.9.12 (stretch the game to the full screen height) now runs on phones only. It was made for the iPhone's black strip, but on the iPad it stretched the game past the visible area, pushing the bottom controls off the screen, and each re-check moved the HUD. The iPad pass Jacob signed off (Dec 12) came before that fix. Checked with a Home Screen launch on an iPad screen whose visible area is 40 px short: the game now ends at the visible bottom (was 40 px below it); the iPhone still fills its screen.
+
 ## 0.9.18 — 2026-12-18 · Viper Sedan
 - New car: the Viper Sedan from the studio drive test, a modern fastback with a turbo straight-six and rear-wheel drive (1640 kg, 500 Nm, 7000 rpm, top speed 250 km/h). It comes in Viper Green, on its own machined wheels with red calipers, and drives with the Road handling.
 - Built like the rest of the roster: body, four wheels, headlights, tail lights and a full interior (seats, dash, wheel, screens) as separate crumple parts. It dents, loses panels and wheels, steams, and repaints in the Garage. Its 292 model pieces are merged by material (54 meshes, 110k triangles), pictures are 512 px WebP stored once in assets/cars/tex, and the file is 1.1 MB.
