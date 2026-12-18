@@ -2,6 +2,14 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.22 — 2026-12-18 · In-Car Dashboard Camera
+Jacob: do the cars have interiors, and why can't the camera go inside? Then: let me adjust the view to get the camera to feel a certain way.
+- The Dashboard camera is back in the Camera button's cycle (Chase, Far Chase, Hood, Dashboard, Orbit). You sit in the driver's seat and see that car's own dash, steering wheel and windscreen, not the old drawn cockpit.
+- Each of the 50 cars has its own measured eye point, taken from the model's roof line, the driver's headrest and the seat cushion. All 50 views were checked in a headless render.
+- Camera Tuner: open the game with ?tune on the end of its address. In the Dashboard view a panel appears with Forward, Height, Left / Right (per car), Field Of View and Tilt (all cars), plus Reset Car and Copy Values. Settings stay on that device; Copy Values gives the numbers to bake into the game.
+- The speed readout stays on screen in the Dashboard view.
+- 0.9.20 and 0.9.21 went out with an unfinished version of this camera (the eye sat inside the dash on most cars); this update replaces it.
+
 ## 0.9.21 — 2026-12-18 · Viper Green On Old Saves
 - Saves that already had the Viper Sedan kept the old dark green (the colour is stored with the car). They now switch to the brighter green once; any colour you picked yourself is left alone.
 

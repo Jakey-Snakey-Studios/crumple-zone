@@ -14,12 +14,13 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - [x] Quicker iPad slide steering
 - [x] Damage meter bouncing / bottom cut off on the iPad: Home Screen stretch limited to phones (0.9.19); Jacob confirmed fixed on the iPad (Dec 18)
 - [ ] Heavier crash sounds from the library (Torturing Metal, Metal Hit Sweeteners, Glass, DavidDumais car destruction), audition page for Jacob
-- [ ] In-car Dashboard camera from each model's own interior (Jacob asked for it Dec 18)
+- [x] In-car Dashboard camera from each model's own interior (0.9.22)
+- [ ] Jacob to tune the Dashboard view with ?tune and send Copy Values; bake them in (first look: LCT 3000 trucks show little dash, Lolita's left pillar is close)
 
 ## Done In 0.9.16 (Steady Resolution, Dec 18, 2026)
 - [x] No mid-game resolution drops; lighter shadow refresh on iPad and phones; see-through tinted windows
 - [ ] Jacob to feel on the iPad: does the frame rate hold now?
-- [ ] Bring back an in-car Dashboard camera using each model's own interior (per-car seat position, check all 50 cars)
+- [x] (0.9.22) Bring back an in-car Dashboard camera using each model's own interior (per-car seat position, check all 50 cars)
 
 ## Done In 0.9.14 (Road By Default, Dec 16, 2026)
 - [x] Road handling is the default (Jacob: "big improvement"); Hybrid kept as an option
