@@ -12,7 +12,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - [x] Ride Height and Lift/Sport suspension sign fixed, lowering capped 4 cm above the road (stuck low cars)
 - [x] Tyres no longer sink into the road (wheel size and road height in the physics)
 - [x] Quicker iPad slide steering
-- [x] Damage meter bouncing / bottom cut off on the iPad: Home Screen stretch limited to phones (0.9.19); Jacob to confirm on the iPad
+- [x] Damage meter bouncing / bottom cut off on the iPad: Home Screen stretch limited to phones (0.9.19); Jacob confirmed fixed on the iPad (Dec 18)
 - [ ] Heavier crash sounds from the library (Torturing Metal, Metal Hit Sweeteners, Glass, DavidDumais car destruction), audition page for Jacob
 - [ ] In-car Dashboard camera from each model's own interior (Jacob asked for it Dec 18)
 
