@@ -2,6 +2,9 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.21 — 2026-12-18 · Viper Green On Old Saves
+- Saves that already had the Viper Sedan kept the old dark green (the colour is stored with the car). They now switch to the brighter green once; any colour you picked yourself is left alone.
+
 ## 0.9.20 — 2026-12-18 · Brighter Viper Green
 - Viper Green is a brighter racing green (#2e8a50, was #215d38): on the iPad it looked close to black. It is still darker than the game's regular green. Its Garage picture is rebaked to match. Lighting and exposure are unchanged.
 

@@ -714,6 +714,8 @@ function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.owned)
 S.rec=j.rec||{};if(!j.noBuild){for(const a of['vars','vsel','up','tune'])if(Array.isArray(S[a]))S[a].length=M.min(S[a].length,LEG0);if(S.car>=LEG0)S.car=0;S.noBuild=1}if(S.vars)for(const vs of S.vars)for(const v of(Array.isArray(vs)?vs:[]))if(v&&v.wh&&typeof v.wh.rim==='string'&&v.wh.rim.startsWith('lib:m_'))v.wh.rim='stock';S.custom=[];const d0=def0();for(let i=0;i<CARS.length;i++){if(!S.up[i])S.up[i]=d0.up[i];if(!S.tune[i])S.tune[i]=d0.tune[i]}}}catch(e){}linkVars()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
+/* (0.9.21) saves from 0.9.18-0.9.20 keep the old dark Viper Green in their slots: move them to the brighter one */
+{const vi=CARS.findIndex(c=>c.model==='m_viper');if(vi>=0&&Array.isArray(S.vars&&S.vars[vi]))for(const v of S.vars[vi])if(v&&v.col==='#215d38')v.col='#2e8a50'}
 // one-time switches: slide steering for everyone; phones start on Low graphics (the frame rate matters more on a small screen)
 if(!S.set.ctlV2){S.set.ctlV2=1;S.set.ctl='slide'}
 if(!S.set.gfxAuto){S.set.gfxAuto=1;if(M.min(screen.width,screen.height)<500)S.set.gfx='low'}
@@ -2974,7 +2976,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.20',VERSION_TAG='Alpha';
+const VERSION='0.9.21',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
