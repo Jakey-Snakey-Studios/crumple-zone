@@ -2,6 +2,15 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.9.23 — 2026-12-18 · Brighter Interiors
+Jacob: check and brighten up or fix the textures in Blender.
+- Every car's interior sheet (dash, seats, door cards, wheel) is brighter. In Blender the dark tones were lifted from about 10% to 23% average brightness; whites, gauges and red trim keep their colour.
+- Interior plastics and seats are no longer marked partly metal (they rendered near black with nothing to reflect); real chrome bits stay metal.
+- Fixed: APX '70 interior was set to pure black; Shvan '92 Traveller and Lolita '91 interiors were dimmed to half.
+- Fixed: Lolita '91, Fairheaven LT '80 and SW '84 and Kiri '86 had a broken shading map on the dash and underbody (it cut the light inside the cabin to about 5%), so their dash showed as solid black. They also get their own brighter interior sheet.
+- Viper Sedan's soft-touch dash and carpet are a visible dark grey (were near black).
+- Phones and iPads download the updated cars once (car cache v5).
+
 ## 0.9.22 — 2026-12-18 · In-Car Dashboard Camera
 Jacob: do the cars have interiors, and why can't the camera go inside? Then: let me adjust the view to get the camera to feel a certain way.
 - The Dashboard camera is back in the Camera button's cycle (Chase, Far Chase, Hood, Dashboard, Orbit). You sit in the driver's seat and see that car's own dash, steering wheel and windscreen, not the old drawn cockpit.

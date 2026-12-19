@@ -2978,7 +2978,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.9.22',VERSION_TAG='Alpha';
+const VERSION='0.9.23',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3162,7 +3162,7 @@ function b64u8(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.len
 // The artifact viewer blocks fetching data: URLs, so rebuild each model as an in-memory GLB and let images load as plain <img> data URLs.
 // car files are kept in the browser's Cache Storage once downloaded, so each car only downloads once.
 // bump CZC whenever the car files change
-const CZC='cz-cars-v4';try{if(window.caches)caches.keys().then(ks=>ks.filter(k=>k.startsWith('cz-cars')&&k!==CZC).forEach(k=>caches.delete(k))).catch(()=>{})}catch(_){}
+const CZC='cz-cars-v5';try{if(window.caches)caches.keys().then(ks=>ks.filter(k=>k.startsWith('cz-cars')&&k!==CZC).forEach(k=>caches.delete(k))).catch(()=>{})}catch(_){}
 async function cfetch(url){try{if(window.caches&&location.protocol==='https:'){const c=await caches.open(CZC);const m=await c.match(url);if(m)return m;const r=await fetch(url);if(r.ok)try{c.put(url,r.clone()).catch(()=>{})}catch(_){}return r}}catch(_){}return fetch(url)}
 let PREF=0;// get the next session ready while the player is on the menus: loading-screen pictures, every sky, the V8 loops,
 // then the player's car, the traffic cars and the derby field fully unpacked, one at a time, pausing whenever a session runs
