@@ -2,6 +2,9 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.11.1 — 2026-12-20 · Hidden Pointer
+Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
+
 ## 0.11.0 — 2026-12-20 · Sound Overhaul
 Jacob: "The sounds all need a rework. real crashes, real engines, real gear changes. it needs an overhaul."
 - Real engines per car class, all recorded: Audi Q2 for economy fours, Citroen DS3 WRC for turbo fours and rally cars, Audi Quattro for fives and sixes, Corvette Z06 for muscle V8s and trucks, Ferrari 458 for exotic V8s, Porsche Carrera GT for V10s and V12s. EVs keep the Ford Puma Rally1 motor.
