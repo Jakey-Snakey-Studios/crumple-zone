@@ -2,6 +2,14 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.11.2 — 2026-12-20 · Engine Up, Gear Clunk Down, Tyres On Top Of The Road
+Jacob: "transmission change sound is too loud, engine is too quiet. road is clipping into the tires of all the cars"
+- Engines about twice as loud and less muffled; the gear change clunk, upshift and blow-off are about three times quieter, so they sit under the engine.
+- Phones and iPads (Low graphics): the soft shadow under each car was drawn 6 cm up and covered the bottom of every tyre, so the tyres looked sunk into the road. It now lies just on the street.
+- Sidewalks are drawn 6 cm up but the tyres only knew about the street at 3 cm, so any car on a sidewalk sank 3 cm. Tyres now ride on top of sidewalks.
+- Intersections (4.5 cm) and zebra crossings (5 cm) now sit just above the street, so tyres no longer sink into them.
+- Measured in Downtown and Midtown at High and Low graphics while driving, cornering and braking: every tyre within 1 cm of the drawn road (was up to 3 to 4 cm into it).
+
 ## 0.11.1 — 2026-12-20 · Hidden Pointer
 Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
 

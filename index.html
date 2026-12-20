@@ -762,8 +762,8 @@ const sfx={
  shift:()=>ui1('shift',.32,rnd(.92,1.08)),splash:()=>ui1('splash',.7),
  // a real gear change: the stick clunking into the next gate; flat-out upshifts add the engine cutting and the next gear biting
  // (rally cars crack, exotics bark, the rest the Quattro's onboard shift), and turbo cars dump their blow-off valve
- gear:(c,up,ta)=>{if(!ac||!S.set.sound)return;const cl=engCls(c.d);if(!xs('gear',.4,rnd(.9,1.1)))ui1('shift',.32,rnd(.92,1.08));
-  if(up&&ta>.6&&cl!=='ev'){xs(cl==='i4t'?'upr':cl==='v8x'||cl==='v10'?'upf':'upq',.3,cl==='v8'?.85:1,0,ac&&ENGB?ENGB:mg);if(c.d.turbo&&M.random()<.7)ui1('blowoff',.22,rnd(.95,1.05))}}
+ gear:(c,up,ta)=>{if(!ac||!S.set.sound)return;const cl=engCls(c.d);if(!xs('gear',.13,rnd(.9,1.1)))ui1('shift',.12,rnd(.92,1.08));
+  if(up&&ta>.6&&cl!=='ev'){xs(cl==='i4t'?'upr':cl==='v8x'||cl==='v10'?'upf':'upq',.12,cl==='v8'?.85:1,0,ac&&ENGB?ENGB:mg);if(c.d.turbo&&M.random()<.7)ui1('blowoff',.16,rnd(.95,1.05))}}
 };
 // driving beds: recorded tyre squeal, wind, road roll and metal scrape, looped from drive.wav (tools/rec_audio.py)
 const DRVI={"sk": [0.0, 1.2], "wi": [1.2, 0.84869], "rd": [2.04869, 1.5], "sc": [3.54869, 1.0]};let DRB=null,drbL=0;
@@ -785,7 +785,7 @@ function engKind(d){return engCls(d)}
 function bandW(L,rpm){const n=L.length,w=new Array(n).fill(0);if(n===1){w[0]=1;return w}const lr=M.log(rpm);if(lr<=M.log(L[0].rpm)){w[0]=1;return w}if(lr>=M.log(L[n-1].rpm)){w[n-1]=1;return w}
  for(let j=0;j<n-1;j++){const a=M.log(L[j].rpm),b=M.log(L[j+1].rpm);if(lr>=a&&lr<=b){const x=(lr-a)/(b-a);w[j]=M.cos(x*M.PI/2);w[j+1]=M.sin(x*M.PI/2);break}}return w}
 // engine sound goes through a 'cabin' bus: quieter and muffled, as if heard from inside the car
-let ENGB=null;function engBus(){if(ENGB)return ENGB;const g=ac.createGain();g.gain.value=.5;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300;lp.Q.value=.5;const ls=ac.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=180;ls.gain.value=3;g.connect(lp);lp.connect(ls);ls.connect(mg);return ENGB=g}
+let ENGB=null;function engBus(){if(ENGB)return ENGB;const g=ac.createGain();g.gain.value=.5;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.5;const ls=ac.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=180;ls.gain.value=3;g.connect(lp);lp.connect(ls);ls.connect(mg);return ENGB=g}
 function engVoice(c){const d=c.d,V={car:c};const out=ac.createGain();out.gain.value=0;out.connect(engBus());V.out=out;
  if(d.ev){const E=EB.ev;V.kind='ev';V.ok=!!E;if(!E)return V;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=E.lo.buf;s.loop=true;g.gain.value=0;s.connect(g);s.start(0,M.random()*s.buffer.duration);
   const hp=ac.createBiquadFilter();hp.type='highshelf';hp.frequency.value=2500;hp.gain.value=-6;g.connect(hp);hp.connect(out);Object.assign(V,{ev:1,m:{s,g,base:E.lo.base}});return V}
@@ -807,7 +807,7 @@ function engAudio(c,on){if(!ac)return;try{if(!EA)EA={B:null,V:null,lastTh:0};if(
   V.on.forEach((L,j)=>{L.s.playbackRate.setTargetAtTime(clamp(rpm/L.rpm,.3,3.5),t,.02);L.g.gain.setTargetAtTime(wOn[j]*gOn,t,.035)});
   V.off.forEach((L,j)=>{L.s.playbackRate.setTargetAtTime(clamp(rpm/L.rpm,.3,3.5),t,.02);L.g.gain.setTargetAtTime(wOff[j]*gOff,t,.035)});
   V.pre.gain.setTargetAtTime(.75+ld*.35+rf*.2,t,k);V.lp.frequency.setTargetAtTime(1200+ld*3800+rpm*.45,t,k);
-  V.out.gain.setTargetAtTime(c.dead?0:(.1+ld*.07+rf*.05),t,.03);
+  V.out.gain.setTargetAtTime(c.dead?0:(.22+ld*.16+rf*.1),t,.03);
   // turbo cars: recorded blow-off when you lift off at high rpm
   if(d.turbo&&EA.lastTh>.5&&th<.2&&rf>.4&&t>V.tbT){ui1('blowoff',.3,rnd(.95,1.05));V.tbT=t+1.5}}
  EA.lastTh=th;
@@ -1402,16 +1402,18 @@ function buildWorld(){
     C.HZ.forEach((L,j)=>{for(let i=0;i<C.NX;i++)if(C.h[j][i])seg(C.VX[i].c+C.VX[i].w/2,L.c,C.VX[i+1].c-C.VX[i+1].w/2,L.c,L.w,0)});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:wt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));m.receiveShadow=true;m.renderOrder=1;scene.add(m)}
-   // intersections (plain asphalt) and zebra crossings at four-way junctions
+   /* (0.11.2) intersections and crossings sit just above the 3 cm street (the depth offset keeps them on top), not 4.5 to 5 cm up where tyres sank into them */
+    // intersections (plain asphalt) and zebra crossings at four-way junctions
    {const plain=cTex(256,256,(g,w,h)=>tarmac(g,w,h),1);plain.anisotropy=8;const zeb=cTex(128,32,(g,w,h)=>{tarmac(g,w,h);g.fillStyle='#e8e8e4';for(let i=0;i<8;i++)g.fillRect(i*16+3,2,10,h-4);g.fillStyle='rgba(60,60,60,.3)';for(let k=0;k<160;k++)g.fillRect(M.random()*w,M.random()*h,1,1)},1);zeb.anisotropy=8;
     const aq=(L,x0,z0,x1,z1,y,uz,u)=>{const o=L.p.length/3;L.p.push(x0,y,z1,x1,y,z1,x1,y,z0,x0,y,z0);if(u)L.u.push(...u);else if(uz)L.u.push(0,0,1,0,1,1,0,1);else L.u.push(1,0,1,1,0,1,0,0);L.i.push(o,o+1,o+2,o,o+2,o+3)},PA={p:[],u:[],i:[]},PZ={p:[],u:[],i:[]};
     for(let i=0;i<=C.NX;i++)for(let j=0;j<=C.NZ;j++){const Vx=C.VX[i],Hz=C.HZ[j],up=j>0&&C.v[i][j-1],dn=j<C.NZ&&C.v[i][j],lf=i>0&&C.h[j][i-1],rt=i<C.NX&&C.h[j][i],n=up+dn+lf+rt;if(n<2)continue;
-     const x0=Vx.c-Vx.w/2,x1=Vx.c+Vx.w/2,z0=Hz.c-Hz.w/2,z1=Hz.c+Hz.w/2;aq(PA,x0,z0,x1,z1,.045,1,[x0/12,z1/12,x1/12,z1/12,x1/12,z0/12,x0/12,z0/12]);
-     if(n===4&&!Vx.hw&&!Hz.hw){aq(PZ,x0-3.4,z0,x0-.2,z1,.05,0);aq(PZ,x1+.2,z0,x1+3.4,z1,.05,0);aq(PZ,x0,z0-3.4,x1,z0-.2,.05,1);aq(PZ,x0,z1+.2,x1,z1+3.4,.05,1)}}
+     const x0=Vx.c-Vx.w/2,x1=Vx.c+Vx.w/2,z0=Hz.c-Hz.w/2,z1=Hz.c+Hz.w/2;aq(PA,x0,z0,x1,z1,.032,1,[x0/12,z1/12,x1/12,z1/12,x1/12,z0/12,x0/12,z0/12]);
+     if(n===4&&!Vx.hw&&!Hz.hw){aq(PZ,x0-3.4,z0,x0-.2,z1,.034,0);aq(PZ,x1+.2,z0,x1+3.4,z1,.034,0);aq(PZ,x0,z0-3.4,x1,z0-.2,.034,1);aq(PZ,x0,z1+.2,x1,z1+3.4,.034,1)}}
     for(const[L,t,f]of[[PA,plain,-4],[PZ,zeb,-5]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(L.u,2));g.setIndex(L.i);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f}));m.receiveShadow=true;scene.add(m)}}
    // sidewalks: a 3 m paved edge round every block (one mesh)
    {const pos=[],uv=[],idx=[],q=(x0,z0,x1,z1)=>{const o=pos.length/3;pos.push(x0,.06,z1,x1,.06,z1,x1,.06,z0,x0,.06,z0);uv.push(x0/8,z1/8,x1/8,z1/8,x1/8,z0/8,x0/8,z0/8);idx.push(o,o+1,o+2,o,o+2,o+3)};
     for(const b of C.blocks){if(b.kind==='hills')continue;q(b.x0,b.z0,b.x1,b.z0+3);q(b.x0,b.z1-3,b.x1,b.z1);q(b.x0,b.z0+3,b.x0+3,b.z1-3);q(b.x1-3,b.z0+3,b.x1,b.z1-3)}
+    walkBuild(C.blocks.filter(b=>b.kind!=='hills'));
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,MAT.conc);m.receiveShadow=true;scene.add(m)}
    // ---------------- raised highway ----------------
    {const W=C.hw,P=rrPath(W.x0,W.z0,W.x1,W.z1,W.r,0,0),B=bucket('hw','b'),dp=[],du=[],di=[],n=P.n,H=W.h,R=W.W;let v0=0;
@@ -1941,6 +1943,11 @@ function buildInterior(c){const I=new THREE.Group(),K=new THREE.Group();c.root.a
  c.interior=I}
 /* (0.9.16) tyres sit on the drawn road: wheels use their own drawn size (bigger Garage wheels sank into the road) plus the 3 cm the street surface sits above the ground */
 const TYRE_LIFT=.03;
+/* (0.11.2) sidewalks are drawn 6 cm up, 3 cm above the street: a half-metre map of them lets the tyres ride on top instead of sinking 3 cm in */
+var WALK;function walkBuild(bs){if(!bs.length)return;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const b of bs){x0=M.min(x0,b.x0);z0=M.min(z0,b.z0);x1=M.max(x1,b.x1);z1=M.max(z1,b.z1)}
+ const nx=M.ceil((x1-x0)*2)+1,nz=M.ceil((z1-z0)*2)+1,g=new Uint8Array(nx*nz),fill=(a,b,c,d)=>{for(let i=M.floor((a-x0)*2);i<M.ceil((c-x0)*2);i++)for(let k=M.floor((b-z0)*2);k<M.ceil((d-z0)*2);k++)g[k*nx+i]=1};
+ for(const b of bs){fill(b.x0,b.z0,b.x1,b.z0+3);fill(b.x0,b.z1-3,b.x1,b.z1);fill(b.x0,b.z0+3,b.x0+3,b.z1-3);fill(b.x1-3,b.z0+3,b.x1,b.z1-3)}WALK={g,x0,z0,nx,nz}}
+function onWalk(x,z){const W=WALK;if(!W)return 0;const i=M.floor((x-W.x0)*2),k=M.floor((z-W.z0)*2);return i>=0&&k>=0&&i<W.nx&&k<W.nz?W.g[k*W.nx+i]:0}
 /* (0.9.16) Ride Height and Lift/Sport suspension had the wrong sign: raising lowered the car (Lift dropped it 10 cm, low cars sat on their bellies and could not move).
    Positive now raises. Lowering stops 4 cm above the ground so the body never rests on the road. */
 const rideH=(c,tn)=>{let h=((tn.h||0)+(c.d.hAdd||0))/100;if(c.d.bMinY!==undefined)h=M.max(h,.04-c.d.bMinY);return h};
@@ -2142,7 +2149,7 @@ function stepCar(c,dt){const d=c.d,m=c.m,R=c.R,v=c.v,w=c.w,ux=R[1],uy=R[4],uz=R[
  const drive=engineForce(c,dt);let nD=0;for(const W of c.wh)if(W.drv&&!W.off)nD++;
  let gr=0;c.slide=0;c.spin=0;
  for(const W of c.wh){W.con=0;if(W.off)continue;const mx=W.mx,my=W.my,mz=W.mz;
-  const px=c.p.x+R[0]*mx+R[1]*my+R[2]*mz,py=c.p.y+R[3]*mx+R[4]*my+R[5]*mz,pz=c.p.z+R[6]*mx+R[7]*my+R[8]*mz,reach=W.L+(W.rr||d.R)+TYRE_LIFT;
+  const px=c.p.x+R[0]*mx+R[1]*my+R[2]*mz,py=c.p.y+R[3]*mx+R[4]*my+R[5]*mz,pz=c.p.z+R[6]*mx+R[7]*my+R[8]*mz,reach=W.L+(W.rr||d.R)+TYRE_LIFT+(onWalk(px,pz)?.03:0);
   if(uy<.25){W.x=0;continue}
   let t=(py-ground(px,pz,py))/uy;if(t>reach+2){W.x=0;continue}
   for(let k=0;k<2;k++){const g=ground(px-ux*t,pz-uz*t,py);t+=(py-uy*t-g)/uy}
@@ -2656,7 +2663,7 @@ function setPSScale(){const s=renderer.domElement.height/(2*M.tan(cam.fov*M.PI/3
 function carVis(c,dt){const d=c.d;c.root.position.copy(c.p);c.root.quaternion.copy(c.q);
  for(const W of c.wh){if(W.off)continue;const ext=W.L-M.min(W.x,W.L);W.pv.position.set(W.mx,W.my-ext,W.mz);W.pv.rotation.y=-((W.i<2?c.steerA:0)+W.toe);W.sp.rotation.x=W.rot}
  c.nT=(c.nT||0)+1;for(const gd of c.geos){if(gd.dirty===1){if(gd.part!=='Interior')wheelClear(c,gd);gd.g.attributes.position.needsUpdate=true;gd.dirty=2;gd.nAt=c.nT+5}else if(gd.dirty===2&&c.nT>=gd.nAt){gd.g.computeVertexNormals();gd.dirty=0}}
- if(c.blob){const g=ground(c.p.x,c.p.z,c.p.y),h=c.p.y-g;c.blob.visible=h<4;c.blob.position.set(c.p.x,g+.06,c.p.z);c.blob.rotation.set(-M.PI/2,0,M.atan2(c.R[2],c.R[8]))}
+ if(c.blob){const g=ground(c.p.x,c.p.z,c.p.y),h=c.p.y-g;c.blob.visible=h<4;c.blob.position.set(c.p.x,g+(onWalk(c.p.x,c.p.z)?.065:.035),c.p.z);c.blob.rotation.set(-M.PI/2,0,M.atan2(c.R[2],c.R[8]))}
  const lit=ENV.l>0,brake=c.brk>.1&&c.e.g>0||(c.e.g<0&&c.thr>.1),hk=lit&&!c.hlBr?1:0,tk=c.tlBr?0:brake?3:lit?1:0;if(c.hk!==hk){c.hk=hk;c.headM.emissive.setHex(hk?0xfff2cc:0);c.headM.emissiveIntensity=hk?1.5:0}if(c.tk!==tk){c.tk=tk;c.tailM.emissive.setHex(tk?0xff1a10:0);c.tailM.emissiveIntensity=tk}
  if(c.swheel)c.swheel.rotation.z=-c.sIn*2.4;
  if(c.accLit&&c.accLitOn!==!!ENV.l){c.accLitOn=!!ENV.l;c.accLit.emissive.setHex(ENV.l?0xffffff:0);c.accLit.emissiveIntensity=ENV.l?3:0}
@@ -3009,7 +3016,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.11.1',VERSION_TAG='Alpha';
+const VERSION='0.11.2',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3331,7 +3338,7 @@ function boot(){$('load').textContent='Loading cars and buildings… 0%';
  Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex(),loadMZH()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
   buildWorld();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
 boot();
-window.__cz={ROADK,deform0,wheelClear,GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},snd:()=>({inp,startSession,SES:()=>SES,EA:()=>EA,ac,mg,S,CARS,EB2,XB,EB,sfx,engCls,engLoad2,engAudio,audio,crash}),warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
+window.__cz={ROADK,deform0,wheelClear,GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},snd:()=>({tyreProbe:()=>{const rc=new THREE.Raycaster(),out=[],dn=new THREE.Vector3(0,-1,0),own=(o,r)=>{while(o){if(o===r)return 1;o=o.parent}return 0};for(const c of SES.cars){for(const W of c.wh){if(W.off)continue;const wp=W.pv.getWorldPosition(new THREE.Vector3()),bx=new THREE.Box3().setFromObject(W.sp,true);rc.set(new THREE.Vector3(wp.x,wp.y+.3,wp.z),dn);rc.far=4;const h=rc.intersectObjects(scene.children,true).find(h=>h.object.visible&&h.object.isMesh&&!own(h.object,c.root)&&!SES.cars.some(q=>own(h.object,q.root)));out.push([c.player?1:0,c.d.name,W.i,+bx.min.y.toFixed(3),h?+h.point.y.toFixed(3):null,+ground(wp.x,wp.z,wp.y).toFixed(3),h?[h.object.name,h.object.parent&&h.object.parent.name,h.object.material&&(h.object.material.name||(h.object.material.map&&h.object.material.map.name)||Object.keys(MAT).find(k=>MAT[k]===h.object.material)),h.object.geometry.attributes.position.count,h.object.isInstancedMesh?1:0,+h.object.position.y.toFixed(3),h.object.material&&h.object.material.color&&h.object.material.color.getHexString(),(()=>{const b=h.object.geometry.boundingBox||(h.object.geometry.computeBoundingBox(),h.object.geometry.boundingBox);return [b.min.y,b.max.y].map(v=>v.toFixed(2))})()].join('/'):'',+(W.rr||c.d.R).toFixed(3),+((bx.max.y-bx.min.y)/2).toFixed(3)])}}return out},inp,startSession,SES:()=>SES,EA:()=>EA,ac,mg,S,CARS,EB2,XB,EB,sfx,engCls,engLoad2,engAudio,audio,crash}),warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
 </script>
 <style id="polish">
 /* title: BeamNG-style left menu over the live scene */
