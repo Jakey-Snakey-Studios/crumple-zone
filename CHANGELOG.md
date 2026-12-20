@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.0 — 2026-12-20 · Jakey At The Wheel
+Jacob, Dec 20: put Jakey in the driver's seat.
+- Jakey (the 3D Jacob character) now drives your car. You can see him through the windscreen and windows in Chase, Hood and Orbit views; he hides in the Dashboard view.
+- Your car has its own steering wheel that turns as you steer, and his hands hold it and turn with it (up to about 40°, then the wheel slides under his grip on sharp turns).
+- One 1.5 MB model, loaded in the background; AI and traffic cars are unchanged.
+
 ## 0.12.0 — 2026-12-20 · Real City Buildings
 From the environment review: put the real city models in Downtown and Midtown.
 - 21 real buildings now line the streets of Downtown, Midtown and the city edge: brick apartments, a pawn shop, a gun shop, a hospital, a strip of shops, an office tower and fourteen Midcity shops and offices, all with their own textures and shopfronts. About 470 are placed in each city; no two in a row are the same.

@@ -446,7 +446,7 @@ setTimeout(()=>{if(!window.__czOK){document.getElementById('sErr').classList.rem
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';import {toCreasedNormals,mergeGeometries} from './lib/jsm/utils/BufferGeometryUtils.js';import {EXRLoader} from './lib/jsm/loaders/EXRLoader.js';
-import {MeshoptDecoder} from './lib/jsm/libs/meshopt_decoder.module.js';
+import {MeshoptDecoder} from './lib/jsm/libs/meshopt_decoder.module.js';import {DRACOLoader} from './lib/jsm/loaders/DRACOLoader.js';import {loadJakey} from './jakey_driver.js';
 window.__czOK=1;
 const $=i=>document.getElementById(i),M=Math,TAU=M.PI*2,G=9.81;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?M.random()*a:a+M.random()*(b-a),pick=a=>a[M.random()*a.length|0];
@@ -1930,7 +1930,7 @@ function buildInterior(c){const I=new THREE.Group(),K=new THREE.Group();c.root.a
   c.mirCam=new THREE.PerspectiveCamera(32,256/72,.3,400);c.mirPos=[cx,cb.yr-.11,ez-.5]}
  else{const mg=new THREE.Mesh(new THREE.PlaneGeometry(.205,.055),sm(0x9fb3c2,.05,{metalness:.9,envMap:ENVT}));mg.position.set(0,0,.014);mir.add(mg)}
  // steering wheel: leather rim, three spokes leaving the top open so the gauges show through; flat-bottom in sporty cars, big and flat in trucks and buses
- const sw=new THREE.Group();sw.position.set(ex,wy,wz);sw.rotation.x=big?-.95:-.32;I.add(sw);const sp=new THREE.Group();sw.add(sp);c.swheel=sp;const wm=sm(0xffffff,.65,{map:X.leather});
+ const sw=new THREE.Group();sw.position.set(ex,wy,wz);sw.rotation.x=big?-.95:-.32;I.add(sw);const sp=new THREE.Group();sw.add(sp);c.swheel=sp;c.swr=wr;const wm=sm(0xffffff,.65,{map:X.leather});
  if(sty==='sport'){const arc=new THREE.Mesh(new THREE.TorusGeometry(wr,.026,10,40,M.PI*1.62),wm);arc.rotation.z=-M.PI*.31;sp.add(arc);box(wr*1.18,.05,.05,0,-wr*.83,0,wm,sp);box(.02,.016,.03,0,wr,0,RED,sp)}
  else if(sty==='classic'){sp.add(new THREE.Mesh(new THREE.TorusGeometry(wr*1.08,.016,10,48),sm(0x2a1a10,.4)))}
  else{sp.add(new THREE.Mesh(new THREE.TorusGeometry(wr,.025,10,40),wm));box(.022,.014,.03,0,wr,0,sty==='ev'?SIL:RED,sp)}
@@ -2663,12 +2663,15 @@ function updCam(dt){const c=SES&&SES.focus;if(!c)return;
 function setPSScale(){const s=renderer.domElement.height/(2*M.tan(cam.fov*M.PI/360));for(const k in PS)PS[k].mat.uniforms.sc.value=s}
 
 // ================= FRAME UPDATE =================
+/* Jakey in the driver's seat of the player car: hands follow the steering wheel, hidden in the Dashboard view */
+let JK=null;{const l=new GLTFLoader(),dr=new DRACOLoader();dr.setDecoderPath('./lib/draco/');l.setDRACOLoader(dr);loadJakey(l,'assets/jakey_driver.glb').then(d=>{JK=d;window.__jk=d}).catch(e=>console.warn('jakey driver',e))}
+function jkSync(c,dt){if(JK.car!==c.root){JK.place(c.root,{eye:c.eye,fwd:-1,scale:1.25});c.swheel=JK.wheel}JK.root.visible=camModeCur!==3;JK.update(dt)}
 function carVis(c,dt){const d=c.d;c.root.position.copy(c.p);c.root.quaternion.copy(c.q);
  for(const W of c.wh){if(W.off)continue;const ext=W.L-M.min(W.x,W.L);W.pv.position.set(W.mx,W.my-ext,W.mz);W.pv.rotation.y=-((W.i<2?c.steerA:0)+W.toe);W.sp.rotation.x=W.rot}
  c.nT=(c.nT||0)+1;for(const gd of c.geos){if(gd.dirty===1){if(gd.part!=='Interior')wheelClear(c,gd);gd.g.attributes.position.needsUpdate=true;gd.dirty=2;gd.nAt=c.nT+5}else if(gd.dirty===2&&c.nT>=gd.nAt){gd.g.computeVertexNormals();gd.dirty=0}}
  if(c.blob){const g=ground(c.p.x,c.p.z,c.p.y),h=c.p.y-g;c.blob.visible=h<4;c.blob.position.set(c.p.x,g+(onWalk(c.p.x,c.p.z)?.065:.035),c.p.z);c.blob.rotation.set(-M.PI/2,0,M.atan2(c.R[2],c.R[8]))}
  const lit=ENV.l>0,brake=c.brk>.1&&c.e.g>0||(c.e.g<0&&c.thr>.1),hk=lit&&!c.hlBr?1:0,tk=c.tlBr?0:brake?3:lit?1:0;if(c.hk!==hk){c.hk=hk;c.headM.emissive.setHex(hk?0xfff2cc:0);c.headM.emissiveIntensity=hk?1.5:0}if(c.tk!==tk){c.tk=tk;c.tailM.emissive.setHex(tk?0xff1a10:0);c.tailM.emissiveIntensity=tk}
- if(c.swheel)c.swheel.rotation.z=-c.sIn*2.4;
+ if(c.swheel)c.swheel.rotation.z=-c.sIn*2.4;if(JK&&c===SES.player)jkSync(c,dt);
  if(c.accLit&&c.accLitOn!==!!ENV.l){c.accLitOn=!!ENV.l;c.accLit.emissive.setHex(ENV.l?0xffffff:0);c.accLit.emissiveIntensity=ENV.l?3:0}
  if(c.sirens){const on=c.sirenOn,ph=(SES.t*3.2)%1;c.sirens.forEach((m,i)=>{const lit=on&&((i%2===0)===(ph<.5));m.emissive.copy(m.userData.base).multiplyScalar(lit?1:0);m.emissiveIntensity=lit?6:0;if(lit)m.emissive.setHex(m.userData.base.b>m.userData.base.r?0x2a5bff:0xff2a1a)})}
  if(c.cockpit&&c.cockpit.visible&&dt>0)cockpitFx(c,dt);
@@ -3019,7 +3022,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.12.0',VERSION_TAG='Alpha';
+const VERSION='0.13.0',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
