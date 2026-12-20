@@ -4,6 +4,19 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Environment Review (Dec 20, 2026, Jacob: "the terrain and environment needs a hard review")
+63 in-game shots of all nine places reviewed; full write-up with pictures in the Environment Review artifact. In suggested order:
+- [ ] P1 Place the realistic city models already in assets/city-real (staged Dec 14, never placed: Atlanta blocks, city centre, building pack, street pack, roads) Downtown and Midtown; code-drawn box towers only as far stand-ins; check iPad frame rate per place
+- [ ] P1 Ground pass: grass variation layer (darker/yellower tones, worn dirt at road edges), lower saturation, gentle undulation outside the grid, distant hills or tree line at the horizon, baked contact shading at building bases
+- [ ] P1 Fill the empty blocks: Midtown reads as an open lawn and the Suburbs are mostly bare grass; houses with yards, fences, hedges, parking lots with parked cars, sheds; something to crash into within seconds of every spawn
+- [ ] P2 Curbs (15 cm face) and gutters instead of the flat 3 cm sidewalk plate; road decals (patches, cracks, manholes, oil stains, junction skid marks); dirt strip where asphalt meets grass
+- [ ] P2 Realistic trees in rows and clusters with natural greens (replace the candy red/yellow low-poly trees; Meshy when Jacob is signed in, or Sketchfab)
+- [ ] P2 Docks rebuild: quay wall, bollards, tyre fenders, container stacks to drive between, softer water reflections (no glare disc), spawn facing the cranes
+- [ ] P2 Detail on long blank warehouse walls along the Highway (loading bays, signage)
+- [ ] P3 Derby Arena venue (grandstands, floodlights, tyre walls, Jersey barriers) and Crash Lab test-facility dressing
+- [ ] P3 Street furniture pass per zone from the street pack (traffic lights, signs, bus stops, power poles, mailboxes, parked cars); existing hydrants, bins and news boxes are too sparse to show
+- [ ] Suburbs: re-check one surface where tyres may still sink about 3 cm (seen once at High graphics after 0.11.2)
+
 ## Done In 0.11.0 (Sound Overhaul, Dec 20, 2026)
 - [x] Recorded engines per car class with on-load and off-load loops across the rev range
 - [x] Real gear changes (stick clunk, recorded upshifts, blow-off on turbo cars)
