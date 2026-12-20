@@ -2,6 +2,14 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.10.0 — 2026-12-20 · Controller Support
+Jacob: "I couldn't get Crumple Zone to work with the controller." The game had no controller code at all; now it plays start to finish on an Xbox or PlayStation pad.
+- Driving: RT gas and LT brake are pressure-sensitive (hold LT when stopped to back up), the left stick steers smoothly, A is the E-Brake, B recovers, X honks while held, Y changes camera, LB and RB shift down and up, L3 changes the cabin lights, R3 resets the view.
+- D-pad: up siren (on cars that have one), down slow-mo, left radio station, right next song. Start or Back pauses and resumes.
+- Every menu works with the pad: the D-pad or left stick moves a glowing highlight between the buttons, A selects, B goes back or closes, left and right change sliders, the right stick scrolls long panels. A hint bar shows A Select and B Back (✕ and ○ on PlayStation pads).
+- Touch, keyboard and steering-wheel controls are unchanged; whichever you touched last is in charge.
+- How To Play lists the controller buttons.
+
 ## 0.9.23 — 2026-12-18 · Brighter Interiors
 Jacob: check and brighten up or fix the textures in Blender.
 - Every car's interior sheet (dash, seats, door cards, wheel) is brighter. In Blender the dark tones were lifted from about 10% to 23% average brightness; whites, gauges and red trim keep their colour.
