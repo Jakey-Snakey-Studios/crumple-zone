@@ -2,6 +2,16 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.0 — 2026-12-20 · PC First
+Jacob's ruling: every game but Scrap Dome is now built and tuned for the PC (1920x1080, mouse and keyboard, controller). Port only; no new content.
+- Computers get a sharper High setting: pictures on models up to 2048 px (was 1024), shadows four times as detailed and covering a wider area around the car, the full screen resolution (was cut to 1.6), sharper roads and walls at a distance, and buildings, parked cars, trees and other cars drawn in full detail about 50% farther away.
+- On a computer the touch buttons (steering, pedals, Horn, Camera, Recover and the rest) are hidden; touching the screen brings them back.
+- New keys for the actions that only had buttons: L cabin lights, G siren, T slow motion, V reset view (Esc also pauses). How To Play lists them.
+- Messages name the key on a computer ("Press R To Fix", "Click Stations"), the button with a controller, and the touch button on a tablet.
+- On 1440p screens the driving gauges, map and messages are drawn a third larger.
+- Phones and iPads are unchanged (512 px pictures, same sharpness and distances).
+- Measured on the RTX laptop in Edge, Downtown, driving: about 160 fps unlimited at 1920x1080 and 2560x1440, so it holds the 60 fps cap with room to spare.
+
 ## 0.12.0 — 2026-12-20 · Real City Buildings
 From the environment review: put the real city models in Downtown and Midtown.
 - 21 real buildings now line the streets of Downtown, Midtown and the city edge: brick apartments, a pawn shop, a gun shop, a hospital, a strip of shops, an office tower and fourteen Midcity shops and offices, all with their own textures and shopfronts. About 470 are placed in each city; no two in a row are the same.
