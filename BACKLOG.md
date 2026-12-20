@@ -8,7 +8,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - [x] Recorded engines per car class with on-load and off-load loops across the rev range
 - [x] Real gear changes (stick clunk, recorded upshifts, blow-off on turbo cars)
 - [x] Crashes graded by impact (dent, heavy hit, metal crunch, debris, glass) with variation
-- [ ] Jacob to audition at /crumple-zone/audition/ and send picks; swap in his choices
+- [x] Jacob auditioned and picked (Dec 20): Renault R4, Peugeot 205 T16, McLaren 720S swapped in (0.11.1); the rest kept
 - [ ] Diesel trucks (Summit HD) use the V8 for now: no diesel recording in the library yet
 
 ## Done In 0.9.18 (Viper Sedan, Dec 18, 2026)

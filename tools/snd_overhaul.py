@@ -95,6 +95,8 @@ ENG = {
             ('McLaren 720S', PP + 'McLaren 720S Spider SSG 2019/McLaren 720S - t5 - ONBRD - RAMPS - Drive - EXHAUST - Left - BETA58.wav', 8, (0, 300))],
     'v10': [('Porsche Carrera GT', PP + 'Porsche Carrera GT 2005/Porsche, Carrera, GT, t9, Onbrd, Fast, Drive, Various, Engine, VP88.wav', 10, None)],
 }
+# the source that goes in the game per class (Jacob's audition picks, Dec 20 2026); the others are audition only
+PICK = {'i4': 1, 'i4t': 1, 'v8x': 1}
 ON_RPM, OFF_RPM = [1100, 2300, 3800, 5600, 7400], [1300, 3000, 5200]
 def build_engine(rel, cyl, crop):
     x = filt(L(rel, **({'t0': crop[0], 'dur': crop[1]} if crop else {})), 30, 'highpass'); idx = {'on': [], 'off': []}; parts = []; pos = 0; info = []
@@ -134,7 +136,7 @@ for cls, srcs in ENG.items():
         if buf is None: continue
         top = {'i4': 6000, 'i4t': 7200, 'i6': 6500, 'v8': 6000, 'v8x': 8000, 'v10': 8000}[cls]
         mp3(os.path.join(AUD, 'eng_%s_%d.mp3' % (cls, k)), render_sweep(buf, idx, top), '96k')
-        if k == 0: wav(os.path.join(OUT, 'e_%s.wav' % cls), buf); ENG2[cls] = idx
+        if k == PICK.get(cls, 0): wav(os.path.join(OUT, 'e_%s.wav' % cls), buf); ENG2[cls] = idx
 XS = {}
 def save(name, y, r=.9): mp3(os.path.join(OUT, 'x_%s.mp3' % name), peakn(y, r)); XS.setdefault(name.rsplit('_', 1)[0], 0); XS[name.rsplit('_', 1)[0]] += 1
 if not ONLY or 'x' in ONLY:

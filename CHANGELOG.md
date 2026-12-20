@@ -5,6 +5,12 @@ Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earl
 ## 0.11.1 — 2026-12-20 · Hidden Pointer
 Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
 
+## 0.11.1 — 2026-12-20 · Jacob's Engine Picks
+Jacob auditioned every sound and picked his favourites.
+- Economy fours now use the Renault R4, turbo fours and rally cars the Peugeot 205 T16 (Group B), exotic V8s the McLaren 720S.
+- Kept as they were: Audi Quattro, Corvette Z06, Porsche Carrera GT, and all gear change and crash sounds.
+- The audition page now plays its sounds even when opened as a saved copy.
+
 ## 0.11.0 — 2026-12-20 · Sound Overhaul
 Jacob: "The sounds all need a rework. real crashes, real engines, real gear changes. it needs an overhaul."
 - Real engines per car class, all recorded: Audi Q2 for economy fours, Citroen DS3 WRC for turbo fours and rally cars, Audi Quattro for fives and sixes, Corvette Z06 for muscle V8s and trucks, Ferrari 458 for exotic V8s, Porsche Carrera GT for V10s and V12s. EVs keep the Ford Puma Rally1 motor.

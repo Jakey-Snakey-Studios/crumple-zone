@@ -16,7 +16,7 @@ button.play:hover,button.on{background:var(--red)}button.pk{background:transpare
 #out{position:sticky;bottom:10px;margin-top:24px;background:var(--pan);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#out span{color:var(--mut);font-size:14px;flex:1}
 </style></head><body>
 <h1>Crumple Zone <span>Sound Audition</span></h1>
-<p class="lead">Every sound here is a real recording from the Game Assets library. The ones marked In Game are what 0.11.0 plays now. Tap Pick on the ones you like best in each group, then Copy My Picks and paste them to Claude.</p>
+<p class="lead">Every sound here is a real recording from the Game Assets library. The ones marked In Game are what the game plays now (your picks from Dec 20). Tap Pick on the ones you like best in each group, then Copy My Picks and paste them to Claude.</p>
 <div id="app"></div>
 <div id="out"><span id="sum">No picks yet.</span><button id="copy">Copy My Picks</button></div>
 <script>
@@ -46,7 +46,7 @@ function card(id,title,src,clips,inGame){const c=document.createElement('div');c
  const p=document.createElement('button');p.className='pk';p.textContent='Pick';p.onclick=()=>{picks[id]=!picks[id];if(!picks[id])delete picks[id];localStorage.czAud=JSON.stringify(picks);c.classList.toggle('pick',!!picks[id]);sum()};r.appendChild(p);return c}
 let h=document.createElement('h2');h.textContent='Engines';app.appendChild(h);let n=document.createElement('p');n.className='note';n.textContent=G[0].n;app.appendChild(n);
 for(const[k,name,who,srcs]of ENG){const h3=document.createElement('h3');h3.style.margin='14px 0 6px';h3.innerHTML=`${name} <span style="color:var(--mut);font-weight:500;font-size:14px">· ${who}</span>`;app.appendChild(h3);
- const g=document.createElement('div');g.className='grid';srcs.forEach(([t,s],i)=>g.appendChild(card('eng '+name+': '+t,t,s,[E+'eng_'+k+'_'+i+'.mp3'],i===0)));app.appendChild(g)}
+ const g=document.createElement('div');g.className='grid';srcs.forEach(([t,s],i)=>g.appendChild(card('eng '+name+': '+t,t,s,[E+'eng_'+k+'_'+i+'.mp3'],i===({i4:1,i4t:1,v8x:1}[k]||0))));app.appendChild(g)}
 for(const[title,note,items]of ONE){h=document.createElement('h2');h.textContent=title;app.appendChild(h);n=document.createElement('p');n.className='note';n.textContent=note;app.appendChild(n);
  const g=document.createElement('div');g.className='grid';for(const[k,t,s,cnt,file]of items){const clips=file?[X+file]:Array.from({length:cnt},(_,i)=>X+'x_'+k+'_'+i+'.mp3');g.appendChild(card(title+': '+t,t,s,clips,true))}app.appendChild(g)}
 function sum(){const k=Object.keys(picks);document.getElementById('sum').textContent=k.length?k.join(' · '):'No picks yet.'}sum();
