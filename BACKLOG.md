@@ -1,8 +1,10 @@
 # Crumple Zone Backlog
 
+Target device (Jacob, Dec 20, 2026): **PC first.** Build, tune and sign off on the RTX laptop in a desktop browser (1920x1080, mouse and keyboard, controller where the game has one, 60 fps cap). The iPad mini is no longer the target or the release gate: keep touch play working where it exists, but never trade PC quality for it. Only Scrap Dome stays iPad mini first.
+
 Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the reference). Scrap Dome has the
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
-real damage, deep customization and sharp models. Smooth play on the iPad comes first.
+real damage, deep customization and sharp models. Smooth play on the PC comes first (was the iPad until Dec 20).
 
 ## Environment Review (Dec 20, 2026, Jacob: "the terrain and environment needs a hard review")
 63 in-game shots of all nine places reviewed; full write-up with pictures in the Environment Review artifact. In suggested order:
