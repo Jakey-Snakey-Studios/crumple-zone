@@ -20,7 +20,7 @@ button.play:hover,button.on{background:var(--red)}button.pk{background:transpare
 <div id="app"></div>
 <div id="out"><span id="sum">No picks yet.</span><button id="copy">Copy My Picks</button></div>
 <script>
-const E='snd/',X='../assets/snd/';
+const B=location.protocol.startsWith('http')?'':'https://jakey-snakey-studios.github.io/crumple-zone/audition/',E=B+'snd/',X=B+'../assets/snd/';
 const G=[
  {h:'Engines',n:'Each clip revs from idle to near the redline on the throttle, then lifts and coasts back down, crossfading the recorded loops the way the game does.',one:true,items:[]},
 ];
