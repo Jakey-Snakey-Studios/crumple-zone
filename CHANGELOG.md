@@ -2,6 +2,10 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.2 — 2026-12-20 · Clear Glass
+Jacob, Dec 20: windows should be see-through so you can see Jakey driving.
+- Car windows are now clear, lightly tinted glass instead of near-black, so Jakey shows through the windscreen and side windows.
+- Smashed glass still cracks, but stays see-through.
 ## 0.13.1 — 2026-12-20 · Jakey Kid-Sized
 Jacob, Dec 20: he looked adult-size and a foot stuck out below the car.
 - Jakey is now kid-sized (he was drawn at adult size).
