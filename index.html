@@ -2665,7 +2665,7 @@ function setPSScale(){const s=renderer.domElement.height/(2*M.tan(cam.fov*M.PI/3
 // ================= FRAME UPDATE =================
 /* Jakey in the driver's seat of the player car: hands follow the steering wheel, hidden in the Dashboard view */
 let JK=null;{const l=new GLTFLoader(),dr=new DRACOLoader();dr.setDecoderPath('./lib/draco/');l.setDRACOLoader(dr);loadJakey(l,'assets/jakey_driver.glb').then(d=>{JK=d;window.__jk=d}).catch(e=>console.warn('jakey driver',e))}
-function jkSync(c,dt){if(JK.car!==c.root){JK.place(c.root,{eye:c.eye,fwd:-1,scale:1.25});c.swheel=JK.wheel}JK.root.visible=camModeCur!==3;JK.update(dt)}
+function jkSync(c,dt){if(JK.car!==c.root){JK.place(c.root,{eye:c.eye,fwd:-1,scale:1});c.swheel=JK.wheel;JK.update(0);JK.fitSeat(c.root.children.filter(o=>o!==JK.root))}JK.root.visible=camModeCur!==3;JK.update(dt)}
 function carVis(c,dt){const d=c.d;c.root.position.copy(c.p);c.root.quaternion.copy(c.q);
  for(const W of c.wh){if(W.off)continue;const ext=W.L-M.min(W.x,W.L);W.pv.position.set(W.mx,W.my-ext,W.mz);W.pv.rotation.y=-((W.i<2?c.steerA:0)+W.toe);W.sp.rotation.x=W.rot}
  c.nT=(c.nT||0)+1;for(const gd of c.geos){if(gd.dirty===1){if(gd.part!=='Interior')wheelClear(c,gd);gd.g.attributes.position.needsUpdate=true;gd.dirty=2;gd.nAt=c.nT+5}else if(gd.dirty===2&&c.nT>=gd.nAt){gd.g.computeVertexNormals();gd.dirty=0}}
@@ -3022,7 +3022,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.13.0',VERSION_TAG='Alpha';
+const VERSION='0.13.1',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was

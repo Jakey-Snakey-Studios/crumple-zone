@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.1 — 2026-12-20 · Jakey Kid-Sized
+Jacob, Dec 20: he looked adult-size and a foot stuck out below the car.
+- Jakey is now kid-sized (he was drawn at adult size).
+- He sits on the seat: rays find the seat under him, keep his feet and toes inside the car (a foot could poke out below the car) and his head under the roof; in cramped cars he is a touch smaller.
+
 ## 0.13.0 — 2026-12-20 · Jakey At The Wheel
 Jacob, Dec 20: put Jakey in the driver's seat.
 - Jakey (the 3D Jacob character) now drives your car. You can see him through the windscreen and windows in Chase, Hood and Orbit views; he hides in the Dashboard view.
