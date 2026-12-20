@@ -1293,7 +1293,7 @@ function buildWorld(){
    const tint=()=>{const k=srnd(.9,1.05);return[k*srnd(.95,1.04),k*srnd(.95,1.03),k*srnd(.95,1.04)]};
    const split=(a0,a1,s0,s1)=>{const r=[a0];let t=a0;while(t<a1-s0){t+=srnd(s0,s1);if(t>a1-s0*.7)t=a1;r.push(t)}if(r[r.length-1]<a1)r.push(a1);return r};
    // one building on a lot: towers get a podium and setbacks, low buildings get shopfronts on the street side
-   const building=(x0,z0,x1,z1,o)=>{const w=x1-x0-.8,d=z1-z0-.8,x=(x0+x1)/2,z=(z0+z1)/2;if(w<5||d<5)return;const B=bucket(ck(x,z),'b'),D=bucket(ck(x,z),'d'),t=tint(),u0=srnd(0,4)|0,r=srnd();
+   const building=(x0,z0,x1,z1,o)=>{const w=x1-x0-.8,d=z1-z0-.8,x=(x0+x1)/2,z=(z0+z1)/2;if(w<5||d<5)return;if(kitLot(x0,z0,x1,z1,o,LOT))return;const B=bucket(ck(x,z),'b'),D=bucket(ck(x,z),'d'),t=tint(),u0=srnd(0,4)|0,r=srnd();
     const tall=srnd()<o.tallP,h=tall?srnd(o.tMin,o.tMax):srnd(o.lMin,o.lMax),st=tall?(r<.36?'glassA':r<.58?'glassB':r<.76?'dark':r<.88?'white':'office'):(r<.28?'brick':r<.5?'apt':r<.66?'office':r<.8?'conc':r<.9?'stone':'white');
     const shop=o.shops&&!tall&&srnd()<.75?(srnd()<.5?'shopA':'shopB'):null;
     if(tall&&h>40&&w>13&&d>13){const ph=srnd(8,13);tower(B,x,0,z,w,d,ph,srnd()<.5?'stone':'dark',{tint:t,shop:o.shops?(srnd()<.5?'shopA':'shopB'):null,u0});const tw=w*srnd(.62,.8),td=d*srnd(.62,.8);tower(B,x,ph,z,tw,td,h-ph,st,{tint:t,u0});
@@ -1302,9 +1302,9 @@ function buildWorld(){
     LOT.push([x,h/2,z,w/2,h/2,d/2])};
    // a city block: buildings along every street edge; big blocks keep a car park in the middle
    const frontage=(b,o)=>{const S=3,x0=b.x0+S,x1=b.x1-S,z0=b.z0+S,z1=b.z1-S,W=x1-x0,D=z1-z0,dep=M.min(srnd(15,24),W/2,D/2);
-    if(W<2*dep+16||D<2*dep+16){const xs=split(x0,x1,12,22),zs=split(z0,z1,12,22);for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++)building(xs[i],zs[j],xs[i+1],zs[j+1],o);return}
-    for(const[za,zb]of[[z0,z0+dep],[z1-dep,z1]]){const xs=split(x0,x1,12,22);for(let i=0;i<xs.length-1;i++)building(xs[i],za,xs[i+1],zb,o)}
-    for(const[xa,xb]of[[x0,x0+dep],[x1-dep,x1]]){const zs=split(z0+dep,z1-dep,12,22);for(let j=0;j<zs.length-1;j++)building(xa,zs[j],xb,zs[j+1],o)}
+    if(W<2*dep+16||D<2*dep+16){const xs=split(x0,x1,12,22),zs=split(z0,z1,12,22);for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++)building(xs[i],zs[j],xs[i+1],zs[j+1],Object.assign({},o,{face:j===0?'-z':j===zs.length-2?'+z':i===0?'-x':i===xs.length-2?'+x':null}));return}
+    for(const[za,zb]of[[z0,z0+dep],[z1-dep,z1]]){const xs=split(x0,x1,12,22),of=Object.assign({},o,{face:za===z0?'-z':'+z'});for(let i=0;i<xs.length-1;i++)building(xs[i],za,xs[i+1],zb,of)}
+    for(const[xa,xb]of[[x0,x0+dep],[x1-dep,x1]]){const zs=split(z0+dep,z1-dep,12,22),of=Object.assign({},o,{face:xa===x0?'-x':'+x'});for(let j=0;j<zs.length-1;j++)building(xa,zs[j],xb,zs[j+1],of)}
     // courtyard car park
     const cx0=x0+dep+2,cx1=x1-dep-2,cz0=z0+dep+2,cz1=z1-dep-2;flat(cx0,cz0,cx1,cz1,.04,MAT.conc,(cx1-cx0)/8,(cz1-cz0)/8,1);
     for(let x=cx0+4;x<cx1-4;x+=2.8)for(const zz of[cz0+3,cz1-3])if(srnd()<.45)PKL.push([x,zz,1,zz<(cz0+cz1)/2?1:-1])};
@@ -2445,7 +2445,9 @@ const DT=1/120;
 const inp={l:0,r:0,gas:0,brake:0,hb:0,wheel:0,wheelHeld:0},kb={};
 // where Free Roam can start: on a street in each district, on the highway deck, on the Hill Park trail
 const SPOTS=(()=>{const C=CITY,seg=(tx,tz)=>{let best=null,bd=1e9;C.VX.forEach((L,i)=>{if(L.hw||i===0||i===C.NX)return;for(let j=0;j<C.NZ;j++){if(!C.v[i][j])continue;const z=(C.HZ[j].c+C.HZ[j+1].c)/2,d=M.hypot(L.c-tx,z-tz);if(d<bd){bd=d;best={x:L.c+L.w/4,z,fx:0,fz:-1}}}});return best};
- return[Object.assign({n:'Downtown'},seg(20,0)),Object.assign({n:'Midtown'},seg(-200,330)),Object.assign({n:'Suburbs'},seg(-520,40)),{n:'Docks',x:C.X1+22,z:-20,fx:0,fz:1},{n:'Highway',deck:1},{n:'Hill Park',hill:1},{n:'Crash Lab',x:C.lab.x0+40,z:C.lab.z1-12,fx:0,fz:-1},{n:'Derby Arena',x:ARENA.rx,z:ARENA.z0-30,fx:0,fz:1},{n:'Crash Lab Yard',x:CTC.rx,z:CTC.z0-12,fx:0,fz:1}]})();
+ /* Midtown: a street with midrise blocks on both sides, nearest the old spot (it used to start beside a park) */
+ const bk=(i,j)=>C.blocks.find(b=>b.i0<=i&&i<=b.i1&&b.j0<=j&&j<=b.j1),mseg=(tx,tz)=>{let best=null,bd=1e9;C.VX.forEach((L,i)=>{if(L.hw||i===0||i===C.NX)return;for(let j=0;j<C.NZ;j++){if(!C.v[i][j])continue;const a=bk(i-1,j),b=bk(i,j);if(!a||!b||a.kind!=='midrise'||b.kind!=='midrise')continue;const z=(C.HZ[j].c+C.HZ[j+1].c)/2,d=M.hypot(L.c-tx,z-tz);if(d<bd){bd=d;best={x:L.c+L.w/4,z,fx:0,fz:-1}}}});return best||seg(tx,tz)};
+ return[Object.assign({n:'Downtown'},seg(20,0)),Object.assign({n:'Midtown'},mseg(-200,330)),Object.assign({n:'Suburbs'},seg(-520,40)),{n:'Docks',x:C.X1+22,z:-20,fx:0,fz:1},{n:'Highway',deck:1},{n:'Hill Park',hill:1},{n:'Crash Lab',x:C.lab.x0+40,z:C.lab.z1-12,fx:0,fz:-1},{n:'Derby Arena',x:ARENA.rx,z:ARENA.z0-30,fx:0,fz:1},{n:'Crash Lab Yard',x:CTC.rx,z:CTC.z0-12,fx:0,fz:1}]})();
 function say(s,d=1.4){const m=$('msg');m.textContent=s;m.classList.remove('pop','out');void m.offsetWidth;m.classList.add('pop');msgT=d}
 // real sky lighting (CC0 HDRIs from pmndrs/assets) for paint, chrome and glass reflections, one per time of day
 const HDRC={},HDRF={day:'city',sunset:'sunset',night:'night'};let HDRK='';
@@ -3017,7 +3019,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.11.3',VERSION_TAG='Alpha';
+const VERSION='0.12.0',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3327,6 +3329,24 @@ if(/showcase/.test(location.hash)){document.documentElement.classList.add('showc
 // Each has a far copy, so distant houses stay houses instead of turning into city-window boxes.
 // (0.9.9) the townhouse row and the bungalow are out until they are remade: their Meshy models have sheared, gapped or warped walls and
 // smeared textures up close (Jacob: "broken")
+/* (0.12.0) real buildings: 21 models cut from the Sketchfab packs in assets/city-real by tools/city_kit.html (midcity Main Street
+   low-rises, ccity brick towers, shops, hospital and apartments). Most low and mid-rise lots get one, front on the street,
+   scaled to fit (0.8 to 1.3), with its own collision box; the painted boxes stay for tall towers and lots nothing fits. */
+let KIT=null,KITL='';const KITP={};
+function loadKit(){return new Promise(r=>new GLTFLoader().load('assets/city-real/kit.glb',g=>{const ks=[];for(const k of g.scene.children){const parts=[];k.updateMatrixWorld(true);
+  k.traverse(o=>{if(!o.isMesh)return;const m0=o.material,map=m0.map;if(map){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4}
+   parts.push({g:o.geometry,m:new THREE.MeshLambertMaterial({map:map||null,color:map?0xffffff:m0.color,transparent:m0.transparent,alphaTest:m0.alphaTest})})});
+  const u=k.userData||{};if(parts.length&&u.w)ks.push({n:k.name,w:u.w,d:u.d,h:u.h,parts,cc:k.name.startsWith('cc')})}KIT=ks.length?ks:null;if(!KIT)console.error('kit: no buildings',g.scene.children.length);r()},undefined,e=>{console.error('kit',e&&e.message||e);r()}))}
+function kitLot(x0,z0,x1,z1,o,LOT){if(!KIT||!o.face)return 0;const tall=o.tallP>.5&&srnd()<o.tallP;if(srnd()>(tall?.25:.9))return 0;
+ const zf=o.face[1]==='z',L=(zf?x1-x0:z1-z0)-.8,D=(zf?z1-z0:x1-x0)-.8;
+ const C=KIT.filter(k=>{const s=M.min(L/k.w,D/k.d);return s>=.8&&k.n!==KITL&&(!tall||k.cc)});if(!C.length)return 0;
+ const k=C[(srnd()*C.length)|0],s=M.min(L/k.w,D/k.d,1.3),fw=k.w*s,fd=k.d*s,h=k.h*s;
+ let cx=(x0+x1)/2,cz=(z0+z1)/2;if(o.face==='-z')cz=z0+.4+fd/2;else if(o.face==='+z')cz=z1-.4-fd/2;else if(o.face==='-x')cx=x0+.4+fd/2;else cx=x1-.4-fd/2;
+ KITL=k.n;const yaw={'+z':0,'-z':M.PI,'+x':M.PI/2,'-x':-M.PI/2}[o.face];(KITP[k.n]=KITP[k.n]||[]).push([cx,cz,yaw,s]);
+ LOT.push([cx,h/2,cz,(zf?fw:fd)/2,h/2,(zf?fd:fw)/2]);return 1}
+function kitFlush(){if(!KIT)return;const o=new THREE.Object3D();let n=0;for(const k of KIT){const P=KITP[k.n];if(!P||!P.length)continue;
+ for(const pt of k.parts){const im=new THREE.InstancedMesh(pt.g,pt.m,P.length);P.forEach(([x,z,yaw,s],i)=>{o.position.set(x,0,z);o.rotation.set(0,yaw,0);o.scale.set(s,s,s);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
+  im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();scene.add(im)}n+=P.length}window.__kitN=n;window.__kitP=KITP}
 const MZH=['house_colonial','house_cottage','house_duplex','house_modern','house_ranch','house_splitlevel'];let MZHOK=0;
 function loadMZH(){const ld=new GLTFLoader();return Promise.all(MZH.flatMap(k=>[k,k+'_far']).map(k=>new Promise(r=>ld.load('assets/meshy/'+k+'.glb',g=>{let m;g.scene.traverse(o=>{if(o.isMesh)m=o});if(m){const map=m.material.map;if(map){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4}
   const mesh=new THREE.Mesh(toCreasedNormals(m.geometry,.7),new THREE.MeshLambertMaterial({map}));const root=new THREE.Group();root.add(mesh);MODELS['mzh_'+k]={scene:root}}r()},undefined,()=>r())))).then(()=>{MZHOK=MZH.every(k=>MODELS['mzh_'+k]&&MODELS['mzh_'+k+'_far']);if(!MZHOK)return;
@@ -3336,8 +3356,8 @@ function loadMZH(){const ld=new GLTFLoader();return Promise.all(MZH.flatMap(k=>[
   const t=new THREE.CanvasTexture(cv);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;MZHF.mat=new THREE.MeshLambertMaterial({map:t})})}
 const MZHF={};
 function boot(){$('load').textContent='Loading cars and buildings… 0%';
- Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex(),loadMZH()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
-  buildWorld();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
+ Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex(),loadMZH(),loadKit()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
+  buildWorld();kitFlush();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
 boot();
 window.__cz={ROADK,deform0,wheelClear,GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},snd:()=>({tyreProbe:()=>{const rc=new THREE.Raycaster(),out=[],dn=new THREE.Vector3(0,-1,0),own=(o,r)=>{while(o){if(o===r)return 1;o=o.parent}return 0};for(const c of SES.cars){for(const W of c.wh){if(W.off)continue;const wp=W.pv.getWorldPosition(new THREE.Vector3()),bx=new THREE.Box3().setFromObject(W.sp,true);rc.set(new THREE.Vector3(wp.x,wp.y+.3,wp.z),dn);rc.far=4;const h=rc.intersectObjects(scene.children,true).find(h=>h.object.visible&&h.object.isMesh&&!own(h.object,c.root)&&!SES.cars.some(q=>own(h.object,q.root)));out.push([c.player?1:0,c.d.name,W.i,+bx.min.y.toFixed(3),h?+h.point.y.toFixed(3):null,+ground(wp.x,wp.z,wp.y).toFixed(3),h?[h.object.name,h.object.parent&&h.object.parent.name,h.object.material&&(h.object.material.name||(h.object.material.map&&h.object.material.map.name)||Object.keys(MAT).find(k=>MAT[k]===h.object.material)),h.object.geometry.attributes.position.count,h.object.isInstancedMesh?1:0,+h.object.position.y.toFixed(3),h.object.material&&h.object.material.color&&h.object.material.color.getHexString(),(()=>{const b=h.object.geometry.boundingBox||(h.object.geometry.computeBoundingBox(),h.object.geometry.boundingBox);return [b.min.y,b.max.y].map(v=>v.toFixed(2))})()].join('/'):'',+(W.rr||c.d.R).toFixed(3),+((bx.max.y-bx.min.y)/2).toFixed(3)])}}return out},inp,startSession,SES:()=>SES,EA:()=>EA,ac,mg,S,CARS,EB2,XB,EB,sfx,engCls,engLoad2,engAudio,audio,crash}),warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
 </script>

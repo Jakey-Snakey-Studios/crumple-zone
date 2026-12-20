@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>City Kit Builder</title>
+<!-- tools/city_kit.html: cuts the chosen buildings out of the flattened Sketchfab packs in assets/city-real (midcity, ccity),
+     puts each one in metres, standing on y=0, centred, with its shop front turned to +z, and exports them as one GLB
+     (assets/city-real/kit.glb) that the game places on city lots (0.12.0). Run headless; window.__glb holds the file. -->
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from '../lib/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../lib/jsm/libs/meshopt_decoder.module.js';
+import {mergeVertices,mergeGeometries} from '../lib/jsm/utils/BufferGeometryUtils.js';
+import {GLTFExporter} from './lib/GLTFExporter.js';
+// pack, island-join tolerance (share of pack size), unit scale to metres, and [cluster id, front side, name]
+const PICKS=[
+ ['midcity',.003,1,[[0,'+z','mc0'],[1,'+z','mc1'],[2,'+z','mc2'],[3,'+z','mc3'],[4,'+z','mc4'],[5,'+z','mc5'],[6,'+z','mc6'],[7,'+z','mc7'],[8,'+z','mc8'],[9,'+z','mc9'],[10,'+z','mc10'],[11,'+z','mc11'],[12,'+z','mc12'],[13,'+z','mc13']]],
+ ['ccity',.0003,.01,[[4,'+z','cc_tower'],[12,'+z','cc_hospital'],[15,'+z','cc_shops'],[16,'+x','cc_pawn'],[18,'+z','cc_arms'],[19,'-x','cc_brick'],[21,'+z','cc_apts']]]];
+const YAW={'+z':0,'+x':-Math.PI/2,'-x':Math.PI/2,'-z':Math.PI};
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const load=u=>new Promise((r,j)=>L.load(u,r,undefined,j));
+function split(root){root.updateMatrixWorld(true);const ms=[];const pieces=[];root.traverse(o=>{if(o.isMesh)pieces.push(o)});
+ for(const o of pieces){let g=o.geometry;g=g.index?g:mergeVertices(g);const pos=g.attributes.position,idx=g.index.array,nv=pos.count,key=new Map(),W=new Int32Array(nv);
+  for(let i=0;i<nv;i++){const k=pos.getX(i).toFixed(3)+','+pos.getY(i).toFixed(3)+','+pos.getZ(i).toFixed(3);if(!key.has(k))key.set(k,i);W[i]=key.get(k)}
+  const U=new Int32Array(nv).map((_,i)=>i),F=i=>{while(U[i]!==i){U[i]=U[U[i]];i=U[i]}return i};
+  for(let t=0;t<idx.length;t+=3){const a=F(W[idx[t]]),b=F(W[idx[t+1]]),c=F(W[idx[t+2]]);U[b]=a;U[F(c)]=a}
+  const tri={};for(let t=0;t<idx.length;t+=3){const r=F(W[idx[t]]);(tri[r]=tri[r]||[]).push(idx[t],idx[t+1],idx[t+2])}
+  for(const r in tri){const b=new THREE.Box3(),v=new THREE.Vector3();for(const ii of tri[r]){v.fromBufferAttribute(pos,ii).applyMatrix4(o.matrixWorld);b.expandByPoint(v)}ms.push({g,ids:tri[r],mw:o.matrixWorld,mat:o.material,b})}}
+ return ms}
+function cluster(ms,tol){const all=new THREE.Box3();ms.forEach(m=>all.union(m.b));const sz=all.getSize(new THREE.Vector3()),eps=Math.max(sz.x,sz.z)*tol;
+ const flat=m=>{const s=m.b.getSize(new THREE.Vector3());return s.y<sz.y*.02&&s.x*s.z>sz.x*sz.z*.02};
+ const P=ms.map((_,i)=>i),fd=i=>P[i]===i?i:(P[i]=fd(P[i]));
+ for(let i=0;i<ms.length;i++){if(flat(ms[i]))continue;for(let j=i+1;j<ms.length;j++){if(flat(ms[j]))continue;const a=ms[i].b.clone().expandByScalar(eps);if(a.intersectsBox(ms[j].b))P[fd(i)]=fd(j)}}
+ const G={};ms.forEach((m,i)=>{const r=fd(i);(G[r]=G[r]||{b:new THREE.Box3(),n:[]}).b.union(m.b);G[r].n.push(i)});
+ return Object.values(G).sort((a,b)=>b.b.getSize(new THREE.Vector3()).y-a.b.getSize(new THREE.Vector3()).y)}
+const out=new THREE.Scene(),info=[];
+for(const[f,tol,unit,list]of PICKS){const g=await load('../assets/city-real/'+f+'.glb'),ms=split(g.scene),cl=cluster(ms,tol);
+ for(const[id,front,name]of list){const c=cl[id],byMat=new Map();
+  for(const i of c.n){const m=ms[i],gg=m.g.clone();gg.setIndex(m.ids);const ng=gg.toNonIndexed();ng.applyMatrix4(m.mw);
+   for(const a of Object.keys(ng.attributes))if(!['position','normal','uv'].includes(a))ng.deleteAttribute(a);if(!ng.attributes.normal)ng.computeVertexNormals();if(!ng.attributes.uv)ng.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(ng.attributes.position.count*2),2));
+   const mat=[].concat(m.mat)[0];(byMat.get(mat)||byMat.set(mat,[]).get(mat)).push(ng)}
+  const grp=new THREE.Group();grp.name=name;const bb=c.b,ctr=bb.getCenter(new THREE.Vector3());
+  const T=new THREE.Matrix4().makeRotationY(YAW[front]).multiply(new THREE.Matrix4().makeScale(unit,unit,unit)).multiply(new THREE.Matrix4().makeTranslation(-ctr.x,-bb.min.y,-ctr.z));
+  for(const[mat,gs]of byMat){const mg=mergeVertices(mergeGeometries(gs),1e-4);mg.applyMatrix4(T);const mm=new THREE.MeshStandardMaterial({map:mat.map||null,color:mat.map?0xffffff:(mat.color||new THREE.Color(0xcccccc)),transparent:!!mat.transparent,alphaTest:mat.alphaTest||0,side:THREE.FrontSide});
+   mm.name=(mat.name||'m').slice(0,40);if(mm.map)mm.map.userData.mimeType=mat.transparent||mat.alphaTest?'image/png':'image/jpeg';grp.add(new THREE.Mesh(mg,mm))}
+  const fb=new THREE.Box3().setFromObject(grp),s=fb.getSize(new THREE.Vector3());grp.userData={w:+s.x.toFixed(2),d:+s.z.toFixed(2),h:+s.y.toFixed(2)};
+  let tris=0;grp.traverse(o=>{if(o.isMesh)tris+=o.geometry.attributes.position.count/3});info.push([name,grp.userData,tris,grp.children.length]);out.add(grp)}}
+new GLTFExporter().parse(out,ab=>{const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));window.__glb=btoa(s);window.__info=info;window.__done=1},e=>{window.__err=String(e);window.__done=1},{binary:true,maxTextureSize:512});
+</script></body></html>

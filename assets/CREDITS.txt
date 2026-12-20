@@ -70,3 +70,7 @@ Engines (0.9.10): recorded. Citroen DS3 WRC, Audi Ur-Quattro, Porsche Carrera GT
 Viper Sedan (m_viper): modelled in-house for Jakey Snakey Studios in Blender (Dec 15, 2026). Material textures from ambientCG (CC0).
 Sound overhaul (0.11.0): engines from Audi Q2 (Dramatic Cat), Citroen DS3 WRC, Audi Ur-Quattro, Ferrari 458 and Porsche Carrera GT (Pole Position), V8 Corvette Z06 (Wikimedia Commons, CC BY 3.0). Gear changes from Pole Position's Audi Ur-Quattro, Citroen DS3 WRC and Ferrari 458. Crashes and glass from Pole Position (Metal Hit Sweeteners, Plastic Textures, Warfare 2), Mechanical Wave (Torturing Metal, Glass) and DavidDumais (Explosion SFX Pack). All Sonniss GDC bundle, royalty free.
 Engine picks (0.11.1): Renault R4 (Justsoundeffects), Peugeot 205 T16 and McLaren 720S Spider (Pole Position), Sonniss GDC bundle, royalty free.
+
+City buildings (Sketchfab, CC BY 4.0):
+"CCity Building Set 1" by Neberkenezer (https://sketchfab.com/3d-models/ccity-building-set-1-a2d5c7bfcc2148fb8994864c43dfcc97), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: seven buildings cut out, merged, centred, textures resized to 512 px.
+"Midcity Buildings Set - Low Poly model" by Daniel Zhabotinsky (https://sketchfab.com/3d-models/midcity-buildings-set-low-poly-model-d5cbc471d20c4c9da31c3df656648916), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: fourteen buildings cut out, merged, centred, textures resized to 512 px.

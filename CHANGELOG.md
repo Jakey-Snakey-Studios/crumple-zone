@@ -2,6 +2,14 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.12.0 — 2026-12-20 · Real City Buildings
+From the environment review: put the real city models in Downtown and Midtown.
+- 21 real buildings now line the streets of Downtown, Midtown and the city edge: brick apartments, a pawn shop, a gun shop, a hospital, a strip of shops, an office tower and fourteen Midcity shops and offices, all with their own textures and shopfronts. About 470 are placed in each city; no two in a row are the same.
+- Glass towers still make the Downtown skyline; the street-level lots between them are now real buildings instead of plain boxes.
+- Midtown now starts on a built-up street lined with shops (it used to start beside a park).
+- The buildings are solid: you crash into them like the old ones.
+- One 1 MB file for all 21 (textures 512 px), drawn as shared copies so phones and iPads keep their frame rate.
+
 ## 0.11.3 — 2026-12-20 · New Loading Screens
 Jacob: update the loading screens with new images of new cars and various gameplay angles.
 - 23 new loading pictures taken in the game (was one per place, from Dec 12): three per place for Downtown, Midtown, Suburbs, Highway and the Crash Lab Yard, two for the Crash Lab, Docks, Hill Park and Derby Arena.

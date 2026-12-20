@@ -6,7 +6,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 
 ## Environment Review (Dec 20, 2026, Jacob: "the terrain and environment needs a hard review")
 63 in-game shots of all nine places reviewed; full write-up with pictures in the Environment Review artifact. In suggested order:
-- [ ] P1 Place the realistic city models already in assets/city-real (staged Dec 14, never placed: Atlanta blocks, city centre, building pack, street pack, roads) Downtown and Midtown; code-drawn box towers only as far stand-ins; check iPad frame rate per place
+- [x] (0.12.0: 21 buildings from ccity and midcity in kit.glb, about 470 placed; Atlanta skipped for memory (23 textures), pack7 and streetpack skipped for style, roads not used) P1 Place the realistic city models already in assets/city-real (staged Dec 14, never placed: Atlanta blocks, city centre, building pack, street pack, roads) Downtown and Midtown; code-drawn box towers only as far stand-ins; check iPad frame rate per place
 - [ ] P1 Ground pass: grass variation layer (darker/yellower tones, worn dirt at road edges), lower saturation, gentle undulation outside the grid, distant hills or tree line at the horizon, baked contact shading at building bases
 - [ ] P1 Fill the empty blocks: Midtown reads as an open lawn and the Suburbs are mostly bare grass; houses with yards, fences, hedges, parking lots with parked cars, sheds; something to crash into within seconds of every spawn
 - [ ] P2 Curbs (15 cm face) and gutters instead of the flat 3 cm sidewalk plate; road decals (patches, cracks, manholes, oil stains, junction skid marks); dirt strip where asphalt meets grass

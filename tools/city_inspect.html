@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>City Model Inspector</title>
+<!-- tools/city_inspect.html?f=pack7 : splits a flattened model pack into buildings (meshes whose boxes touch),
+     measures each one and draws a labelled contact sheet. Used to pick buildings for the city (0.12.0). -->
+<style>body{margin:0;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from '../lib/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../lib/jsm/libs/meshopt_decoder.module.js';
+import {mergeVertices} from '../lib/jsm/utils/BufferGeometryUtils.js';
+const q=new URLSearchParams(location.search),f=q.get('f'),tol=+(q.get('tol')||0.02),W=1600,H=+(q.get('h')||1000);
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(W,H);R.setScissorTest(true);document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0x667788,1.6));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(1,2,1.5);S.add(sun);S.background=new THREE.Color(0x8fa7bd);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+L.load('../assets/city-real/'+f+'.glb',g=>{const root=g.scene;S.add(root);root.updateMatrixWorld(true);
+ if(q.get('mode')==='kit'){const ks=root.children,n=ks.length,cols=7,rows=Math.ceil(n/cols),cw=W/cols,ch=H/rows,cam=new THREE.PerspectiveCamera(35,cw/ch,.1,2000),lab=document.createElement('canvas');lab.width=W;lab.height=H;const lg=lab.getContext('2d');
+  ks.forEach((k,i)=>{ks.forEach(o=>o.visible=o===k);const b=new THREE.Box3().setFromObject(k),s=b.getSize(new THREE.Vector3()),m=b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y)*1.5+s.z*.5;cam.position.set(m.x+d*.35,m.y+d*.2,m.z+d);cam.lookAt(m);cam.updateProjectionMatrix();
+   const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;R.setViewport(x,H-y-ch,cw,ch);R.setScissor(x,H-y-ch,cw,ch);R.render(S,cam);lg.fillStyle='#ff0';lg.font='bold 13px sans-serif';lg.fillText(k.name+' '+s.x.toFixed(0)+'x'+s.z.toFixed(0)+' h'+s.y.toFixed(0),x+4,y+14)});
+  const out=document.createElement('canvas');out.width=W;out.height=H;const og=out.getContext('2d');og.drawImage(R.domElement,0,0);og.drawImage(lab,0,0);window.__png=out.toDataURL('image/jpeg',.82);window.__res={kit:ks.length};window.__done=1;return}
+ const ms=[];const geo=q.get('split')==='geo';const pieces=[];root.traverse(o=>{if(o.isMesh)pieces.push(o)});
+ for(const o of pieces){if(!geo){const b=new THREE.Box3().setFromObject(o);const t=o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position.count/3;ms.push({o,b,t});continue}
+  // split one mesh into its connected islands (triangles sharing a welded vertex)
+  let g=o.geometry;g=g.index?g:mergeVertices(g);const pos=g.attributes.position,idx=g.index.array,nv=pos.count,key=new Map(),W=new Int32Array(nv);
+  for(let i=0;i<nv;i++){const k=pos.getX(i).toFixed(3)+','+pos.getY(i).toFixed(3)+','+pos.getZ(i).toFixed(3);if(!key.has(k))key.set(k,i);W[i]=key.get(k)}
+  const U=new Int32Array(nv).map((_,i)=>i),F=i=>{while(U[i]!==i){U[i]=U[U[i]];i=U[i]}return i};
+  for(let t=0;t<idx.length;t+=3){const a=F(W[idx[t]]),b=F(W[idx[t+1]]),c=F(W[idx[t+2]]);U[b]=a;U[F(c)]=a}
+  const tri={};for(let t=0;t<idx.length;t+=3){const r=F(W[idx[t]]);(tri[r]=tri[r]||[]).push(idx[t],idx[t+1],idx[t+2])}
+  for(const r in tri){const gg=g.clone();gg.setIndex(tri[r]);const m=new THREE.Mesh(gg,o.material);m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);S.add(m);const b=new THREE.Box3(),v=new THREE.Vector3();for(const ii of tri[r]){v.fromBufferAttribute(pos,ii).applyMatrix4(o.matrixWorld);b.expandByPoint(v)}gg.boundingBox=b.clone().applyMatrix4(o.matrixWorld.clone().invert());gg.boundingSphere=null;ms.push({o:m,b,t:tri[r].length/3})}
+  o.visible=false}
+ const all=new THREE.Box3();ms.forEach(m=>all.union(m.b));const sz=all.getSize(new THREE.Vector3()),eps=Math.max(sz.x,sz.z)*tol;
+ // union-find: meshes whose boxes touch (within eps) belong to one building
+ const P=ms.map((_,i)=>i),fd=i=>P[i]===i?i:(P[i]=fd(P[i]));
+ const flat=m=>{const s=m.b.getSize(new THREE.Vector3());return s.y<sz.y*.02&&s.x*s.z>sz.x*sz.z*.02};
+ for(let i=0;i<ms.length;i++){if(flat(ms[i]))continue;for(let j=i+1;j<ms.length;j++){if(flat(ms[j]))continue;const a=ms[i].b.clone().expandByScalar(eps);if(a.intersectsBox(ms[j].b))P[fd(i)]=fd(j)}}
+ const G={};ms.forEach((m,i)=>{const r=fd(i);(G[r]=G[r]||{b:new THREE.Box3(),t:0,n:[],mats:new Set()}).b.union(m.b);G[r].t+=m.t;G[r].n.push(i);[].concat(m.o.material).forEach(x=>G[r].mats.add(x.name))});
+ const cl=Object.values(G).sort((a,b)=>b.b.getSize(new THREE.Vector3()).y-a.b.getSize(new THREE.Vector3()).y);
+ window.__isl=ms.map(m=>{const s=m.b.getSize(new THREE.Vector3());return [s.x,s.y,s.z,m.t].map(v=>+v.toFixed(1))}).sort((a,b)=>b[0]*b[2]-a[0]*a[2]).slice(0,12);window.__res={file:f,meshes:ms.length,all:sz.toArray().map(v=>+v.toFixed(2)),clusters:cl.map((c,k)=>{const s=c.b.getSize(new THREE.Vector3()),m=c.b.getCenter(new THREE.Vector3());return{k,size:s.toArray().map(v=>+v.toFixed(2)),ctr:m.toArray().map(v=>+v.toFixed(2)),minY:+c.b.min.y.toFixed(2),tris:c.t,meshes:c.n}})};
+ if(q.get('ids')){const ids=q.get('ids').split(',').map(Number),cam=new THREE.PerspectiveCamera(35,1,.01,1e7),cw=W/4,ch=H/ids.length;const lab=document.createElement('canvas');lab.width=W;lab.height=H;const lg=lab.getContext('2d');
+  ids.forEach((id,r)=>{const c=cl[id];ms.forEach((m,i)=>m.o.visible=c.n.includes(i));root.visible=!geo;const s=c.b.getSize(new THREE.Vector3()),m=c.b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z)*1.6;cam.aspect=cw/ch;
+   ['+z','+x','-z','-x'].forEach((sd,k)=>{const dx=sd==='+x'?1:sd==='-x'?-1:0,dz=sd==='+z'?1:sd==='-z'?-1:0;cam.position.set(m.x+dx*d,m.y+d*.25,m.z+dz*d);cam.lookAt(m);cam.near=d/100;cam.far=d*10;cam.updateProjectionMatrix();
+    R.setViewport(k*cw,H-(r+1)*ch,cw,ch);R.setScissor(k*cw,H-(r+1)*ch,cw,ch);R.render(S,cam);lg.fillStyle='#ff0';lg.font='bold 13px sans-serif';lg.fillText(id+' '+sd,k*cw+4,r*ch+14)})});
+  const out=document.createElement('canvas');out.width=W;out.height=H;const og=out.getContext('2d');og.drawImage(R.domElement,0,0);og.drawImage(lab,0,0);window.__png=out.toDataURL('image/jpeg',.8);window.__res={views:ids};window.__done=1;return}
+ const n=cl.length,cols=Math.ceil(Math.sqrt(n*W/H)),rows=Math.ceil(n/cols),cw=W/cols,ch=H/rows,cam=new THREE.PerspectiveCamera(35,cw/ch,.01,1e7);
+ const lab=document.createElement('canvas');lab.width=W;lab.height=H;const lg=lab.getContext('2d');
+ cl.forEach((c,k)=>{const x=(k%cols)*cw,y=Math.floor(k/cols)*ch;ms.forEach((m,i)=>m.o.visible=c.n.includes(i));root.visible=!geo;
+  const s=c.b.getSize(new THREE.Vector3()),m=c.b.getCenter(new THREE.Vector3()),d=Math.max(s.x,s.y,s.z)*1.7;cam.position.set(m.x+d*.6,m.y+d*.35,m.z+d*.8);cam.lookAt(m);cam.near=d/100;cam.far=d*10;cam.updateProjectionMatrix();
+  R.setViewport(x,H-y-ch,cw,ch);R.setScissor(x,H-y-ch,cw,ch);R.render(S,cam);
+  lg.fillStyle='#000';lg.fillRect(x,y,cw,15);lg.fillStyle='#ff0';lg.font='12px sans-serif';lg.fillText(k+': '+s.x.toFixed(0)+'x'+s.z.toFixed(0)+' h'+s.y.toFixed(0)+' '+(c.t/1000).toFixed(1)+'k',x+3,y+12)});
+ const out=document.createElement('canvas');out.width=W;out.height=H;const og=out.getContext('2d');og.drawImage(R.domElement,0,0);og.drawImage(lab,0,0);window.__png=out.toDataURL('image/jpeg',.8);window.__done=1},undefined,e=>{window.__err=String(e);window.__done=1});
+</script></body></html>
