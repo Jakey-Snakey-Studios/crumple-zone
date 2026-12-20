@@ -4,6 +4,13 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the iPad comes first.
 
+## Done In 0.11.0 (Sound Overhaul, Dec 20, 2026)
+- [x] Recorded engines per car class with on-load and off-load loops across the rev range
+- [x] Real gear changes (stick clunk, recorded upshifts, blow-off on turbo cars)
+- [x] Crashes graded by impact (dent, heavy hit, metal crunch, debris, glass) with variation
+- [ ] Jacob to audition at /crumple-zone/audition/ and send picks; swap in his choices
+- [ ] Diesel trucks (Summit HD) use the V8 for now: no diesel recording in the library yet
+
 ## Done In 0.9.18 (Viper Sedan, Dec 18, 2026)
 - [x] Viper Sedan added as a car (asked for through the Car artifact session)
 - [ ] Jacob to drive it on the iPad (54 meshes is more than the roster's ~10; fine for one player car, watch the Frame Counter)
@@ -13,7 +20,7 @@ real damage, deep customization and sharp models. Smooth play on the iPad comes 
 - [x] Tyres no longer sink into the road (wheel size and road height in the physics)
 - [x] Quicker iPad slide steering
 - [x] Damage meter bouncing / bottom cut off on the iPad: Home Screen stretch limited to phones (0.9.19); Jacob confirmed fixed on the iPad (Dec 18)
-- [ ] Heavier crash sounds from the library (Torturing Metal, Metal Hit Sweeteners, Glass, DavidDumais car destruction), audition page for Jacob
+- [x] Heavier crash sounds from the library (Torturing Metal, Metal Hit Sweeteners, Glass, DavidDumais car destruction), audition page for Jacob (0.11.0 sound overhaul)
 - [x] In-car Dashboard camera from each model's own interior (0.9.22)
 - [ ] Jacob to tune the Dashboard view with ?tune and send Copy Values; bake them in (first look: LCT 3000 trucks show little dash, Lolita's left pillar is close)
 

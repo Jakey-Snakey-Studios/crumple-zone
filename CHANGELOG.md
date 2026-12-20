@@ -2,6 +2,15 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.11.0 — 2026-12-20 · Sound Overhaul
+Jacob: "The sounds all need a rework. real crashes, real engines, real gear changes. it needs an overhaul."
+- Real engines per car class, all recorded: Audi Q2 for economy fours, Citroen DS3 WRC for turbo fours and rally cars, Audi Quattro for fives and sixes, Corvette Z06 for muscle V8s and trucks, Ferrari 458 for exotic V8s, Porsche Carrera GT for V10s and V12s. EVs keep the Ford Puma Rally1 motor.
+- Each engine now has on-throttle and off-throttle recordings at four or five points across the rev range, crossfaded by rpm and by how hard you press. Lifting off sounds like lifting off, not just quieter.
+- Real gear changes: the Quattro's gear stick clunks into every gear, and flat-out upshifts add a recorded shift (rally crack, Ferrari bark or the Quattro's onboard shift); turbo cars dump the blow-off valve.
+- Crashes graded by how hard you hit: a panel dent, a heavy hit, then a metal crunch built from real car-body recordings, with scrap and debris raining down on the biggest ones. Glass has a real windscreen shatter. Each plays at a slightly different pitch and never the same one twice in a row.
+- Phones load only the engine of the car you are driving (about 230 KB), the rest when you switch cars.
+- Sound Audition page for picking favourites: https://jakey-snakey-studios.github.io/crumple-zone/audition/
+
 ## 0.10.0 — 2026-12-20 · Controller Support
 Jacob: "I couldn't get Crumple Zone to work with the controller." The game had no controller code at all; now it plays start to finish on an Xbox or PlayStation pad.
 - Driving: RT gas and LT brake are pressure-sensitive (hold LT when stopped to back up), the left stick steers smoothly, A is the E-Brake, B recovers, X honks while held, Y changes camera, LB and RB shift down and up, L3 changes the cabin lights, R3 resets the view.

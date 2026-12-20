@@ -17,6 +17,11 @@ Engines and driving sounds (0.9.10), cut by tools/rec_audio.py:
 - Turbo blow-off: "Turbo spooling and blow off" by EwanPenman11, CC0 — https://freesound.org/s/659544/
 - Wind: 344 Audio, Elemental Palette Designed Vol. 1. Road roll: Justsoundeffects, Renault R4. Metal scrape: Mechanical Wave, Torturing Metal. Crash Lab press: BluezoneCorp, Steampunk Machines (all Sonniss GDC bundle, royalty free).
 
+Sound overhaul (0.11.0), cut by tools/snd_overhaul.py, all from the Sonniss GDC Game Audio Bundle (royalty free) unless noted:
+- Engines: Dramatic Cat, Audi Q2; Pole Position, Citroen DS3 WRC 2012, Audi Ur-Quattro 1983, Ferrari 458 2013, Porsche Carrera GT 2005 (and for the audition page: Justsoundeffects, Renault R4; Pole Position, Peugeot 205 T16 and McLaren 720S Spider; Bryan Gold, 1967 Corvette). V8: "Chevrolet Corvette Z06 - engine and exhaust sound" (Wikimedia Commons), CC BY 3.0.
+- Gear changes: Pole Position, Audi Ur-Quattro gear stick and onboard gearshifts, Citroen DS3 WRC and Ferrari 458 gearshifts.
+- Crashes and glass: Pole Position, The Metal Hit Sweeteners Library, The Plastic Textures Library and The Warfare 2 Library (RPG through a car roof); Mechanical Wave, Torturing Metal and Glass; DavidDumais, Explosion SFX Pack (car destruction).
+
 Sky lighting HDRIs (assets/hdri: city, sunset, night): pmndrs/assets on npm, CC0.
 
 ## Crash, Siren, Splash And Gear Sounds

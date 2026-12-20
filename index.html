@@ -727,7 +727,7 @@ const unitN=()=>S.set.units==='mph'?'mph':'km/h';
 let ac=null,mg=null,EA=null;
 function audio(){if(!S.set.sound)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.6;mg.connect(ac.destination);try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}loadSnd()}if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
 const SND={},SNDF=['shift','splash','impactMetal_heavy_000','impactMetal_heavy_001','impactMetal_heavy_002','impactMetal_medium_000','impactMetal_medium_001','impactMetal_light_000','impactGlass_heavy_000','impactGlass_heavy_001','ui_beep','ui_cash','horn','cheer','blowoff','press'];let sndL=0;
-function loadSnd(){if(sndL||!ac)return;sndL=1;buildCrash();engLoad();for(const f of SNDF)fetch('assets/snd/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(bf=>{SND[f]=bf}).catch(()=>{})}
+function loadSnd(){if(sndL||!ac)return;sndL=1;buildCrash();engLoad();xLoad();for(const f of SNDF)fetch('assets/snd/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(bf=>{SND[f]=bf}).catch(()=>{})}
 // crash sounds: recorded layers in three weights (light, medium, heavy)
 const CRB={light:[],medium:[],heavy:[]};let crbL=0;
 async function buildCrash(){if(crbL||!ac)return;crbL=1;const one=f=>fetch('assets/snd/'+f+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej)));
@@ -737,46 +737,77 @@ function playBuf(b,v,rate=1){if(!b||!ac||!S.set.sound)return;try{const s=ac.crea
 function samp(pre,v,rate=1){if(!ac||!S.set.sound)return 0;const L=SNDF.filter(f=>f.startsWith(pre)&&SND[f]);if(!L.length)return 0;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SND[pick(L)];s.playbackRate.value=rate*rnd(.85,1.1);g.gain.value=v;s.connect(g);g.connect(mg);s.start();return 1}catch(e){return 0}}
 function ui1(f,v,rate=1){if(!ac||!S.set.sound||!SND[f])return 0;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SND[f];s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(mg);s.start();return s}catch(e){return 0}}
 const uiClick=()=>{try{if(S.set.sound&&window.jssUiClick)jssUiClick()}catch(e){}};
+// recorded one-shots cut from the library by tools/snd_overhaul.py: gear stick clunks, upshifts (onboard Quattro, rally DS3, Ferrari 458),
+// and crash layers graded by weight: dent (panel thump), hit (heavy body hit), crunch (real car-body metal breaking), debris tails, glass
+const XS={"gear":6,"upq":4,"upr":3,"upf":3,"dent":4,"hit":4,"crunch":4,"debris":3,"glass":3},XB={},XL={};let xsL=0;
+function xLoad(){if(xsL||!ac)return;xsL=1;for(const k in XS)for(let i=0;i<XS[k];i++)fetch('assets/snd/x_'+k+'_'+i+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(bf=>{(XB[k]=XB[k]||[]).push(bf)}).catch(()=>{})}
+// one from the pool, never the same one twice in a row, at a slightly different pitch each time so repeats don't sound identical
+function xs(k,v,rate=1,dl=0,bus){const L=XB[k];if(!L||!L.length||!ac||!S.set.sound)return 0;let i=M.floor(M.random()*L.length);if(L.length>1&&i===XL[k])i=(i+1)%L.length;XL[k]=i;
+ try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=rate*rnd(.93,1.07);g.gain.value=v;s.connect(g);g.connect(bus||mg);s.start(ac.currentTime+dl);return 1}catch(e){return 0}}
+let crT=0,crV=0;
+// impact grading by closing speed (m/s): under 6 a dent, 6 to 9 a heavy thump, 9 to 14 a heavy hit, over 14 a metal crunch with debris
+function crash(sp){if(!ac)return;const t=ac.currentTime;if(t-crT<.07&&sp<=crV)return;crT=t;crV=sp;const n=clamp((sp-2.5)/20,0,1);
+ if(sp<6){if(!xs('dent',.3+n*1.6,rnd(.95,1.12))){const L=CRB.light;if(L.length)playBuf(pick(L),.22+n,rnd(.85,1));else samp('impactMetal_light',.3+n,.8)}return}
+ if(sp<9){xs('dent',.6,rnd(.85,.98));xs('hit',.25+n*.9,rnd(1.02,1.15));return}
+ if(sp<14){xs('hit',.55+n*.6,rnd(.9,1.05));xs('dent',.35,rnd(.8,.9));const L=CRB.medium;if(L.length)playBuf(pick(L),.25,rnd(.9,1.05));return}
+ xs('crunch',.6+n*.45,rnd(.9,1.04));xs('hit',.45,rnd(.82,.95));const L=CRB.heavy;if(L.length)playBuf(pick(L),.3,rnd(.9,1.05));if(sp>17)xs('debris',.25+n*.3,rnd(.9,1.1),.12)}
 const sfx={
- crunch:v=>{v=clamp(v,0,1);const L=CRB[v>.55?'heavy':'medium'];if(L.length)playBuf(pick(L),.5+v*.55,rnd(.9,1.06));samp(v>.45?'impactMetal_heavy':'impactMetal_medium',(L.length?.22:.5)+v*.35,.72+v*.15)},
- thud:v=>{v=clamp(v,0,1);const L=CRB.light;if(L.length)playBuf(pick(L),.22+v*.4,rnd(.85,1));else samp('impactMetal_light',.2+v*.5,.8)},
- glass:()=>{samp('impactGlass',.8)},
+ crunch:(v=.8)=>{crash(9+clamp(v,0,1.5)*13)},
+ thud:v=>{crash(2.5+clamp(v,0,1)*6.4)},
+ glass:()=>{if(!xs('glass',.75,rnd(.95,1.08)))samp('impactGlass',.8);else samp('impactGlass',.3)},
  pop:()=>{samp('impactMetal_light',.5,1.4)},
- clang:()=>{const L=CRB.heavy.length?CRB.heavy:CRB.medium;if(L.length)playBuf(pick(L),.5,rnd(.66,.78));else samp('impactMetal_heavy',.6,.7)},
+ clang:()=>{if(!xs('hit',.5,rnd(.7,.8))){const L=CRB.heavy.length?CRB.heavy:CRB.medium;if(L.length)playBuf(pick(L),.5,rnd(.66,.78));else samp('impactMetal_heavy',.6,.7)}},
  beep:()=>ui1('ui_beep',.55),go:()=>ui1('ui_beep',.7,1.5),win:()=>ui1('cheer',.5),
  cash:()=>ui1('ui_cash',.45),click:()=>uiClick(),
- shift:()=>ui1('shift',.32,rnd(.92,1.08)),splash:()=>ui1('splash',.7)
+ shift:()=>ui1('shift',.32,rnd(.92,1.08)),splash:()=>ui1('splash',.7),
+ // a real gear change: the stick clunking into the next gate; flat-out upshifts add the engine cutting and the next gear biting
+ // (rally cars crack, exotics bark, the rest the Quattro's onboard shift), and turbo cars dump their blow-off valve
+ gear:(c,up,ta)=>{if(!ac||!S.set.sound)return;const cl=engCls(c.d);if(!xs('gear',.4,rnd(.9,1.1)))ui1('shift',.32,rnd(.92,1.08));
+  if(up&&ta>.6&&cl!=='ev'){xs(cl==='i4t'?'upr':cl==='v8x'||cl==='v10'?'upf':'upq',.3,cl==='v8'?.85:1,0,ac&&ENGB?ENGB:mg);if(c.d.turbo&&M.random()<.7)ui1('blowoff',.22,rnd(.95,1.05))}}
 };
 // driving beds: recorded tyre squeal, wind, road roll and metal scrape, looped from drive.wav (tools/rec_audio.py)
 const DRVI={"sk": [0.0, 1.2], "wi": [1.2, 0.84869], "rd": [2.04869, 1.5], "sc": [3.54869, 1.0]};let DRB=null,drbL=0;
 function drvLoad(){if(drbL||!ac)return;drbL=1;fetch('assets/snd/drive.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(x=>{DRB=x}).catch(()=>{drbL=0})}
 function loopBed(k,type,f,q){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),[o,d]=DRVI[k];s.buffer=DRB;s.loop=true;s.loopStart=o;s.loopEnd=o+d;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(mg);s.start(0,o+M.random()*d);return{g,fl}}
-// engine sound: recorded loops per engine type (tools/rec_audio.py): i4 Citroen DS3 WRC, i6 Audi Quattro, v8 Corvette Z06 (CC BY 3.0), v10 Porsche Carrera GT, ev Ford Puma Rally1 on its motor.
-// Each petrol engine has a low and a high loop labelled with the rpm it plays at its own pitch; the EV loop is labelled with its whine note in Hz.
-const ENGI={"i4": {"lo": [0, 27264, 1303], "hi": [27264, 17762, 4486]}, "i6": {"lo": [0, 27102, 1304], "hi": [27102, 17879, 4682]}, "v10": {"lo": [0, 27131, 1246], "hi": [27131, 17836, 4026]}, "v8": {"lo": [0, 51443, 1062], "hi": [51443, 23980, 5174]}, "ev": {"lo": [0, 30700, 254.3]}};const EB={};let ebL=0;
-function engLoad(){if(ebL||!ac)return;ebL=1;drvLoad();for(const k in ENGI)fetch('assets/snd/eng_'+k+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(x=>{const o={};for(const band in ENGI[k]){const[st,n,base]=ENGI[k][band],sr=x.sampleRate,f=sr/32000,bb=ac.createBuffer(1,M.round(n*f),sr);bb.copyToChannel(x.getChannelData(0).subarray(M.round(st*f),M.round((st+n)*f)),0);o[band]={buf:bb,base}}EB[k]=o}).catch(()=>{})}
-function engKind(d){return d.cyl>=10?'v10':d.cyl>=8?'v8':d.cyl>=6?'i6':'i4'}
+// engine sound: recorded loops per car class (tools/snd_overhaul.py), each class a set of on-load loops (accelerating) and off-load
+// loops (lifting, coasting) across the rev range, labelled with the rpm they play at their own pitch. The engine crossfades
+// between the two loops either side of the current rpm and between on and off load by the throttle, like a racing game.
+//  i4 Audi Q2 (economy), i4t Citroen DS3 WRC (turbo fours), i6 Audi Quattro (fives and sixes), v8 1967 Corvette (muscle, trucks),
+//  v8x Ferrari 458 (exotic V8s), v10 Porsche Carrera GT (V10s, V12s). EV: the Ford Puma Rally1 on its motor (tools/rec_audio.py).
+const ENG2={"i4":{"on":[[0,15692,1224],[15692,15400,2161],[31092,15677,3103],[46769,15867,5486]],"off":[[62636,16810,1294],[79446,17506,2852],[96952,17557,5249]]},"i4t":{"on":[[0,15646,1104],[15646,15904,2233],[31550,15753,3778],[47303,15877,7135]],"off":[[63180,17376,1271],[80556,17450,3081],[98006,17430,5232]]},"i6":{"on":[[0,15436,1095],[15436,15793,2286],[31229,15971,3799],[47200,15808,5781]],"off":[[63008,17017,1309],[80025,17513,3114],[97538,17385,4329]]},"v8":{"on":[[0,15776,1065],[15776,15954,2377],[31730,15816,3672],[47546,15942,4787]],"off":[[63488,17475,1291],[80963,17366,2847],[98329,17536,3750]]},"v8x":{"on":[[0,15847,1090],[15847,16035,2275],[31882,15906,3772],[47788,15998,5611],[63786,15975,7331]],"off":[[79761,17298,1304],[97059,17545,3009],[114604,17571,5218]]},"v10":{"on":[[0,15932,1326],[15932,15894,2029],[31826,16038,3759],[47864,15979,7882]],"off":[[63843,17541,1313],[81384,17579,3124],[98963,17355,5111]]}},EB2={},eb2L={};
+const ENGI={"ev": {"lo": [0, 30700, 254.3]}};const EB={};let ebL=0;
+function engCls(d){if(d.ev)return'ev';const c=d.cyl||4;return c>=10?'v10':c>=8?(d.rpmMax>=7000?'v8x':'v8'):c>=5?'i6':(d.turbo||d.rpmMax>=7400)?'i4t':'i4'}
+function engLoad2(k){if(eb2L[k]||!ac||!ENG2[k])return;eb2L[k]=1;fetch('assets/snd/e_'+k+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(x=>{const sr=x.sampleRate,f=sr/32000,cut=([st,n,rpm])=>{const bb=ac.createBuffer(1,M.round(n*f),sr);bb.copyToChannel(x.getChannelData(0).subarray(M.round(st*f),M.round((st+n)*f)),0);return{buf:bb,rpm}};EB2[k]={on:ENG2[k].on.map(cut),off:(ENG2[k].off.length?ENG2[k].off:ENG2[k].on.slice(0,1)).map(cut)}}).catch(()=>{eb2L[k]=0})}
+function engLoad(){if(ebL||!ac)return;ebL=1;drvLoad();for(const k in ENGI)fetch('assets/snd/eng_'+k+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(x=>{const o={};for(const band in ENGI[k]){const[st,n,base]=ENGI[k][band],sr=x.sampleRate,f=sr/32000,bb=ac.createBuffer(1,M.round(n*f),sr);bb.copyToChannel(x.getChannelData(0).subarray(M.round(st*f),M.round((st+n)*f)),0);o[band]={buf:bb,base}}EB[k]=o}).catch(()=>{});
+ try{if(typeof SES!=='undefined'&&SES&&SES.player)engLoad2(engCls(SES.player.d))}catch(e){}}
+function engKind(d){return engCls(d)}
+// equal-power weights for a set of loops labelled by rpm: the two either side of rpm share it, the rest are silent
+function bandW(L,rpm){const n=L.length,w=new Array(n).fill(0);if(n===1){w[0]=1;return w}const lr=M.log(rpm);if(lr<=M.log(L[0].rpm)){w[0]=1;return w}if(lr>=M.log(L[n-1].rpm)){w[n-1]=1;return w}
+ for(let j=0;j<n-1;j++){const a=M.log(L[j].rpm),b=M.log(L[j+1].rpm);if(lr>=a&&lr<=b){const x=(lr-a)/(b-a);w[j]=M.cos(x*M.PI/2);w[j+1]=M.sin(x*M.PI/2);break}}return w}
 // engine sound goes through a 'cabin' bus: quieter and muffled, as if heard from inside the car
 let ENGB=null;function engBus(){if(ENGB)return ENGB;const g=ac.createGain();g.gain.value=.5;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300;lp.Q.value=.5;const ls=ac.createBiquadFilter();ls.type='lowshelf';ls.frequency.value=180;ls.gain.value=3;g.connect(lp);lp.connect(ls);ls.connect(mg);return ENGB=g}
 function engVoice(c){const d=c.d,V={car:c};const out=ac.createGain();out.gain.value=0;out.connect(engBus());V.out=out;
- const kind=d.ev?'ev':engKind(d),E=EB[kind];V.kind=kind;V.ok=!!E;if(!E)return V;
- const mk=band=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=E[band].buf;s.loop=true;g.gain.value=0;s.connect(g);s.start(0,M.random()*s.buffer.duration);return{s,g,base:E[band].base}};
- if(d.ev){const m=mk('lo'),hp=ac.createBiquadFilter();hp.type='highshelf';hp.frequency.value=2500;hp.gain.value=-6;m.g.connect(hp);hp.connect(out);Object.assign(V,{ev:1,m});return V}
- const lo=mk('lo'),hi=mk('hi'),pre=ac.createGain(),lp=ac.createBiquadFilter();lo.g.connect(pre);hi.g.connect(pre);pre.connect(lp);lp.connect(out);lp.type='lowpass';lp.Q.value=.7;
- Object.assign(V,{lo,hi,pre,lp,tbT:0});return V}
-function engDrop(V){if(!V)return;try{V.out.gain.setTargetAtTime(0,ac.currentTime,.05);const st=x=>{try{x.stop(ac.currentTime+.3)}catch(e){}};if(V.m)st(V.m.s);if(V.lo){st(V.lo.s);st(V.hi.s)}}catch(e){}}
+ if(d.ev){const E=EB.ev;V.kind='ev';V.ok=!!E;if(!E)return V;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=E.lo.buf;s.loop=true;g.gain.value=0;s.connect(g);s.start(0,M.random()*s.buffer.duration);
+  const hp=ac.createBiquadFilter();hp.type='highshelf';hp.frequency.value=2500;hp.gain.value=-6;g.connect(hp);hp.connect(out);Object.assign(V,{ev:1,m:{s,g,base:E.lo.base}});return V}
+ const kind=engCls(d),E=EB2[kind];V.kind=kind;V.ok=!!E;if(!E){engLoad2(kind);return V}
+ const pre=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;pre.connect(lp);lp.connect(out);
+ const mk=o=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=o.buf;s.loop=true;g.gain.value=0;s.connect(g);g.connect(pre);s.start(0,M.random()*s.buffer.duration);return{s,g,rpm:o.rpm}};
+ Object.assign(V,{on:E.on.map(mk),off:E.off.map(mk),pre,lp,tbT:0,ld:0});return V}
+function engDrop(V){if(!V)return;try{V.out.gain.setTargetAtTime(0,ac.currentTime,.05);const st=x=>{try{x.stop(ac.currentTime+.3)}catch(e){}};if(V.m)st(V.m.s);if(V.on)for(const x of V.on.concat(V.off))st(x.s)}catch(e){}}
 function engAudio(c,on){if(!ac)return;try{if(!EA)EA={B:null,V:null,lastTh:0};if(!EA.B&&DRB)EA.B={sk:loopBed('sk','bandpass',1150,.7),wi:loopBed('wi','lowpass',1500,.7),sc:loopBed('sc','highpass',300,.7),rd:loopBed('rd','lowpass',500,.7)};
  const t=ac.currentTime,k=.05,B=EA.B;
  if(!on||!c||!S.set.sound){if(B)for(const n of[B.sk.g,B.wi.g,B.sc.g,B.rd.g])n.gain.setTargetAtTime(0,t,.08);if(EA.V){engDrop(EA.V);EA.V=null}return}
- if(!EA.V||EA.V.car!==c||!!EA.V.ev!==!!c.d.ev||(!EA.V.ok&&EB[c.d.ev?'ev':engKind(c.d)])){engDrop(EA.V);EA.V=engVoice(c)}
+ if(!EA.V||EA.V.car!==c||!!EA.V.ev!==!!c.d.ev||(!EA.V.ok&&(c.d.ev?EB.ev:EB2[engCls(c.d)]))){engDrop(EA.V);EA.V=engVoice(c)}
  const V=EA.V,d=c.d,e=c.e,th=c.dead?0:c.thrA,sp=M.hypot(c.v.x,c.v.y,c.v.z),rf=e.rpm/d.rpmMax;
  if(!V.ok){}
  else if(V.ev){const mh=M.max(.5,e.rpm/60),P=c.dead?0:(c.evP||0),ld=M.min(1,M.abs(P)),regen=P<0,mv=M.min(1,sp/3);
   V.m.s.playbackRate.setTargetAtTime(clamp(mh*8/V.m.base,.3,3),t,.03);V.m.g.gain.setTargetAtTime(c.dead?0:mv*(.35+ld*(regen?.6:.9)),t,k);V.out.gain.setTargetAtTime(.6,t,.05)}
- else{const rpm=M.max(600,e.rpm),x=clamp(M.log(rpm/V.lo.base)/M.log(V.hi.base/V.lo.base),0,1);V.lo.s.playbackRate.setTargetAtTime(rpm/V.lo.base,t,.025);V.hi.s.playbackRate.setTargetAtTime(rpm/V.hi.base,t,.025);
-  V.lo.g.gain.setTargetAtTime(M.cos(x*M.PI/2),t,.04);V.hi.g.gain.setTargetAtTime(M.sin(x*M.PI/2),t,.04);
-  V.pre.gain.setTargetAtTime(.6+th*.6+rf*.25,t,k);V.lp.frequency.setTargetAtTime(700+th*4000+rpm*.5,t,k);
-  V.out.gain.setTargetAtTime(c.dead?0:(.09+th*.1+rf*.05)*(e.shift>0?.55:1),t,.03);
+ else{const rpm=M.max(650,e.rpm),sh=e.shift>0,tgt=c.dead?0:sh?0:M.pow(th,.7);V.ld+=(tgt-V.ld)*(tgt>V.ld?.35:.22);const ld=V.ld,
+  wOn=bandW(V.on,rpm),wOff=bandW(V.off,rpm),gOn=M.sin(ld*M.PI/2),gOff=M.cos(ld*M.PI/2)*.62;
+  V.on.forEach((L,j)=>{L.s.playbackRate.setTargetAtTime(clamp(rpm/L.rpm,.3,3.5),t,.02);L.g.gain.setTargetAtTime(wOn[j]*gOn,t,.035)});
+  V.off.forEach((L,j)=>{L.s.playbackRate.setTargetAtTime(clamp(rpm/L.rpm,.3,3.5),t,.02);L.g.gain.setTargetAtTime(wOff[j]*gOff,t,.035)});
+  V.pre.gain.setTargetAtTime(.75+ld*.35+rf*.2,t,k);V.lp.frequency.setTargetAtTime(1200+ld*3800+rpm*.45,t,k);
+  V.out.gain.setTargetAtTime(c.dead?0:(.1+ld*.07+rf*.05),t,.03);
   // turbo cars: recorded blow-off when you lift off at high rpm
   if(d.turbo&&EA.lastTh>.5&&th<.2&&rf>.4&&t>V.tbT){ui1('blowoff',.3,rnd(.95,1.05));V.tbT=t+1.5}}
  EA.lastTh=th;
@@ -2098,8 +2129,8 @@ function engineForce(c,dt){const d=c.d,e=c.e;if(d.ev)return evForce(c,dt);heatSt
  // and it drops gears to keep the engine in its power band when you slow down or press harder
  c.thrS=(c.thrS||0)+(c.thr-(c.thrS||0))*M.min(1,dt*3);
  if(c.auto&&g>0&&e.cool<=0){const ta=M.min(1,M.max(c.thrS,c.thr)),up=d.rpmMax*(.5+.42*ta),dn=d.rpmMax*(.27+.3*ta);
-  if(g<d.gears.length&&c.grounded>=2&&wrpm>up&&wrpm*d.gears[g]/d.gears[g-1]>1300){e.g++;e.shift=(ta>.7?.14:.22)*(d.shK||1);e.cool=.7;if(c.player){sfx.shift();buzz(1)}}
-  else if(g>1){const lower=wrpm*d.gears[g-2]/d.gears[g-1];if(wrpm<dn&&lower<d.rpmMax*.9){e.g--;e.shift=.12*(d.shK||1);e.cool=.5;if(c.player){sfx.shift();buzz(1)}}}}
+  if(g<d.gears.length&&c.grounded>=2&&wrpm>up&&wrpm*d.gears[g]/d.gears[g-1]>1300){e.g++;e.shift=(ta>.7?.14:.22)*(d.shK||1);e.cool=.7;if(c.player){sfx.gear(c,1,ta);buzz(1)}}
+  else if(g>1){const lower=wrpm*d.gears[g-2]/d.gears[g-1];if(wrpm<dn&&lower<d.rpmMax*.9){e.g--;e.shift=.12*(d.shK||1);e.cool=.5;if(c.player){sfx.gear(c,0,ta);buzz(1)}}}}
  return F}
 function evForce(c,dt){const d=c.d,e=c.e;if(e.g>1)e.g=1;const g=e.g,tot=(g<0?(d.rev||3.3):d.gears[0])*c.fd,wrpm=M.abs(c.vlDrv)/d.R*tot*9.549;e.lim=0;
  if(c.dead){e.rpm=lerp(e.rpm,0,clamp(dt*3,0,1));c.evP=0;return 0}e.rpm=lerp(e.rpm,wrpm,clamp(dt*30,0,1));
@@ -2978,7 +3009,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.10.0',VERSION_TAG='Alpha';
+const VERSION='0.11.0',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3300,7 +3331,7 @@ function boot(){$('load').textContent='Loading cars and buildings… 0%';
  Promise.all([loadAll(f=>{$('load').textContent='Loading cars and buildings… '+M.round(f*100)+'%'}),loadTex(),loadMZH()]).then(()=>{$('load').textContent='Building the island…';return new Promise(r=>setTimeout(r,30))}).then(()=>{
   buildWorld();buildProps();shadowTrim();meshyStreet().catch(e=>console.error('meshy',e));initFx();for(let k=0;k<CBN;k++)try{applyDesign(k)}catch(e){console.error(e)}thumbs();resize();applyCtl();toTitle();renderer.compile(scene,cam);warmGPU();loadBaked();prefetchCars();$('tPlay').disabled=false;$('tPlay').querySelector('b').textContent='Play';$('load').textContent='';window.__bootGo&&window.__bootGo();requestAnimationFrame(frame)}).catch(e=>{window.__bootGo&&window.__bootGo();$('load').textContent='Error: '+e.message;console.error(e)})}
 boot();
-window.__cz={ROADK,deform0,wheelClear,GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
+window.__cz={ROADK,deform0,wheelClear,GMEM,buildCar,CFGS,sbSet:v=>{SBON=v},snd:()=>({inp,startSession,SES:()=>SES,EA:()=>EA,ac,mg,S,CARS,EB2,XB,EB,sfx,engCls,engLoad2,engAudio,audio,crash}),warmCrash,warmGone,CITY,PATHS,hwD,placeCar,LODS,PK,PKA,STAT,sampleL,toW,inStatic,recover,boxHit,TILT,ground,applyCfg,lodUpd,probe,tpl,ensureModel,thumbOne,BIGT,RAD,MODELS,mkAI,cam,renderer,scene,THREE,sim:(n)=>{for(let i=0;i<n;i++){if(SES)simStep(DT);if(i%2&&SES)frameUpd(2*DT)}},show,applyCtl,get SES(){return SES},S,inp,kb,startSession,garage,results,PR,CARS,setCam:m=>{camModeCur=m;snapCam=1},PATHS,ground};
 </script>
 <style id="polish">
 /* title: BeamNG-style left menu over the live scene */

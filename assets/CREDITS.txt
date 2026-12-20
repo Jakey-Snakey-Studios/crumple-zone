@@ -68,3 +68,4 @@ Countdown beep and cash sound: Sonniss GDC game audio bundle (royalty-free), sha
 Engines (0.9.10): recorded. Citroen DS3 WRC, Audi Ur-Quattro, Porsche Carrera GT and Ford Puma Rally1 (Pole Position, Sonniss GDC bundle); V8 Corvette Z06 (Wikimedia Commons, CC BY 3.0). Driving beds and turbo blow-off: see CREDITS.md.
 
 Viper Sedan (m_viper): modelled in-house for Jakey Snakey Studios in Blender (Dec 15, 2026). Material textures from ambientCG (CC0).
+Sound overhaul (0.11.0): engines from Audi Q2 (Dramatic Cat), Citroen DS3 WRC, Audi Ur-Quattro, Ferrari 458 and Porsche Carrera GT (Pole Position), V8 Corvette Z06 (Wikimedia Commons, CC BY 3.0). Gear changes from Pole Position's Audi Ur-Quattro, Citroen DS3 WRC and Ferrari 458. Crashes and glass from Pole Position (Metal Hit Sweeteners, Plastic Textures, Warfare 2), Mechanical Wave (Torturing Metal, Glass) and DavidDumais (Explosion SFX Pack). All Sonniss GDC bundle, royalty free.

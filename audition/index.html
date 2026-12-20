@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crumple Zone Sound Audition</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#16181b;--pan:#22262b;--pan2:#2e343a;--ink:#f1ece1;--mut:#a3abb3;--red:#e3261b;--cash:#8fdc6a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;padding:20px max(16px,env(safe-area-inset-left)) 60px}
+h1,h2,h3{font-family:"Titillium Web",sans-serif;font-weight:900;margin:0}h1{font-size:30px;letter-spacing:.5px}h1 span{color:var(--red)}
+h2{font-size:21px;margin:30px 0 4px;border-bottom:2px solid var(--red);padding-bottom:4px}p.lead{color:var(--mut);margin:6px 0 0;max-width:760px}.note{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{background:var(--pan);border-radius:10px;padding:12px;border:2px solid transparent}.card.pick{border-color:var(--cash)}
+.card h3{font-size:16px}.card .src{color:var(--mut);font-size:13px;margin:2px 0 8px}.row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:700 14px "Titillium Web",sans-serif;background:var(--pan2);color:var(--ink);border:0;border-radius:7px;padding:8px 12px;cursor:pointer}
+button.play:hover,button.on{background:var(--red)}button.pk{background:transparent;border:1px solid var(--mut);color:var(--mut)}.card.pick button.pk{background:var(--cash);color:#111;border-color:var(--cash)}
+.tag{display:inline-block;font-size:12px;background:var(--pan2);border-radius:4px;padding:1px 6px;margin-left:6px;color:var(--cash)}
+#out{position:sticky;bottom:10px;margin-top:24px;background:var(--pan);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#out span{color:var(--mut);font-size:14px;flex:1}
+</style></head><body>
+<h1>Crumple Zone <span>Sound Audition</span></h1>
+<p class="lead">Every sound here is a real recording from the Game Assets library. The ones marked In Game are what 0.11.0 plays now. Tap Pick on the ones you like best in each group, then Copy My Picks and paste them to Claude.</p>
+<div id="app"></div>
+<div id="out"><span id="sum">No picks yet.</span><button id="copy">Copy My Picks</button></div>
+<script>
+const E='snd/',X='../assets/snd/';
+const G=[
+ {h:'Engines',n:'Each clip revs from idle to near the redline on the throttle, then lifts and coasts back down, crossfading the recorded loops the way the game does.',one:true,items:[]},
+];
+const ENG=[
+ ['i4','Economy Fours','City cars, hatchbacks, small SUVs',[['Audi Q2','Onboard exhaust, revs up and down'],['Renault R4','Engine bay mic, driving through the gears']]],
+ ['i4t','Turbo Fours','Hot hatches, rally cars, turbo roadsters',[['Citroen DS3 WRC','Onboard exhaust ramps'],['Peugeot 205 T16','Group B, onboard engine ramps']]],
+ ['i6','Fives And Sixes','Sedans, sports coupes, turbo sixes',[['Audi Quattro','Onboard, driving through the gears'],['Audi Quattro Steady','Onboard cabin mic, steady revs']]],
+ ['v8','Muscle V8','Muscle cars, pickups, police cars, trucks',[['Corvette Z06','Engine and exhaust run-up'],['1967 Corvette','Intake mic, hot lap']]],
+ ['v8x','Exotic V8','Supercars and high-revving V8s',[['Ferrari 458','Straight pipes, onboard exhaust ramps'],['McLaren 720S','Twin turbo, onboard exhaust ramps']]],
+ ['v10','V10 And V12','The Redline, Goblin V12 and other ten and twelve cylinder cars',[['Porsche Carrera GT','Onboard engine, fast drive']]],
+];
+const ONE=[
+ ['Gear Changes','The stick clunking into the next gear plays on every shift. Flat-out upshifts add a real shift from one of the three recordings below.',[
+  ['gear','Gear Stick Clunk','Audi Quattro gear stick, engine mic',6],['upq','Upshift: Quattro Onboard','Fives, sixes, V8s and economy cars',4],['upr','Upshift: Rally Crack','DS3 WRC pass-by, turbo fours',3],['upf','Upshift: Ferrari Bark','Ferrari 458 pass-by, exotic V8s and V10s',3],['blowoff','Turbo Blow-Off','Turbo cars when you lift',0,'blowoff.mp3']]],
+ ['Crashes','Graded by how hard you hit: a dent under about 20 km/h, heavy hits up to about 50, a metal crunch above that, with debris raining down on the biggest ones. Each plays at a slightly different pitch and never the same one twice in a row.',[
+  ['dent','Light Dent','Oil barrel hit over a sewer pipe thump',4],['hit','Heavy Hit','Barrel, iron hammer and toolbox clatter',4],['crunch','Metal Crunch','Real car-body hits: a round through a car roof, a car being wrecked, metal impact',4],['debris','Debris','Scrap metal rattle, toolbox spill',3],['glass','Glass','Glass break hit, windscreen shatter',3]]],
+];
+const app=document.getElementById('app'),picks=JSON.parse(localStorage.czAud||'{}');let cur=null,curB=null;
+function play(src,b){if(cur){cur.pause();curB&&curB.classList.remove('on');if(curB===b){cur=null;curB=null;return}}cur=new Audio(src);curB=b;b.classList.add('on');cur.onended=()=>{b.classList.remove('on');cur=null;curB=null};cur.play()}
+function card(id,title,src,clips,inGame){const c=document.createElement('div');c.className='card'+(picks[id]?' pick':'');
+ c.innerHTML=`<h3>${title}${inGame?'<span class="tag">In Game</span>':''}</h3><div class="src">${src}</div><div class="row"></div>`;const r=c.querySelector('.row');
+ clips.forEach((s,i)=>{const b=document.createElement('button');b.className='play';b.textContent=clips.length>1?'Play '+(i+1):'Play';b.onclick=()=>play(s,b);r.appendChild(b)});
+ const p=document.createElement('button');p.className='pk';p.textContent='Pick';p.onclick=()=>{picks[id]=!picks[id];if(!picks[id])delete picks[id];localStorage.czAud=JSON.stringify(picks);c.classList.toggle('pick',!!picks[id]);sum()};r.appendChild(p);return c}
+let h=document.createElement('h2');h.textContent='Engines';app.appendChild(h);let n=document.createElement('p');n.className='note';n.textContent=G[0].n;app.appendChild(n);
+for(const[k,name,who,srcs]of ENG){const h3=document.createElement('h3');h3.style.margin='14px 0 6px';h3.innerHTML=`${name} <span style="color:var(--mut);font-weight:500;font-size:14px">· ${who}</span>`;app.appendChild(h3);
+ const g=document.createElement('div');g.className='grid';srcs.forEach(([t,s],i)=>g.appendChild(card('eng '+name+': '+t,t,s,[E+'eng_'+k+'_'+i+'.mp3'],i===0)));app.appendChild(g)}
+for(const[title,note,items]of ONE){h=document.createElement('h2');h.textContent=title;app.appendChild(h);n=document.createElement('p');n.className='note';n.textContent=note;app.appendChild(n);
+ const g=document.createElement('div');g.className='grid';for(const[k,t,s,cnt,file]of items){const clips=file?[X+file]:Array.from({length:cnt},(_,i)=>X+'x_'+k+'_'+i+'.mp3');g.appendChild(card(title+': '+t,t,s,clips,true))}app.appendChild(g)}
+function sum(){const k=Object.keys(picks);document.getElementById('sum').textContent=k.length?k.join(' · '):'No picks yet.'}sum();
+document.getElementById('copy').onclick=async()=>{const t='Crumple Zone sound picks: '+(Object.keys(picks).join('; ')||'none');try{await navigator.clipboard.writeText(t);document.getElementById('copy').textContent='Copied'}catch(e){prompt('Copy this:',t)}};
+</script></body></html>
