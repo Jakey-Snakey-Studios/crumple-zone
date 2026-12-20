@@ -2482,7 +2482,8 @@ let LHOLD=0,ldTok=0,tipT2=0;
 function ldInfo(o){const m=o.mode;if(m==='free'){const sp=SPOTS[o.spot||0];return{name:sp.n,mode:'Free Roam',art:sp.n}}
  if(m==='crash')return{name:'Crash Lab',mode:'Destruction Stations',art:'Crash Lab'};if(m==='derby')return{name:'Derby Arena',mode:'Demolition Derby',art:'Derby Arena'};if(m==='jump')return{name:'Crash Lab',mode:'Big Air',art:'Big Air'};
  return{name:EVD[m]?EVD[m].name:'Crumple Zone',mode:'',art:''}}
-const artUrl=n=>'assets/shots/'+n.toLowerCase().replace(/[^a-z]+/g,'-')+'.jpg';
+/* (0.11.3) loading pictures: a pool per place (current cars, several camera angles); one is picked per place each launch so phones only decode ten */
+const SHOTN={"downtown":3,"highway":3,"midtown":3,"suburbs":3,"crash-lab-yard":3,"crash-lab":2,"docks":2,"hill-park":2,"derby-arena":2},ARTK={};const artUrl=n=>{const k=n.toLowerCase().replace(/[^a-z]+/g,'-'),c=SHOTN[k];if(!c)return'assets/shots/'+k+'.jpg';if(ARTK[k]===undefined)ARTK[k]=M.random()*c|0;return'assets/shots/'+k+'-'+ARTK[k]+'.jpg'};
 function loadShow(o){LHOLD=1;const I=ldInfo(o),l=$('czLoad');l.classList.remove('out','hide');l.classList.add('fade');$('clArt').style.backgroundImage=I.art?`url(${artUrl(I.art)})`:'';
  $('clName').textContent=I.name;$('clMode').textContent=(I.mode||'')+(o.tod&&o.tod!=='day'?' · '+(TOD[o.tod]?TOD[o.tod].n:o.tod):'')+(o.wet?' · Rain':'');$('clI').style.width='6%';$('clT').textContent='Loading';
  let k=M.random()*TIPS.length|0;$('clTip').textContent=TIPS[k];clearInterval(tipT2);tipT2=setInterval(()=>{k=(k+1)%TIPS.length;$('clTip').textContent=TIPS[k]},4500);
@@ -3016,7 +3017,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.11.2',VERSION_TAG='Alpha';
+const VERSION='0.11.3',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was

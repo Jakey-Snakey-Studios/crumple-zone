@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.11.3 — 2026-12-20 · New Loading Screens
+Jacob: update the loading screens with new images of new cars and various gameplay angles.
+- 23 new loading pictures taken in the game (was one per place, from Dec 12): three per place for Downtown, Midtown, Suburbs, Highway and the Crash Lab Yard, two for the Crash Lab, Docks, Hill Park and Derby Arena.
+- Today's cars (Metro LX, Sigil '07, Goblin V12, Palomino Special '67, MD '84 Armored, Urban '10 Enforcer, Phoenix 455 '71 and more) from new camera angles: low front, side tracking, high chase, aerial, rear three-quarter, and a crash through the cones in the Suburbs.
+- Each place picks one of its pictures every time you launch the game, so you see different ones; phones still only load ten pictures.
+- Big Air keeps its picture.
+
 ## 0.11.2 — 2026-12-20 · Engine Up, Gear Clunk Down, Tyres On Top Of The Road
 Jacob: "transmission change sound is too loud, engine is too quiet. road is clipping into the tires of all the cars"
 - Engines about twice as loud and less muffled; the gear change clunk, upshift and blow-off are about three times quieter, so they sit under the engine.
