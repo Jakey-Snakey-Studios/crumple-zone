@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.3 — 2026-12-20 · Jakey On The Real Wheel
+Jacob, Dec 20 (Duntov '57 screenshot): Jakey had his own steering wheel instead of the car's, and sat too far back.
+- Jakey now drives with each car's own steering wheel. It is found in the car's cabin, cut out of the dash, and turns as you steer; his extra wheel is gone.
+- He sits lined up behind that wheel, slid forward until his arms reach it, so he no longer sits behind the front seat (the Ace put him in the back row).
+- Tested on 12 cars: Duntov, Compact, Ace, APX, Maureen, Bokaroo, Tow Truck, Kiri '86, Lolita, Fairlane, Urban and Lightbody. A car with no wheel found keeps his own wheel.
+
 ## 0.13.2 — 2026-12-20 · Clear Glass
 Jacob, Dec 20: windows should be see-through so you can see Jakey driving.
 - Car windows are now clear, lightly tinted glass instead of near-black, so Jakey shows through the windscreen and side windows.

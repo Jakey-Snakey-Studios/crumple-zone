@@ -63,7 +63,7 @@ export async function loadJakey(loader, url) {
     /* opts: eye [x,y,z] car-local driver eye; fwd: +1 if the car faces +z, -1 if -z (or rotY: his turn about y, radians); scale: body scale;
        push: metres to move him forward; lift: metres up. Steer by setting D.wheel.rotation.z (radians, + = left) */
     place(car, o) {
-      const s = this.s = o.scale || 1.25; car.add(root); this.car = car;
+      const s = this.s = o.scale || 1.25; car.add(root); this.car = car; wheel.visible = true; this.wheel = spin; this.wheelGroup = wheel; this.wsrc = null; this.wheelInfo = null;
       root.scale.setScalar(s); root.rotation.set(0, o.rotY !== undefined ? o.rotY : o.fwd < 0 ? Math.PI : 0, 0); root.updateMatrix();
       const e = eye.clone().multiplyScalar(s).applyEuler(root.rotation);
       root.position.set(o.eye[0] - e.x, o.eye[1] - e.y + (o.lift || 0), o.eye[2] - e.z + (o.push || 0) * (o.fwd < 0 ? -1 : 1));
@@ -75,7 +75,7 @@ export async function loadJakey(loader, url) {
     },
     /* sit him in the car: hips on the seat found by a ray straight down under them, feet kept above the car's underside,
        head kept under the roof; no room = a slightly smaller Jakey. objs: the car's meshes, without him */
-    fitSeat(objs) {
+    fitSeat(objs, near) {
       const car = this.car, RC = new THREE.Raycaster();
       const loc = b => car.worldToLocal(this.bones[b].getWorldPosition(new V()));
       const ray = (p, y0, dir) => { RC.set(car.localToWorld(new V(p.x, y0, p.z)), new V(0, dir, 0).transformDirection(car.matrixWorld)); RC.far = 12; const h = RC.intersectObjects(objs, true)[0]; return h ? car.worldToLocal(h.point.clone()).y : null };
@@ -87,10 +87,10 @@ export async function loadJakey(loader, url) {
         const hd = loc('Head'), roof = ray(hd, 8, -1);
         const hi = roof === null ? 9 : roof - 0.05 - (hd.y + 0.2 * this.s);
         /* no room: shrink at most twice (0.88); after that his feet win, as the roof hides a tucked head but nothing hides a foot under the car */
-        if (lo <= hi || i === 2) {
+        if (lo <= hi || i === 2 || near !== undefined) {
           /* a car with no modelled seat: the ray finds the floor, so the cushion is taken as 30 cm above the underside */
           const cush = seat === null ? null : under === null ? seat : Math.max(seat, under + 0.3 * this.s);
-          const want = cush === null ? 0 : cush + FIT.hipSeat * this.s - hp.y, d = lo > hi ? lo : Math.min(Math.max(want, lo), hi);
+          const want = cush === null ? 0 : cush + FIT.hipSeat * this.s - hp.y; let d = lo > hi ? lo : Math.min(Math.max(want, lo), hi); if (near !== undefined) d = Math.min(Math.max(d, -near), near);
           root.position.y += d; root.updateMatrixWorld(true);
           return this.fitInfo = { seat, under, roof, d: +d.toFixed(3), s: +this.s.toFixed(3), tight: lo > hi ? 1 : 0 };
         }
@@ -98,8 +98,93 @@ export async function loadJakey(loader, url) {
       }
       return this.fitInfo;
     },
+    /* the car's own steering wheel (Jacob, Dec 20: "he has his own steering wheel instead of being connected to the wheel and the interior"):
+       find the ring-shaped piece of the cabin mesh near where his hands reach, cut it out of the car mesh into its own turning piece,
+       and line Jakey up behind it. Returns false (keeping his own wheel) when the car has no such piece. objs: the car's meshes, without him */
+    useCarWheel(objs) {
+      const car = this.car; car.updateMatrixWorld(true); root.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(car.matrixWorld).invert(), M4 = new THREE.Matrix4(), v = new V();
+      const exp = car.worldToLocal(wheel.getWorldPosition(new V())), fw = new V(0, 0, 1).applyQuaternion(root.quaternion), lat = new V(1, 0, 0).applyQuaternion(root.quaternion);
+      const comps = [], seen = new Set();
+      for (const top of objs) top.traverse(o => {
+        if (!o.isMesh || seen.has(o) || !o.geometry || !o.geometry.index || !o.geometry.attributes.position || o.isInstancedMesh || o.isSkinnedMesh) return; seen.add(o);
+        const g = o.geometry, P = g.attributes.position, I = g.index.array, n = P.count; M4.multiplyMatrices(inv, o.matrixWorld);
+        const L = new Float32Array(n * 3); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M4); L[i * 3] = v.x; L[i * 3 + 1] = v.y; L[i * 3 + 2] = v.z }
+        const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+        const f = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a] } return a };
+        const key = new Map(); for (let i = 0; i < n; i++) { const k = Math.round(L[i * 3] * 500) + ',' + Math.round(L[i * 3 + 1] * 500) + ',' + Math.round(L[i * 3 + 2] * 500), j = key.get(k); if (j === undefined) key.set(k, i); else par[f(i)] = f(j) }
+        const tris = [];
+        for (let t = 0; t < I.length / 3; t++) { const a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2];
+          v.set((L[a * 3] + L[b * 3] + L[c * 3]) / 3, (L[a * 3 + 1] + L[b * 3 + 1] + L[c * 3 + 1]) / 3, (L[a * 3 + 2] + L[b * 3 + 2] + L[c * 3 + 2]) / 3).sub(exp);
+          const vf = v.dot(fw); if (Math.abs(v.dot(lat)) > 0.45 || vf > 1.0 || vf < -0.5 || Math.abs(v.y) > 0.45) continue;
+          par[f(a)] = f(b); par[f(a)] = f(c); tris.push(t) }
+        const C = new Map();
+        for (const t of tris) { const r = f(I[t * 3]); let q = C.get(r); if (!q) C.set(r, q = { o, L, I, tris: [], vs: new Set(), mn: new V(9, 9, 9), mx: new V(-9, -9, -9) }); q.tris.push(t);
+          for (let k = 0; k < 3; k++) { const i = I[t * 3 + k]; q.vs.add(i); v.fromArray(L, i * 3); q.mn.min(v); q.mx.max(v) } }
+        for (const q of C.values()) { q.c = q.mn.clone().add(q.mx).multiplyScalar(0.5); q.sz = q.mx.clone().sub(q.mn); comps.push(q) }
+      });
+      /* its axis: the direction a piece's points spread least (principal axes), turned toward the driver */
+      const tmp = new V();
+      const axis = q => { const pts = [...q.vs].map(i => new V().fromArray(q.L, i * 3)), mu = new V(); for (const p of pts) mu.add(p); mu.multiplyScalar(1 / pts.length);
+        const Cv = [0, 0, 0, 0, 0, 0]; for (const p of pts) { const x = p.x - mu.x, y = p.y - mu.y, z = p.z - mu.z; Cv[0] += x * x; Cv[1] += y * y; Cv[2] += z * z; Cv[3] += x * y; Cv[4] += x * z; Cv[5] += y * z }
+        const Mc = new THREE.Matrix3().set(Cv[0], Cv[3], Cv[4], Cv[3], Cv[1], Cv[5], Cv[4], Cv[5], Cv[2]), tr = Cv[0] + Cv[1] + Cv[2], n = new V(0.3, 0.2, 1);
+        /* the smallest axis: power iteration on (trace - C), which turns it into the largest */
+        for (let it = 0; it < 60; it++) { tmp.copy(n).applyMatrix3(Mc); n.multiplyScalar(tr).sub(tmp).normalize() }
+        if (n.dot(fw) > 0) n.negate();
+        let R = 0; for (const p of pts) { tmp.copy(p).sub(q.c); tmp.addScaledVector(n, -tmp.dot(n)); R += tmp.length() } return { n, R: R / pts.length } };
+      /* the wheel: a ring 20-50 cm across, about as tall as wide, its face tilted up toward the driver (a headrest or seat back faces straight back); the nearest one to where his hands reach */
+      let best = null, bd = 1.1, wz = null, R = 0;
+      for (const q of comps) { const z = [q.sz.x, q.sz.y, q.sz.z].sort((a, b) => b - a);
+        if (q.tris.length < 16 || z[0] < 0.2 || z[0] > 0.5 || z[1] / z[0] < 0.7) continue;
+        const d = q.c.distanceTo(exp); if (d >= bd) continue;
+        const A = axis(q); if (A.n.y < 0.08) continue;
+        bd = d; best = q; wz = A.n; R = A.R }
+      if (!best) return false;
+      const ctr = best.c.clone();
+      /* hub and spokes: small pieces inside the ring, close to its plane */
+      const parts = [best];
+      for (const q of comps) { if (q === best || q.tris.length > 400) continue; tmp.copy(q.c).sub(ctr); const ax = tmp.dot(wz); tmp.addScaledVector(wz, -ax);
+        if (tmp.length() < R * 0.75 && Math.abs(ax) < 0.1 && Math.max(q.sz.x, q.sz.y, q.sz.z) < R * 2.1) parts.push(q) }
+      /* the turning piece, in the same frame as his own wheel: z = column axis toward him, x to his right, y up */
+      const wy = new V(0, 1, 0).addScaledVector(wz, -wz.y).normalize(), wx = new V().crossVectors(wy, wz);
+      const wg = new THREE.Group(), sp = new THREE.Group(); wg.name = 'CarWheel'; wg.add(sp); wg.position.copy(ctr);
+      wg.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(wx, wy, wz)); car.add(wg); wg.updateMatrixWorld(true);
+      const toW = new THREE.Matrix4().copy(wg.matrix).invert(), byMesh = new Map();
+      for (const q of parts) { let a = byMesh.get(q.o); if (!a) byMesh.set(q.o, a = []); a.push(...q.tris) }
+      const srcs = [];
+      for (const [o, ts] of byMesh) {
+        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+        const Ml = new THREE.Matrix4().multiplyMatrices(toW, M4.multiplyMatrices(inv, o.matrixWorld)), Nm = new THREE.Matrix3().getNormalMatrix(Ml);
+        const mats = [].concat(o.material), grp = Array.isArray(o.material) ? g.groups : null, byMat = new Map();
+        for (const t of ts) { let mi = 0; if (grp) { const gg = grp.find(gr => t * 3 >= gr.start && t * 3 < gr.start + gr.count); mi = gg ? gg.materialIndex : 0 } let a = byMat.get(mi); if (!a) byMat.set(mi, a = []); a.push(t) }
+        /* the piece leaves the car mesh: its triangles collapse to nothing there (the index is copied first, so no other car loses its wheel) */
+        g.setIndex(new THREE.BufferAttribute(g.index.array.slice(), 1)); const I = g.index.array;
+        for (const [mi, tl] of byMat) {
+          const pos = new Float32Array(tl.length * 9), nor = N ? new Float32Array(tl.length * 9) : null, uv = U ? new Float32Array(tl.length * 6) : null; let k = 0;
+          for (const t of tl) for (let j = 0; j < 3; j++, k++) { const i = I[t * 3 + j];
+            v.fromBufferAttribute(P, i).applyMatrix4(Ml); v.toArray(pos, k * 3);
+            if (nor) { v.fromBufferAttribute(N, i).applyMatrix3(Nm).normalize(); v.toArray(nor, k * 3) }
+            if (uv) { uv[k * 2] = U.getX(i); uv[k * 2 + 1] = U.getY(i) } }
+          const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else ng.computeVertexNormals(); if (uv) ng.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+          const m = new THREE.Mesh(ng, mats[mi] || mats[0]); m.castShadow = true; sp.add(m) }
+        for (const t of ts) { I[t * 3 + 1] = I[t * 3]; I[t * 3 + 2] = I[t * 3] } g.index.needsUpdate = true; srcs.push(o)
+      }
+      /* line him up: his clip's wheel centre onto the car's wheel centre */
+      root.position.add(ctr.clone().sub(exp)); root.updateMatrixWorld(true);
+      wheel.visible = false; this.wheelGroup = wg; this.wheel = sp; this.wsrc = srcs;
+      for (const k of ['Left', 'Right']) { const g = grip[k], rho = (g.rho - FIT.wr) * this.s + R; this.tg[k] = new V(Math.sin(g.ang) * rho, Math.cos(g.ang) * rho, g.ax * this.s) }
+      /* a kid's arms are short: slide him forward (never more than 15 cm) until both hands reach the rim with a little bend left in the elbow */
+      let push = 0;
+      for (const k of ['Left', 'Right']) {
+        const A = this.bones[k + 'Arm'].getWorldPosition(new V()), B = this.bones[k + 'ForeArm'].getWorldPosition(new V()), H = this.bones[k + 'Hand'].getWorldPosition(new V());
+        const L = (A.distanceTo(B) + B.distanceTo(H)) * 0.9, d = this.tg[k].clone().applyQuaternion(wg.quaternion).add(wg.position).sub(car.worldToLocal(A)), df = d.dot(fw), dd = d.lengthSq();
+        if (dd > L * L) { const disc = df * df - dd + L * L; push = Math.max(push, disc >= 0 ? df - Math.sqrt(disc) : df) } }
+      push = Math.min(push, 0.15); root.position.addScaledVector(fw, push); root.updateMatrixWorld(true);
+      return this.wheelInfo = { R: +R.toFixed(3), c: ctr.toArray().map(x => +x.toFixed(3)), n: wz.toArray().map(x => +x.toFixed(3)), moved: +bd.toFixed(3), push: +push.toFixed(3), parts: parts.length, tris: parts.reduce((a, q) => a + q.tris.length, 0) };
+    },
     update(dt) {
       mixer.update(dt);
+      if (this.wsrc) { let o = this.wsrc[0], on = true; while (o) { if (!o.visible) { on = false; break } o = o.parent } this.wheelGroup.visible = on }
       if (!this.car || !root.visible) return;
       this.car.updateWorldMatrix(true, false); root.updateMatrixWorld(true);
       const W = this.wheel; if (!W) return;
