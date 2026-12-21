@@ -8,7 +8,7 @@ const V = THREE.Vector3, Q = THREE.Quaternion;
 const FIT = { wc: new V(-0.012, 0.137, 0.381), wn: new V(-0.123, -0.422, -0.898).normalize(), wr: 0.188, eye: new V(-0.001, 0.482, 0.118), hipSeat: 0.161 };
 const _a = new V(), _b = new V(), _c = new V(), _t = new V(), _e = new V(), _d = new V(), _p = new V(), _v1 = new V(), _v2 = new V();
 const HMAX = 0.7, _z = new V(0, 0, 1);
-const _q = new Q(), _pq = new Q(), _dq = new Q(), _wq = new Q(), _sq = new Q(), _sp = new Q();
+const _lq = new Q(), _la = new V(), _q = new Q(), _pq = new Q(), _dq = new Q(), _wq = new Q(), _sq = new Q(), _sp = new Q();
 
 function rotWorld(bone, dq) {
   bone.getWorldQuaternion(_q); bone.parent.getWorldQuaternion(_pq);
@@ -63,7 +63,7 @@ export async function loadJakey(loader, url) {
     /* opts: eye [x,y,z] car-local driver eye; fwd: +1 if the car faces +z, -1 if -z (or rotY: his turn about y, radians); scale: body scale;
        push: metres to move him forward; lift: metres up. Steer by setting D.wheel.rotation.z (radians, + = left) */
     place(car, o) {
-      const s = this.s = o.scale || 1.25; car.add(root); this.car = car; wheel.visible = true; this.wheel = spin; this.wheelGroup = wheel; this.wsrc = null; this.wheelInfo = null;
+      const s = this.s = o.scale || 1.25; car.add(root); this.car = car; wheel.visible = true; this.wheel = spin; this.wheelGroup = wheel; this.wsrc = null; this.wheelInfo = null; this.lean = 0; this.ssrc = null; this.seatGroup = null;
       root.scale.setScalar(s); root.rotation.set(0, o.rotY !== undefined ? o.rotY : o.fwd < 0 ? Math.PI : 0, 0); root.updateMatrix();
       const e = eye.clone().multiplyScalar(s).applyEuler(root.rotation);
       root.position.set(o.eye[0] - e.x, o.eye[1] - e.y + (o.lift || 0), o.eye[2] - e.z + (o.push || 0) * (o.fwd < 0 ? -1 : 1));
@@ -132,12 +132,12 @@ export async function loadJakey(loader, url) {
         for (let it = 0; it < 60; it++) { tmp.copy(n).applyMatrix3(Mc); n.multiplyScalar(tr).sub(tmp).normalize() }
         if (n.dot(fw) > 0) n.negate();
         let R = 0; for (const p of pts) { tmp.copy(p).sub(q.c); tmp.addScaledVector(n, -tmp.dot(n)); R += tmp.length() } return { n, R: R / pts.length } };
-      /* the wheel: a ring 20-50 cm across, about as tall as wide, its face tilted up toward the driver (a headrest or seat back faces straight back); the nearest one to where his hands reach */
-      let best = null, bd = 1.1, wz = null, R = 0;
+      /* the wheel: a ring 20-50 cm across (a road wheel or spare tyre is bigger), about as tall as wide, its face tilted up toward the driver (a headrest or seat back faces straight back); the nearest one to where his hands reach */
+      let best = null, bd = 0.65, wz = null, R = 0;
       for (const q of comps) { const z = [q.sz.x, q.sz.y, q.sz.z].sort((a, b) => b - a);
         if (q.tris.length < 16 || z[0] < 0.2 || z[0] > 0.5 || z[1] / z[0] < 0.7) continue;
         const d = q.c.distanceTo(exp); if (d >= bd) continue;
-        const A = axis(q); if (A.n.y < 0.08) continue;
+        const A = axis(q); if (A.n.y < 0.08 || A.R > 0.215) continue;
         bd = d; best = q; wz = A.n; R = A.R }
       if (!best) return false;
       const ctr = best.c.clone();
@@ -149,44 +149,76 @@ export async function loadJakey(loader, url) {
       const wy = new V(0, 1, 0).addScaledVector(wz, -wz.y).normalize(), wx = new V().crossVectors(wy, wz);
       const wg = new THREE.Group(), sp = new THREE.Group(); wg.name = 'CarWheel'; wg.add(sp); wg.position.copy(ctr);
       wg.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(wx, wy, wz)); car.add(wg); wg.updateMatrixWorld(true);
-      const toW = new THREE.Matrix4().copy(wg.matrix).invert(), byMesh = new Map();
-      for (const q of parts) { let a = byMesh.get(q.o); if (!a) byMesh.set(q.o, a = []); a.push(...q.tris) }
-      const srcs = [];
-      for (const [o, ts] of byMesh) {
-        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
-        const Ml = new THREE.Matrix4().multiplyMatrices(toW, M4.multiplyMatrices(inv, o.matrixWorld)), Nm = new THREE.Matrix3().getNormalMatrix(Ml);
-        const mats = [].concat(o.material), grp = Array.isArray(o.material) ? g.groups : null, byMat = new Map();
-        for (const t of ts) { let mi = 0; if (grp) { const gg = grp.find(gr => t * 3 >= gr.start && t * 3 < gr.start + gr.count); mi = gg ? gg.materialIndex : 0 } let a = byMat.get(mi); if (!a) byMat.set(mi, a = []); a.push(t) }
-        /* the piece leaves the car mesh: its triangles collapse to nothing there (the index is copied first, so no other car loses its wheel) */
-        g.setIndex(new THREE.BufferAttribute(g.index.array.slice(), 1)); const I = g.index.array;
-        for (const [mi, tl] of byMat) {
-          const pos = new Float32Array(tl.length * 9), nor = N ? new Float32Array(tl.length * 9) : null, uv = U ? new Float32Array(tl.length * 6) : null; let k = 0;
-          for (const t of tl) for (let j = 0; j < 3; j++, k++) { const i = I[t * 3 + j];
-            v.fromBufferAttribute(P, i).applyMatrix4(Ml); v.toArray(pos, k * 3);
-            if (nor) { v.fromBufferAttribute(N, i).applyMatrix3(Nm).normalize(); v.toArray(nor, k * 3) }
-            if (uv) { uv[k * 2] = U.getX(i); uv[k * 2 + 1] = U.getY(i) } }
-          const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else ng.computeVertexNormals(); if (uv) ng.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-          const m = new THREE.Mesh(ng, mats[mi] || mats[0]); m.castShadow = true; sp.add(m) }
-        for (const t of ts) { I[t * 3 + 1] = I[t * 3]; I[t * 3 + 2] = I[t * 3] } g.index.needsUpdate = true; srcs.push(o)
-      }
+      /* cut pieces out of the car mesh into a holder group: their triangles collapse to nothing in the car mesh
+         (its index is copied first, so no other car of the same model loses them) and come back as new meshes in the holder */
+      const cutOut = (comps2, G, holder) => { G.updateMatrixWorld(true); const toW = new THREE.Matrix4().copy(G.matrixWorld).invert().multiply(car.matrixWorld), byMesh = new Map(), srcs = [];
+        for (const q of comps2) { let a = byMesh.get(q.o); if (!a) byMesh.set(q.o, a = []); a.push(...q.tris) }
+        for (const [o, ts] of byMesh) {
+          const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+          const Ml = new THREE.Matrix4().multiplyMatrices(toW, M4.multiplyMatrices(inv, o.matrixWorld)), Nm = new THREE.Matrix3().getNormalMatrix(Ml);
+          const mats = [].concat(o.material), grp = Array.isArray(o.material) ? g.groups : null, byMat = new Map();
+          for (const t of ts) { let mi = 0; if (grp) { const gg = grp.find(gr => t * 3 >= gr.start && t * 3 < gr.start + gr.count); mi = gg ? gg.materialIndex : 0 } let a = byMat.get(mi); if (!a) byMat.set(mi, a = []); a.push(t) }
+          g.setIndex(new THREE.BufferAttribute(g.index.array.slice(), 1)); const I = g.index.array;
+          for (const [mi, tl] of byMat) {
+            const pos = new Float32Array(tl.length * 9), nor = N ? new Float32Array(tl.length * 9) : null, uv = U ? new Float32Array(tl.length * 6) : null; let k = 0;
+            for (const t of tl) for (let j = 0; j < 3; j++, k++) { const i = I[t * 3 + j];
+              v.fromBufferAttribute(P, i).applyMatrix4(Ml); v.toArray(pos, k * 3);
+              if (nor) { v.fromBufferAttribute(N, i).applyMatrix3(Nm).normalize(); v.toArray(nor, k * 3) }
+              if (uv) { uv[k * 2] = U.getX(i); uv[k * 2 + 1] = U.getY(i) } }
+            const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) ng.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else ng.computeVertexNormals(); if (uv) ng.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+            const m = new THREE.Mesh(ng, mats[mi] || mats[0]); m.castShadow = true; m.receiveShadow = !!o.receiveShadow; holder.add(m) }
+          for (const t of ts) { I[t * 3 + 1] = I[t * 3]; I[t * 3 + 2] = I[t * 3] } g.index.needsUpdate = true; srcs.push(o)
+        }
+        return srcs };
+      const srcs = cutOut(parts, wg, sp);
       /* line him up: his clip's wheel centre onto the car's wheel centre */
       root.position.add(ctr.clone().sub(exp)); root.updateMatrixWorld(true);
       wheel.visible = false; this.wheelGroup = wg; this.wheel = sp; this.wsrc = srcs;
       for (const k of ['Left', 'Right']) { const g = grip[k], rho = (g.rho - FIT.wr) * this.s + R; this.tg[k] = new V(Math.sin(g.ang) * rho, Math.cos(g.ang) * rho, g.ax * this.s) }
-      /* a kid's arms are short: slide him forward (never more than 15 cm) until both hands reach the rim with a little bend left in the elbow */
-      let push = 0;
+      /* sit him back in the seat (Jacob, Dec 20: "he needs to lean back into the seat more ... fix the model to the car"):
+         rays straight back from his hips find the seat back; he leans back to match its angle and his back rests on it.
+         A kid's arms are short, so the seat slides forward with him, as a real seat would, until both hands reach the rim */
+      const bk = fw.clone().negate(), RC = new THREE.Raycaster();
+      const back = dy => { this.update(0); const o = car.worldToLocal(this.bones.Hips.getWorldPosition(new V())); o.y += dy * this.s; RC.set(car.localToWorld(o), bk.clone().transformDirection(car.matrixWorld)); RC.far = 0.8; const h = RC.intersectObjects(objs, true)[0]; return h || null };
+      /* the seat: the piece of car mesh a ray hit (welded and connected), if it is seat-sized */
+      const pieceOf = h => { if (!h || !h.object.isMesh || !h.object.geometry.index || h.faceIndex == null) return null; const o = h.object, g = o.geometry, P = g.attributes.position, I = g.index.array, n = P.count;
+        M4.multiplyMatrices(inv, o.matrixWorld); const Lp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M4); v.toArray(Lp, i * 3) }
+        const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i; const f = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a] } return a };
+        const key = new Map(); for (let i = 0; i < n; i++) { const k = Math.round(Lp[i * 3] * 500) + ',' + Math.round(Lp[i * 3 + 1] * 500) + ',' + Math.round(Lp[i * 3 + 2] * 500), j = key.get(k); if (j === undefined) key.set(k, i); else par[f(i)] = f(j) }
+        for (let t = 0; t < I.length / 3; t++) { par[f(I[t * 3])] = f(I[t * 3 + 1]); par[f(I[t * 3])] = f(I[t * 3 + 2]) }
+        const r = f(I[h.faceIndex * 3]), q = { o, tris: [], mn: new V(9, 9, 9), mx: new V(-9, -9, -9) };
+        for (let t = 0; t < I.length / 3; t++) { if (I[t * 3] === I[t * 3 + 1] || f(I[t * 3]) !== r) continue; q.tris.push(t); for (let k = 0; k < 3; k++) { v.fromArray(Lp, I[t * 3 + k] * 3); q.mn.min(v); q.mx.max(v) } }
+        const sz = q.mx.clone().sub(q.mn); /* one seat, not a bench: under 85 cm wide, 1.15 m deep (cushion and reclined back), 25 cm to 1 m tall */ return Math.abs(sz.dot(lat)) < 0.85 && Math.abs(sz.dot(fw)) < 1.15 && sz.y < 1.0 && sz.y > 0.25 ? q : null };
+      let lean = 0, push = 0, seat = null; const b0 = back(0.02), b1 = back(0.25);
+      if (b0) seat = pieceOf(b0);
+      if (seat) {
+        if (b1 && b1.distance > b0.distance) lean = Math.atan2(b1.distance - b0.distance, 0.23) - 0.08;
+        this.lean = lean = Math.min(Math.max(lean, 0.12), 0.3);
+        root.position.addScaledVector(bk, b0.distance - 0.085 * this.s); root.updateMatrixWorld(true);
+      }
+      this.update(0);
       for (const k of ['Left', 'Right']) {
         const A = this.bones[k + 'Arm'].getWorldPosition(new V()), B = this.bones[k + 'ForeArm'].getWorldPosition(new V()), H = this.bones[k + 'Hand'].getWorldPosition(new V());
-        const L = (A.distanceTo(B) + B.distanceTo(H)) * 0.9, d = this.tg[k].clone().applyQuaternion(wg.quaternion).add(wg.position).sub(car.worldToLocal(A)), df = d.dot(fw), dd = d.lengthSq();
-        if (dd > L * L) { const disc = df * df - dd + L * L; push = Math.max(push, disc >= 0 ? df - Math.sqrt(disc) : df) } }
-      push = Math.min(push, 0.15); root.position.addScaledVector(fw, push); root.updateMatrixWorld(true);
-      return this.wheelInfo = { R: +R.toFixed(3), c: ctr.toArray().map(x => +x.toFixed(3)), n: wz.toArray().map(x => +x.toFixed(3)), moved: +bd.toFixed(3), push: +push.toFixed(3), parts: parts.length, tris: parts.reduce((a, q) => a + q.tris.length, 0) };
+        const Lr = (A.distanceTo(B) + B.distanceTo(H)) * 0.9, d = this.tg[k].clone().applyQuaternion(wg.quaternion).add(wg.position).sub(car.worldToLocal(A)), df = d.dot(fw), dd = d.lengthSq();
+        if (dd > Lr * Lr) { const disc = df * df - dd + Lr * Lr; push = Math.max(push, disc >= 0 ? df - Math.sqrt(disc) : df) } }
+      push = Math.min(push, seat ? 0.45 : 0.15); root.position.addScaledVector(fw, push); root.updateMatrixWorld(true);
+      if (seat) { const sg = new THREE.Group(); sg.name = 'CarSeat'; car.add(sg); this.ssrc = cutOut([seat], sg, sg); sg.position.addScaledVector(fw, push); sg.updateMatrixWorld(true); this.seatGroup = sg; objs.push(sg) }
+      return this.wheelInfo = { R: +R.toFixed(3), c: ctr.toArray().map(x => +x.toFixed(3)), n: wz.toArray().map(x => +x.toFixed(3)), moved: +bd.toFixed(3), push: +push.toFixed(3), lean: +lean.toFixed(2), seat: seat ? seat.tris.length : 0, parts: parts.length, tris: parts.reduce((a, q) => a + q.tris.length, 0) };
     },
     update(dt) {
       mixer.update(dt);
-      if (this.wsrc) { let o = this.wsrc[0], on = true; while (o) { if (!o.visible) { on = false; break } o = o.parent } this.wheelGroup.visible = on }
+      const shown = a => { let o = a[0]; while (o) { if (!o.visible) return false; o = o.parent } return true };
+      if (this.wsrc) this.wheelGroup.visible = shown(this.wsrc);
+      if (this.ssrc) this.seatGroup.visible = shown(this.ssrc);
       if (!this.car || !root.visible) return;
       this.car.updateWorldMatrix(true, false); root.updateMatrixWorld(true);
+      /* lean back into the seat: the clip sits upright, so the spine tips back about his side-to-side axis */
+      /* (the mixer only rewrites a bone when the clip's value changes, so the lean is undone first when the bone still holds it, or it would add up) */
+      if (this.lean || this._ls) { const LB = [['Spine', -0.5], ['Spine1', -0.5], ['Head', 0.75]], st = this._ls = this._ls || {};
+        for (const [b] of LB) { const x = st[b]; if (x && this.bones[b].quaternion.equals(x.post)) this.bones[b].quaternion.copy(x.pre) }
+        root.updateMatrixWorld(true); root.getWorldQuaternion(_lq); _la.set(1, 0, 0).applyQuaternion(_lq);
+        for (const [b, k] of LB) { const bn = this.bones[b], x = st[b] = st[b] || { pre: new Q(), post: new Q() }; x.pre.copy(bn.quaternion);
+          if (this.lean) { _lq.setFromAxisAngle(_la, this.lean * k); rotWorld(bn, _lq) } x.post.copy(bn.quaternion) } }
       const W = this.wheel; if (!W) return;
       W.updateWorldMatrix(true, false);
       /* how far the wheel is turned, as a world rotation */

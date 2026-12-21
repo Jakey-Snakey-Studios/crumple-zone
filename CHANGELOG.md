@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.4 — 2026-12-20 · Jakey In The Seat
+Jacob, Dec 20: "the driver still phases, and he needs to lean back into the seat more ... fix the model to the car".
+- Jakey now sits back in the car's own seat, leaning back to match it. The driver's seat is cut out of the cabin and slides forward with him (as a real seat would) until his hands reach the wheel, so he no longer floats in front of the seat.
+- His head stays level when he leans back.
+- Tested on the same 12 cars and a derby crash run.
+
 ## 0.13.3 — 2026-12-20 · Jakey On The Real Wheel
 Jacob, Dec 20 (Duntov '57 screenshot): Jakey had his own steering wheel instead of the car's, and sat too far back.
 - Jakey now drives with each car's own steering wheel. It is found in the car's cabin, cut out of the dash, and turns as you steer; his extra wheel is gone.
