@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.13.5 — 2026-12-20 · Jakey Out Of The Car
+Jacob, Dec 20: "take him out".
+- Jakey is out of the driver's seat for now. Cars drive with their own empty cabins again, and their steering wheels and seats are back in place.
+- The clear window glass stays.
+
 ## 0.13.4 — 2026-12-20 · Jakey In The Seat
 Jacob, Dec 20: "the driver still phases, and he needs to lean back into the seat more ... fix the model to the car".
 - Jakey now sits back in the car's own seat, leaning back to match it. The driver's seat is cut out of the cabin and slides forward with him (as a real seat would) until his hands reach the wheel, so he no longer floats in front of the seat.
