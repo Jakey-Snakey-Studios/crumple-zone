@@ -31,12 +31,13 @@ try {
         const R = __czj.renderer, g = R.getContext(), px = new Uint8Array(4), one = () => { __czj.draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }, T = [];
         for (let i = 0; i < 6; i++) one();
         for (let n = 0; n < 7; n++) { const a = performance.now(); for (let i = 0; i < 6; i++) one(); T.push((performance.now() - a) / 6); await new Promise(r => setTimeout(r, 400)) }
+        const P = []; if (__czj.LOOK) for (let n = 0; n < 9; n++) for (const [L, plain] of n & 1 ? [[P, 1], [T, 0]] : [[T, 0], [P, 1]]) { const go = () => { __czj.draw(plain); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }; go(); const a = performance.now(); for (let i = 0; i < 6; i++) go(); L.push((performance.now() - a) / 6); await new Promise(r => setTimeout(r, 250)) }   /* the same frozen moment both ways, in turn; plain has no edge smoothing here, so the look's share reads a little high */
         const w = g.drawingBufferWidth, h = g.drawingBufferHeight; __czj.draw(); let s = 0; for (let y = 1; y < 12; y++) for (let x = 1; x < 20; x++) { g.readPixels(w * x / 20 | 0, h * y / 12 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); s += px[0] + px[1] + px[2] }
-        return { T, lum: +(s / 209 / 3).toFixed(1), look: !!__czj.LOOK, gpu: (() => { const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '' })() } });
+        return { T, P, lum: +(s / 209 / 3).toFixed(1), look: !!__czj.LOOK, gpu: (() => { const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '' })() } });
       await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => { __czj.draw(); requestAnimationFrame(r) }))); await pg.screenshot({ path: `${OUT}/${name}_${mode}.jpg`, type: 'jpeg', quality: 92 });
       if (got.lum < 6) { bad = 1; console.log('PICTURE IS BLACK', name, mode) }
       if (got.look !== (mode === 'new')) { bad = 1; console.log('LOOK IS ' + (got.look ? 'ON' : 'OFF'), name, mode) }
-      console.log(JSON.stringify({ mode, name, gpu: got.gpu.slice(0, 60), brightness: got.lum, ms: mid(got.T), best: +Math.min(...got.T).toFixed(2) })) }
+      console.log(JSON.stringify({ mode, name, gpu: got.gpu.slice(0, 60), brightness: got.lum, ms: mid(got.T), best: +Math.min(...got.T).toFixed(2), sameMomentPlain: got.P.length ? mid(got.P) : null })) }
     await pg.close(); await new Promise(r => setTimeout(r, 15000)) }
 } catch (e) { bad = 1; console.log('FAILED', e.message.slice(0, 600)) }
 finally { console.log('messages', JSON.stringify([...new Set(errs)].slice(0, 8))); await br.close(); srv.close() }
