@@ -2,7 +2,8 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
-## 0.14.1 — 2026-12-24 · Studio Look (test page only)
+## 0.14.1 — 2026-12-25 · Studio Look (live)
+Jacob, Dec 25: "all live."
 Jacob, Dec 24: "I want all of our games to share the same design specs, like an engine".
 - High Graphics on a gaming PC now uses the shared studio look: soft contact shadows under and between things, uneven shine and light grime on car parts, a crisper picture and a trace of film grain. Colours stay as they were.
 - Low Graphics, phones, tablets and laptops without a graphics card are unchanged. `?look=0` shows the old picture.
