@@ -27,11 +27,12 @@ try {
       await pg.waitForFunction(m => __czj.SES && __czj.SES.o.mode === m && __czj.SES.player, o.mode, { timeout: 60000 });
       await pg.evaluate(() => { document.querySelectorAll('#sTitle,#czLoad').forEach(e => e.classList.add('hide')) });
       await pg.waitForTimeout(secs * 1000);
+      await pg.screenshot({ path: `${OUT}/${name}_${mode}_live.jpg`, type: 'jpeg', quality: 92 });   /* the game's own frame: the hangar and menus are only in this one */
       const got = await pg.evaluate(async () => { window.__czHold = 1; await new Promise(r => setTimeout(r, 80));
         const R = __czj.renderer, g = R.getContext(), px = new Uint8Array(4), one = () => { __czj.draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }, T = [];
-        for (let i = 0; i < 6; i++) one();
-        for (let n = 0; n < 7; n++) { const a = performance.now(); for (let i = 0; i < 6; i++) one(); T.push((performance.now() - a) / 6); await new Promise(r => setTimeout(r, 400)) }
-        const P = []; if (__czj.LOOK) for (let n = 0; n < 9; n++) for (const [L, plain] of n & 1 ? [[P, 1], [T, 0]] : [[T, 0], [P, 1]]) { const go = () => { __czj.draw(plain); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }; go(); const a = performance.now(); for (let i = 0; i < 6; i++) go(); L.push((performance.now() - a) / 6); await new Promise(r => setTimeout(r, 250)) }   /* the same frozen moment both ways, in turn; plain has no edge smoothing here, so the look's share reads a little high */
+        { const t = performance.now(); let k = 0; while (performance.now() - t < 1200) { one(); if (++k % 20 === 0) await new Promise(r => setTimeout(r, 0)) } }   /* an idle card runs at a low clock: wake it first, then measure without long gaps */
+        for (let n = 0; n < 7; n++) { const a = performance.now(); for (let i = 0; i < 15; i++) one(); T.push((performance.now() - a) / 15); await new Promise(r => setTimeout(r, 5)) }
+        const P = []; if (__czj.LOOK) for (let n = 0; n < 9; n++) for (const [L, plain] of n & 1 ? [[P, 1], [T, 0]] : [[T, 0], [P, 1]]) { const go = () => { __czj.draw(plain); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px) }; go(); const a = performance.now(); for (let i = 0; i < 15; i++) go(); L.push((performance.now() - a) / 15); await new Promise(r => setTimeout(r, 5)) }   /* the same frozen moment both ways, in turn; plain has no edge smoothing here, so the look's share reads a little high */
         const w = g.drawingBufferWidth, h = g.drawingBufferHeight; __czj.draw(); let s = 0; for (let y = 1; y < 12; y++) for (let x = 1; x < 20; x++) { g.readPixels(w * x / 20 | 0, h * y / 12 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); s += px[0] + px[1] + px[2] }
         return { T, P, lum: +(s / 209 / 3).toFixed(1), look: !!__czj.LOOK, gpu: (() => { const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '' })() } });
       await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => { __czj.draw(); requestAnimationFrame(r) }))); await pg.screenshot({ path: `${OUT}/${name}_${mode}.jpg`, type: 'jpeg', quality: 92 });
