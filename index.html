@@ -446,7 +446,7 @@ setTimeout(()=>{if(!window.__czOK){document.getElementById('sErr').classList.rem
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/jsm/loaders/GLTFLoader.js';import {toCreasedNormals,mergeGeometries} from './lib/jsm/utils/BufferGeometryUtils.js';import {EXRLoader} from './lib/jsm/loaders/EXRLoader.js';
-import {MeshoptDecoder} from './lib/jsm/libs/meshopt_decoder.module.js';import {DRACOLoader} from './lib/jsm/loaders/DRACOLoader.js';import {loadJakey} from './jakey_driver.js?v=2';
+import {createLook} from './lib/jss-look.js';import {MeshoptDecoder} from './lib/jsm/libs/meshopt_decoder.module.js';import {DRACOLoader} from './lib/jsm/loaders/DRACOLoader.js';import {loadJakey} from './jakey_driver.js?v=2';
 window.__czOK=1;
 const $=i=>document.getElementById(i),M=Math,TAU=M.PI*2,G=9.81;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?M.random()*a:a+M.random()*(b-a),pick=a=>a[M.random()*a.length|0];
@@ -1010,7 +1010,9 @@ function surf(x,z){const C=CITY;
 
 // ================= RENDERER & SCENE =================
 const cv=$('cv');
-let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:S.set.gfx==='high',powerPreference:'high-performance'})}catch(e){$('sErr').classList.remove('hide');throw e}
+/* (0.14.1) the shared studio look (lib/jss-look.js) runs on High Graphics, on a PC with its own graphics card. Asked before the renderer is made: the look smooths the picture itself, so the canvas doesn't have to. ?look=0 shows the old picture */
+const LOOKON=S.set.gfx==='high'&&!/[?&]look=0/.test(location.search)&&!(window.JSS_DEV&&(JSS_DEV.lock||JSS_DEV.tab||JSS_DEV.phone))&&matchMedia('(pointer:fine)').matches&&(()=>{try{const g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'}),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();return !!n&&!/intel|swiftshader|llvmpipe|basic render/i.test(n)}catch(e){return false}})();
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:S.set.gfx==='high'&&!LOOKON,powerPreference:'high-performance'})}catch(e){$('sErr').classList.remove('hide');throw e}
 // graphics memory meter (Settings > Frame Counter): adds up every texture the game sends to the GPU, minus deleted ones
 const GMEM={b:0};(()=>{try{const gl=renderer.getContext(),W=new WeakMap(),bound={};let unit=0;const at=gl.activeTexture.bind(gl),bt=gl.bindTexture.bind(gl),dt=gl.deleteTexture.bind(gl),t2=gl.texImage2D.bind(gl),ts=gl.texStorage2D&&gl.texStorage2D.bind(gl);
  const tgt=t=>t>=gl.TEXTURE_CUBE_MAP_POSITIVE_X&&t<=gl.TEXTURE_CUBE_MAP_NEGATIVE_Z?gl.TEXTURE_CUBE_MAP:t,add=(t,face,bytes)=>{const x=bound[unit+'_'+tgt(t)];if(!x)return;let r=W.get(x);if(!r){r={};W.set(x,r)}GMEM.b+=bytes-(r[face]||0);r[face]=bytes};
@@ -1069,6 +1071,9 @@ function finishMat(m,nm,hi,pl){let n;
 function flakeMat(n){n.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFl=position;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFl;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 fc=floor(vFl*700.);float h=fract(sin(dot(fc,vec3(12.9898,78.233,37.719)))*43758.5453);vec3 r=vec3(h,fract(h*7.13),fract(h*3.71))-.5;float fade=clamp(1.-length(fwidth(vFl))*900.,0.,1.);normal=normalize(normal+r*.42*fade);}')};n.customProgramCacheKey=()=>'flake'}
 const cam=new THREE.PerspectiveCamera(62,1,.1,3000);
+/* keep-colours mode: paint, sky and smoke stay exactly as they were; contact shadows, light wear, sharpening and a little grain are added on top. Made here so it comes before any surface is drawn */
+const LOOK=LOOKON?createLook({R:renderer,S:scene,cam,mood:{display:true,tone:renderer.toneMapping,exposure:renderer.toneMappingExposure,bloom:[0,0,1],scale:1,ao:{radius:.8,power:1.6,strength:.9,far:120},wear:{photos:true,rough:.2,dirt:.25,size:.9,scuff:.15,dent:0},sharpen:.25,contrast:1,vignette:.08}}):null;
+const lookFit=()=>{if(LOOK){LOOK.comp.setPixelRatio(DPR);LOOK.comp.setSize(W,H)}},lookNow=()=>LOOK&&S.set.gfx==='high';
 const fog=new THREE.Fog(0xb9d3ea,250,1300);scene.fog=fog;
 const hemi=new THREE.HemisphereLight(0xbcd8ff,0x6a5f48,1.2);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff6e8,2.6);sun.castShadow=true;sun.shadow.mapSize.set(S.set.gfx==='high'?2048:1024,S.set.gfx==='high'?2048:1024);const sc_=sun.shadow.camera;sc_.left=-24;sc_.right=24;sc_.top=24;sc_.bottom=-24;sc_.near=10;sc_.far=500;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
@@ -2665,7 +2670,7 @@ function setPSScale(){const s=renderer.domElement.height/(2*M.tan(cam.fov*M.PI/3
 // ================= FRAME UPDATE =================
 /* Jakey in the driver's seat of the player car: hands follow the steering wheel, hidden in the Dashboard view */
 let JK=null;/* 0.13.5 (Jacob, Dec 20: "take him out"): Jakey is out of the driver's seat for now, so he is not loaded and JK stays null */if(false){const l=new GLTFLoader(),dr=new DRACOLoader();dr.setDecoderPath('./lib/draco/');l.setDRACOLoader(dr);loadJakey(l,'assets/jakey_driver.glb').then(d=>{JK=d;window.__jk=d}).catch(e=>console.warn('jakey driver',e))}
-if(/^127\./.test(location.hostname))window.__czj={CARS,get S(){return S},get SES(){return SES},startSession,ensureModel};function jkSync(c,dt){if(JK.car!==c.root){JK.place(c.root,{eye:c.eye,fwd:-1,scale:1});JK.update(0);const ob=c.root.children.filter(o=>o!==JK.root);if(JK.useCarWheel(ob)){JK.update(0);JK.fitSeat(ob,.08)}else JK.fitSeat(ob);c.swheel=JK.wheel}JK.root.visible=camModeCur!==3;JK.update(dt)}
+if(/^127\./.test(location.hostname))window.__czj={CARS,get S(){return S},get SES(){return SES},startSession,ensureModel,renderer,LOOK,draw(){if(lookNow())LOOK.render(scene);else renderer.render(scene,cam)}};function jkSync(c,dt){if(JK.car!==c.root){JK.place(c.root,{eye:c.eye,fwd:-1,scale:1});JK.update(0);const ob=c.root.children.filter(o=>o!==JK.root);if(JK.useCarWheel(ob)){JK.update(0);JK.fitSeat(ob,.08)}else JK.fitSeat(ob);c.swheel=JK.wheel}JK.root.visible=camModeCur!==3;JK.update(dt)}
 function carVis(c,dt){const d=c.d;c.root.position.copy(c.p);c.root.quaternion.copy(c.q);
  for(const W of c.wh){if(W.off)continue;const ext=W.L-M.min(W.x,W.L);W.pv.position.set(W.mx,W.my-ext,W.mz);W.pv.rotation.y=-((W.i<2?c.steerA:0)+W.toe);W.sp.rotation.x=W.rot}
  c.nT=(c.nT||0)+1;for(const gd of c.geos){if(gd.dirty===1){if(gd.part!=='Interior')wheelClear(c,gd);gd.g.attributes.position.needsUpdate=true;gd.dirty=2;gd.nAt=c.nT+5}else if(gd.dirty===2&&c.nT>=gd.nAt){gd.g.computeVertexNormals();gd.dirty=0}}
@@ -3022,7 +3027,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.13.5',VERSION_TAG='Alpha';
+const VERSION='0.14.1',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3207,7 +3212,7 @@ function resize(){const iw=innerWidth||document.documentElement.clientWidth,ih=i
  DPR=window.JSS_DEV&&JSS_DEV.lock?(S.set.gfx==='high'?JSS_DEV.dpr:M.min(JSS_DEV.dpr,1.2)):M.min(window.devicePixelRatio||1,dprCap); // family devices: fixed for the session
 // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size (even to the same value) blanks it,
 // and iPad Safari reports many tiny viewport changes. That was the flicker, and the churn could run the iPad out of memory.
-const rk=W+'x'+H+'@'+DPR;if(rk!==RSZK){RSZK=rk;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();setPSScale()}}
+const rk=W+'x'+H+'@'+DPR;if(rk!==RSZK){RSZK=rk;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);lookFit();cam.aspect=W/H;cam.updateProjectionMatrix();setPSScale()}}
 var RSZK='';
 // viewport changes come in bursts: settle them into one resize (plus one late check for Safari's toolbars)
 let rzT=[];const resizeSoon=()=>{rzT.forEach(clearTimeout);rzT=[120,600].map(ms=>setTimeout(resize,ms))};
@@ -3223,7 +3228,7 @@ function frame(now){requestAnimationFrame(frame);const raw=M.min(.25,(now-last)/
  slowAvg+=(raw-slowAvg)*.02;/* (0.9.16) no mid-game resolution drops: sharpness is chosen once at launch */
 {const p=SES&&SES.player;if(p&&p.mirRT&&camModeCur===3&&((MIRN=(MIRN+1)%3)===0)){toW(p,p.mirPos[0],p.mirPos[1],p.mirPos[2],WP);p.mirCam.position.set(WP[0],WP[1],WP[2]);toW(p,p.mirPos[0],p.mirPos[1]-.6,p.mirPos[2]+30,WP);p.mirCam.lookAt(WP[0],WP[1],WP[2]);
   p.root.visible=false;renderer.setRenderTarget(p.mirRT);renderer.render(scene,p.mirCam);renderer.setRenderTarget(null);p.root.visible=true}}
- const opq=!$('sGar').classList.contains('hide')||!$('sPre').classList.contains('hide');if(!(opq&&OPQ2)){lodUpd(0);sky.position.copy(cam.position);renderer.setClearColor(fog.color,1);renderer.render(scene,cam)}OPQ2=opq;interpOff(IL)}
+ const opq=!$('sGar').classList.contains('hide')||!$('sPre').classList.contains('hide');if(!(opq&&OPQ2)){lodUpd(0);sky.position.copy(cam.position);renderer.setClearColor(fog.color,1);if(lookNow())LOOK.render(scene);else renderer.render(scene,cam)}OPQ2=opq;interpOff(IL)}
 // draw cars between physics steps so motion stays smooth when the frame rate wobbles; the true pose is put back after drawing
 const _ivA=[];function interpOn(al){_ivA.length=0;for(const c of SES.cars){if(!c.pp||c.p.distanceToSquared(c.pp)>9)continue;const r={c,p:c.p.clone(),q:c.q.clone()};c.p.lerpVectors(c.pp,r.p,al);c.q.slerpQuaternions(c.pq,r.q,al);qMat(c);r.ip=c.p.clone();r.iq=c.q.clone();_ivA.push(r)}return _ivA}
 function interpOff(L){for(const r of L){const c=r.c;if(c.p.equals(r.ip)&&c.q.equals(r.iq)){c.p.copy(r.p);c.q.copy(r.q);qMat(c)}}L.length=0}

@@ -2,6 +2,12 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.14.1 — 2026-12-24 · Studio Look (test page only)
+Jacob, Dec 24: "I want all of our games to share the same design specs, like an engine".
+- High Graphics on a gaming PC now uses the shared studio look: soft contact shadows under and between things, uneven shine and light grime on car parts, a crisper picture and a trace of film grain. Colours stay as they were.
+- Low Graphics, phones, tablets and laptops without a graphics card are unchanged. `?look=0` shows the old picture.
+- 0.14.0 is kept for the hinged panels work, which is on its own branch.
+
 ## 0.13.5 — 2026-12-20 · Jakey Out Of The Car
 Jacob, Dec 20: "take him out".
 - Jakey is out of the driver's seat for now. Cars drive with their own empty cabins again, and their steering wheels and seats are back in place.
