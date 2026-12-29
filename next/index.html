@@ -721,7 +721,7 @@ load();
 // one-time switches: slide steering for everyone; phones start on Low graphics (the frame rate matters more on a small screen)
 if(!S.set.ctlV2){S.set.ctlV2=1;S.set.ctl='slide'}
 /* (0.15.0) graphics modes, lib/jss-gfx.js. Someone who had picked Fast stays on Standard with Fast; choosing Max by hand turns full detail back on */
-const GFXM=window.JSSGFX||{mode:'standard',frame(){},text:()=>'Standard',name:()=>'Standard',options:[],pending:()=>false,settle(){}};if(S.set.gfx==='low'&&GFXM.demote)GFXM.demote('Fast was picked');const MAXG=GFXM.mode==='max';if(MAXG){S.set.gfx='high';if(window.JSS_DEV)JSS_DEV.tex=4096}
+const GFXM=window.JSSGFX||{mode:'standard',due:()=>true,frame(){},text:()=>'Standard',name:()=>'Standard',options:[],pending:()=>false,settle(){}};if(S.set.gfx==='low'&&GFXM.demote)GFXM.demote('Fast was picked');const MAXG=GFXM.mode==='max';if(MAXG){S.set.gfx='high';if(window.JSS_DEV)JSS_DEV.tex=4096}
 if(!S.set.gfxAuto){S.set.gfxAuto=1;if(M.min(screen.width,screen.height)<500)S.set.gfx='low'}
 const price=(u,lv)=>M.round(u.base*(1+lv*.9)*CM[S.car]/50)*50;
 const kmh=()=>S.set.units==='mph'?2.23694:3.6;
@@ -3031,7 +3031,7 @@ function results(){const o=SES.o,p=SES.player,m=o.mode,bon=TOD[o.tod||'day'].b+(
  $('resBody').innerHTML=`<h2>${head}</h2>${list}<p class="mut">Top speed ${M.round(p.top*kmh())} ${unitN()} · Damage ${M.round((1-p.health)*100)}%</p>${note?`<p class="bty">${note}</p>`:''}<button class="btn" id="resAgain">Go Again</button><button class="btn alt" id="resGo">Back To Garage</button>`;
  engAudio(null,0);show('sRes');$('resGo').onclick=()=>{audio();garage('drive')};$('resAgain').onclick=()=>{audio();if(m==='race'||m==='drag'){mkOffers();o.rivals=o.mode==='race'?offers[o.tier].rivals:o.rivals}go(o)};
  if(win)sfx.win();else if(prize)sfx.cash()}
-const VERSION='0.15.0',VERSION_TAG='Alpha';
+const VERSION='0.15.1',VERSION_TAG='Alpha';
 function credits(){modal(`<h2>Credits</h2><p class="mut" style="font-size:14px">Crumple Zone by Jakey Snakey Studios · Version ${VERSION} ${VERSION_TAG}</p><div id="crTx" class="crtx">Loading…</div>`);fetch('assets/CREDITS.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{const e=$('crTx');if(e)e.innerHTML=t.split('\n').filter(l=>l.trim()).map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/ ?\(https?:[^)]*\)/g,'')+'</p>').join('')}).catch(()=>{const e=$('crTx');if(e)e.textContent='Credits are in assets/CREDITS.txt.'})}
 function modal(html){$('mBody').innerHTML=html;$('sModal').classList.remove('hide')}
 // swap cars mid-drive in Free Roam: the new car appears right where the old one was
@@ -3224,7 +3224,7 @@ addEventListener('resize',resizeSoon);addEventListener('orientationchange',resiz
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resizeSoon()});addEventListener('pageshow',resizeSoon);
 let last=performance.now(),acc=0;
 let SHF=0,OPQ2=0;GFXM.onScale=()=>resize();GFXM.onSlow=f=>say(`Max Graphics: ${f} fps. Standard is smoother.`,5);
-function frame(now){requestAnimationFrame(frame);const raw=M.min(.25,(now-last)/1000),dt=M.min(.05,raw);last=now;padDrive();if(closed||!SES||window.__czHold)return;if(!paused&&!LHOLD)GFXM.frame(raw);
+function frame(now){requestAnimationFrame(frame);if(!GFXM.due(now))return;/* (0.15.1) Max stops at 144 a second */const raw=M.min(.25,(now-last)/1000),dt=M.min(.05,raw);last=now;padDrive();if(closed||!SES||window.__czHold)return;if(!paused&&!LHOLD)GFXM.frame(raw);
  if(!paused&&!LHOLD){acc+=dt*(SES.slow||1)*(SES.sm||1)*(SES.cc?(SES.cc.t<1.05?.2:.2+.8*M.min(1,((SES.cc.t-1.05)/(SES.cc.T-1.05))**2)):1)*(performance.now()<HSt?.1:1);let n=0;while(acc>=DT&&n<7){for(const c of SES.cars){(c.pp||(c.pp=new THREE.Vector3())).copy(c.p);(c.pq||(c.pq=new THREE.Quaternion())).copy(c.q)}simStep(DT);acc-=DT;n++}if(n>=7)acc=0}
  const IL=interpOn(paused?1:acc/DT);
  if(!inp.wheelHeld&&inp.wheel){inp.wheel*=M.exp(-dt*14);if(M.abs(inp.wheel)<.01)inp.wheel=0;wheelG()}

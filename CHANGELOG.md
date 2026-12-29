@@ -2,6 +2,13 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.15.1 — 2026-12-29 · Max Stops At 144 (test page only)
+Jacob, Dec 29: "ok cap max at 144 fp". This replaces "remove the speed limit on max" in 0.15.0.
+- Max draws up to 144 pictures a second. The picture itself and the game's speed are unchanged.
+- 60, 120 and 144 Hz screens draw every refresh. A 240 Hz screen draws an even 120. A 165 Hz screen averages 144, so about one refresh in eight is skipped.
+- Standard and iOS run as they did.
+- Checked with simulated screen rates in a script, and one run capped at 60: 55 a second, 5.3 ms a picture in the derby, no errors. No real fast screen was used.
+
 ## 0.15.0 — 2026-12-29 · Graphics Modes (test page only)
 Jacob, Dec 29: "can we make iOS modes for our games so that they can play at the right setting on iOS but at max graphics on web browser using RTX when available?" and "remove the speed limit on max".
 - The game picks its own graphics: iOS on phones and tablets, Max on a PC with an RTX card, Standard on other computers. It goes by device, then the card's name, then a short speed check.
