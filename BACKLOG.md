@@ -6,6 +6,13 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the PC comes first (was the iPad until Dec 20).
 
+## Graphics Modes (Dec 29, 2026)
+- [x] (0.15.0, test page) iOS, Standard and Max, picked by device, card and a short speed check, with a Settings choice
+- [ ] P1 Real iPhone and iPad check of the iOS mode (memory, heat, 60 fps); only simulated so far
+- [ ] P1 Jacob's yes to put 0.15.0 live
+- [ ] P2 Play Max without the 60 fps test cap in a full derby and look for hitches (the capped run read 49 to 56)
+- [ ] P3 Move to look engine 0.8.1 at the next release (same picture here, because this game has no glow)
+
 ## Environment Review (Dec 20, 2026, Jacob: "the terrain and environment needs a hard review")
 63 in-game shots of all nine places reviewed; full write-up with pictures in the Environment Review artifact. In suggested order:
 - [x] (0.12.0: 21 buildings from ccity and midcity in kit.glb, about 470 placed; Atlanta skipped for memory (23 textures), pack7 and streetpack skipped for style, roads not used) P1 Place the realistic city models already in assets/city-real (staged Dec 14, never placed: Atlanta blocks, city centre, building pack, street pack, roads) Downtown and Midtown; code-drawn box towers only as far stand-ins; check iPad frame rate per place

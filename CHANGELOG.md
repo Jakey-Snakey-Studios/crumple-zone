@@ -2,6 +2,25 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.15.0 — 2026-12-29 · Graphics Modes (test page only)
+Jacob, Dec 29: "can we make iOS modes for our games so that they can play at the right setting on iOS but at max graphics on web browser using RTX when available?" and "remove the speed limit on max".
+- The game picks its own graphics: iOS on phones and tablets, Max on a PC with an RTX card, Standard on other computers. It goes by device, then the card's name, then a short speed check.
+- Max: drawn at 1.5 times the screen's sharpness or more, shadows that reach nearly twice as far, full detail nearly twice as far away, sharper ground at a distance, bigger mirrors. Nothing lowers it while you play; if it stays under 45 frames a second it says so once.
+- Standard: the same picture as the live game. Sharpness now drops a step when the computer can't keep up, and comes back when it can.
+- iOS: the iPhone and iPad settings as they were. No picture change there.
+- Settings, Sound And Display: Graphics steps through Auto, Standard and Max, and needs a restart. The old High and Fast switch is now called Detail, and is hidden in Max. Anyone who had picked Fast stays on Standard with Fast.
+- Links for testing: `?gfx=max`, `?gfx=standard`, `?gfx=ios` (iPad mini) and `?gfx=ios&dev=phone`. `?look=0` still shows the old picture.
+
+| Mode (derby, on the RTX 4060 laptop) | Drawn at | Drawing time | Graphics memory |
+|---|---|---|---|
+| Live 0.14.1 | 1920x1080 | 4.5 ms | 415 MB |
+| Standard | 1920x1080 | 4.8 ms | 414 MB |
+| Max | 2880x1620 | 5.7 ms | 739 MB |
+| iOS, iPad mini settings | 1586x1041 | 3.8 ms | 223 MB (budget 250) |
+| iOS, iPhone settings | 1022x471 | 2.6 ms | 188 MB (budget 200) |
+
+Runs were capped at 60 frames a second and held 49 to 56 (Max in the derby was the 49). Memory leaves out the screen's own buffer, which is about 50 MB more on an iPad by estimate. The iPhone and iPad rows are their settings on a PC: no real phone or tablet was used.
+
 ## 0.14.1 — 2026-12-25 · Studio Look (live)
 Jacob, Dec 25: "all live."
 Jacob, Dec 24: "I want all of our games to share the same design specs, like an engine".

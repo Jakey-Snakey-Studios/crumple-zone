@@ -1,0 +1,17 @@
+// Opens the game's Settings, reads the graphics buttons, steps through them and restarts into the pick.  node tools/menupage.mjs <address or -> <out.jpg>   "-" serves this folder.
+import { chromium } from './card.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const ROOT = path.resolve(import.meta.dirname, '..'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm', '.css': 'text/css' };
+let base = process.argv[2], srv; if (!base || base === '-') { srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; fs.readFile(path.join(ROOT, p), (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(d) }) }); await new Promise(r => srv.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${srv.address().port}/next/` }
+const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] }), errs = []; let bad = 0;
+try {
+  const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }); pg.on('pageerror', e => errs.push(e.message)); pg.on('requestfailed', q => errs.push('failed ' + q.url().slice(-60)));
+  await pg.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let q = new Map(), on = false, last = 0, id = 0; const pump = t => { if (t - last < 15.5) return raf(pump); last = t; on = false; const l = q; q = new Map(); for (const f of l.values()) f(t) }; window.requestAnimationFrame = f => { q.set(++id, f); if (!on) { on = true; raf(pump) } return id }; window.cancelAnimationFrame = i => q.delete(i) });
+  const ready = () => pg.waitForFunction(() => { const t = document.querySelector('#sTitle'); return t && !t.classList.contains('hide') && (!window.__czj || __czj.SES) }, null, { timeout: 45000 });
+  const say = async w => console.log(w, JSON.stringify(await pg.evaluate(() => ({ mode: JSSGFX.mode, why: JSSGFX.why, card: JSSGFX.card.slice(0, 50), text: JSSGFX.text(), buttons: [...document.querySelectorAll('[data-s^=gfx]')].map(b => b.textContent) }))));
+  const open = async () => { await pg.waitForTimeout(4000); await pg.evaluate(() => { const b = [...document.querySelectorAll('button,a,[role=button]')].find(b => /^\s*settings\s*$/i.test(b.textContent) || /settings/i.test(b.id + ' ' + (b.getAttribute('aria-label') || ''))); b.click() }); await pg.waitForTimeout(400); await pg.evaluate(() => { const t = document.querySelector('[data-st=av]'); if (t) t.click() }); await pg.waitForTimeout(300) };
+  await pg.goto(base); await ready(); await open(); await say('first visit');
+  await pg.evaluate(() => document.querySelector('[data-s=gfxm]').click()); await say('one step'); if (process.argv[3]) await pg.screenshot({ path: process.argv[3], type: 'jpeg', quality: 88 });
+  await Promise.all([pg.waitForNavigation({ timeout: 20000 }), pg.evaluate(() => document.querySelector('[data-s=gfxr]').click())]); await ready(); await open(); await say('after the restart');
+  if (await pg.evaluate(() => JSSGFX.mode) !== 'standard') { bad = 1; console.log('NOT STANDARD') }
+} catch (e) { bad = 1; console.log('FAILED', e.message.slice(0, 400)) } finally { console.log('messages', JSON.stringify(errs.slice(0, 6))); await br.close(); if (srv) srv.close() }
+process.exit(bad || errs.length ? 1 : 0);
