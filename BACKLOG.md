@@ -9,8 +9,9 @@ real damage, deep customization and sharp models. Smooth play on the PC comes fi
 ## Graphics Modes (Dec 29, 2026)
 - [x] (0.15.0, test page) iOS, Standard and Max, picked by device, card and a short speed check, with a Settings choice
 - [x] (0.15.1, test page) Max stops at 144 frames a second (Jacob, Dec 29)
+- [x] (0.15.2, test page) Max stops at 120 frames a second (Jacob, Dec 29)
 - [ ] P1 Real iPhone and iPad check of the iOS mode (memory, heat, 60 fps); only simulated so far
-- [ ] P1 Jacob's yes to put 0.15.1 live
+- [ ] P1 Jacob's yes to put 0.15.2 live
 - [ ] P2 Play Max without the 60 fps test cap in a full derby and look for hitches (the capped run read 49 to 56)
 - [ ] P3 Move to look engine 0.8.1 at the next release (same picture here, because this game has no glow)
 

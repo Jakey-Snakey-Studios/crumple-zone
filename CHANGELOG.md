@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.15.2 — 2026-12-29 · Max Stops At 120 (test page only)
+Jacob, Dec 29: "Cap at 120". This replaces the 144 cap in 0.15.1.
+- 60 and 120 Hz screens draw every refresh, and 240 Hz draws an even 120. A 165 Hz screen averages 120 by skipping about three refreshes in eight.
+- Checked with simulated screen rates and one run capped at 60: 55 a second, 5.3 ms a picture in the derby, no errors. Heat at the 120 cap was not measured in this game.
+
 ## 0.15.1 — 2026-12-29 · Max Stops At 144 (test page only)
 Jacob, Dec 29: "ok cap max at 144 fp". This replaces "remove the speed limit on max" in 0.15.0.
 - Max draws up to 144 pictures a second. The picture itself and the game's speed are unchanged.
