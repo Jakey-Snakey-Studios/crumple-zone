@@ -6,6 +6,12 @@ Crumple Zone is the studio's refined driving and crash sim (BeamNG Drive is the 
 combat and the arcade feel; Crumple Zone has no weapons and no arcade scoring. It's about real handling,
 real damage, deep customization and sharp models. Smooth play on the PC comes first (was the iPad until Dec 20).
 
+## Chromebook Graphics (Jan 1, 2027)
+- [x] (0.16.0) Chromebook setting under Fast, picked by itself on a Chromebook
+- [ ] P1 Jacob plays it on the real Chromebook (ASUS CM14 Flip, Mali-G52) and says if it is smooth enough; Settings, Frame Counter shows the speed
+- [ ] P1 Before the graphics modes on the test page go live, bring the Chromebook setting into them, under Standard: `next/index.html` doesn't have it yet
+- [ ] P2 If a derby is still slow there: fewer updates of the dents, and shader building during the first crash
+
 ## Graphics Modes (Dec 29, 2026)
 - [x] (0.15.0, test page) iOS, Standard and Max, picked by device, card and a short speed check, with a Settings choice
 - [x] (0.15.1, test page) Max stops at 144 frames a second (Jacob, Dec 29)

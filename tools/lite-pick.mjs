@@ -1,0 +1,18 @@
+// Checks when lib/jss-lite.js turns the Chromebook setting on, and how it steps the sharpness, with made-up devices. Opens nothing.  node tools/lite-pick.mjs
+import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path';
+const src = fs.readFileSync(path.resolve(import.meta.dirname, '../lib/jss-lite.js'), 'utf8'), K = 'jss.lite.crumple-zone'; let bad = 0;
+const UA = { cros: 'Mozilla/5.0 (X11; CrOS aarch64 14541.0.0) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36', win: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0', mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', iph: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)', and: 'Mozilla/5.0 (Linux; Android 13; K) Chrome/143.0.0.0', lin: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/143.0.0.0' };
+function make({ ua = 'win', w = 1920, h = 1080, mouse = true, url = '', store = {}, dpr = 1 }) {
+  const m = new Map(Object.entries(store)), win = { devicePixelRatio: dpr };
+  vm.runInNewContext(src, { window: win, location: { search: url, pathname: '/crumple-zone/', href: 'https://x/' + url }, navigator: { userAgent: UA[ua] }, screen: { width: w, height: h }, URLSearchParams, URL, Math, localStorage: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, v) },
+    matchMedia: q => ({ matches: /any-pointer:fine|any-hover:hover/.test(q) ? mouse : false }), document: { currentScript: { dataset: { game: 'crumple-zone' } }, addEventListener() {}, hidden: false } }); win.JSSLITE.store = m; return win.JSSLITE }
+const is = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log((ok ? 'ok   ' : 'WRONG ') + name + (ok ? '' : `: ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`)) }, on = o => make(o).on;
+is('Chromebook in Chrome', on({ ua: 'cros', w: 1536, h: 864 }), true); is('Chromebook, page inside an Android app', on({ ua: 'and', w: 1536, h: 864 }), true); is('Windows PC', on({}), false); is('Mac', on({ ua: 'mac' }), false); is('Linux PC', on({ ua: 'lin' }), false);
+is('iPhone', on({ ua: 'iph', w: 393, h: 852, mouse: false }), false); is('Android phone', on({ ua: 'and', w: 400, h: 860, mouse: false }), false); is('Android tablet', on({ ua: 'and', w: 1280, h: 800, mouse: false }), false);
+is('Chromebook, turned off in the menu', on({ ua: 'cros', store: { [K]: 'off' } }), false); is('PC, turned on in the menu', on({ store: { [K]: 'on' } }), true); is('link on a PC', on({ url: '?gfx=chromebook' }), true); is('link to another setting on a Chromebook', on({ ua: 'cros', url: '?gfx=high' }), false);
+{ const g = make({}); g.choose(true); is('chosen: needs a restart, and is kept', [g.on, g.pending(), g.store.get(K)], [false, true, 'on']); g.choose(false); is('chosen back: no restart', g.pending(), false) }
+is('1536x864 at 1.25 is drawn at 1280x720', [1536, 864].map(v => Math.round(v * make({ ua: 'cros', dpr: 1.25 }).dpr(1536, 864))), [1280, 720]); is('a small window is never drawn sharper than the screen', make({ ua: 'cros' }).dpr(800, 500), 1);
+const play = (g, secs, dt) => { for (let t = 0; t < secs; t += dt(g)) g.frame(dt(g)) };
+{ const g = make({ ua: 'cros' }); play(g, 60, () => 1 / 60); is('60 fps stays at 720 lines', g.scale, 1) } { const g = make({ ua: 'cros' }); play(g, 90, g => .04 * g.scale ** 2); is('slow card: steps down until it is quick enough', g.scale, .72) }
+{ const g = make({ ua: 'cros' }); let low = 1; g.onScale = () => { low = Math.min(low, g.scale) }; play(g, 30, () => 1 / 25); is('slow processor: tried one step, gave it back', [low, g.scale], [.85, 1]) } { const g = make({}); play(g, 60, () => 1 / 10); is('does nothing when off', g.scale, 1) }
+console.log(bad ? bad + ' WRONG' : 'all right'); process.exit(bad ? 1 : 0);

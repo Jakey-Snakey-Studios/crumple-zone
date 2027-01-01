@@ -2,6 +2,23 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.16.0 — 2027-01-01 · Chromebook Graphics (live)
+Jacob, Jan 1: "new graphics setting for all apps to be able to run on the chromebook so they can be tested". Approved on card 0101-64e1. Built from the live 0.14.1, so the graphics modes of 0.15 (iOS, Standard, Max) are still on the test page only.
+- New graphics setting under Fast: Chromebook. A Chromebook picks it by itself. Settings, Sound And Display, Graphics steps through High, Fast and Chromebook; going in or out of Chromebook needs a restart, with a button for it.
+- It draws at 720 lines and goes lower by itself when the game can't keep up. Blob shadows, plain car paint, half the smoke and sparks, one headlight beam, nearer haze and detail, no mirrors.
+- Cars, tracks, controls and rules are the same: after the same two seconds of driving every car stands in the same place as in High.
+- High and Fast are unchanged: same car positions, and pictures no further apart than two runs of the old version.
+- What was slow: the PC look (contact shadows, sharpening, grain) also ran on a Chromebook, because its graphics chip isn't an Intel one. After that the processor: 2,400 still objects placed again for every picture, and every car checking every cone and ramp on the island 120 times a second.
+- The setting is its own file, `lib/jss-lite.js`, to copy into the other games. `?gfx=chromebook` shows it on any computer.
+
+| Setting (laptop's built-in graphics, processor slowed 4 times) | Free Roam | Derby |
+|---|---|---|
+| High | 6 to 9 fps | 6 to 10 fps |
+| Fast | 11 fps | 9 fps |
+| Chromebook | 23 fps | 12 to 19 fps |
+
+Other work was running on the laptop, so read these against each other. No real Chromebook was used.
+
 ## 0.15.2 — 2026-12-29 · Max Stops At 120 (test page only)
 Jacob, Dec 29: "Cap at 120". This replaces the 144 cap in 0.15.1.
 - 60 and 120 Hz screens draw every refresh, and 240 Hz draws an even 120. A 165 Hz screen averages 120 by skipping about three refreshes in eight.
