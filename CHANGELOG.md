@@ -2,6 +2,11 @@
 
 Versions follow MAJOR.MINOR.PATCH. 1.0 comes after Jacob's device sign-off. Earlier work (Dec 9 and 10, 2026) is listed in BACKLOG.md under Already In The Game, Sim Pass 1 and Crash Pass 1; this file starts at 0.6.0.
 
+## 0.16.1 — 2027-01-01 · Low Windows (live, small fix)
+Jacob, Jan 1: check the menus of all the games; changes go straight live.
+- The pause menu stands in two columns in windows 520 to 800 px high. Quit To Garage and Close Game were cut off at 1280x600.
+- Nothing else changed, and the test page is as it was. Checked at 1280x600, 1280x720, 1133x744, 1536x826, 1920x1080 and 844x390. Not checked: on a real iPad, or with the Stations button showing.
+
 ## 0.16.0 — 2027-01-01 · Chromebook Graphics (live)
 Jacob, Jan 1: "new graphics setting for all apps to be able to run on the chromebook so they can be tested". Approved on card 0101-64e1. Built from the live 0.14.1, so the graphics modes of 0.15 (iOS, Standard, Max) are still on the test page only.
 - New graphics setting under Fast: Chromebook. A Chromebook picks it by itself. Settings, Sound And Display, Graphics steps through High, Fast and Chromebook; going in or out of Chromebook needs a restart, with a button for it.
